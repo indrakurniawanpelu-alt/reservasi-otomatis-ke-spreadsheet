@@ -1,14 +1,16 @@
 # reservasi-otomatis-ke-spreadsheet
 
-Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, front office tinggal mencetak invoice dan nota DP, lalu booking tercatat sendiri di Google Sheets.
+Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercatat sendiri di Google Sheets, dan front office tinggal mencetak invoice, nota DP, serta form reservasi untuk check-in.
 
 1. Tamu mengirim form. Datanya masuk ke tab Permintaan Masuk.
 2. Front office memilih unit, mengisi tarif, lalu mencentang **Buat Invoice**. PDF invoice DP jadi.
-3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi.
+3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi, ukurannya setengah A4.
+   Untuk kamar dari hak freestay investor, front office memilih nama investornya lalu mencentang **Catat Freestay**. Booking tercatat atas nama tamu yang menginap, dan hak investornya terpotong.
+4. Front office memasukkan foto KTP lalu mencentang **Buat Form**. PDF form reservasi jadi: halaman depan data tamu, halaman belakang aturan menginap, foto KTP, dan tempat tanda tangan.
 
-**Status:** masih uji coba. Alur dari form sampai nota sudah dicoba di Google sungguhan pada 27 Desember 2026, di salinan spreadsheet, dan berhasil. Spreadsheet yang dipakai sehari-hari belum disambungkan.
+**Status:** masih uji coba. Alur dari form sampai nota sudah dicoba di Google sungguhan pada 27 Desember 2026, di salinan spreadsheet, dan berhasil. Catat Freestay dan Buat Form baru lulus tes otomatis, belum dicoba di Google sungguhan. Spreadsheet yang dipakai sehari-hari belum disambungkan.
 
-Investor yang memakai hak freestay belum bisa lewat alur ini, karena skrip menolak tarif 0. Bookingnya dicatat langsung di tab Reservasi.
+**Foto KTP** hanya disimpan di spreadsheet dan di folder PDF form reservasi. Skrip menolak jalan kalau spreadsheet-nya bisa dibuka siapa saja yang punya link.
 
 ## Isi
 
@@ -16,7 +18,7 @@ Investor yang memakai hak freestay belum bisa lewat alur ini, karena skrip menol
 |---|---|
 | `form-pemesanan/Kode.gs` | Skrip Google Apps Script |
 | `form-pemesanan/tes/` | Tes otomatis, jalan tanpa akun Google |
-| `form-pemesanan/panduan/` | Sumber halaman panduan pasang yang bergambar |
+| `form-pemesanan/panduan/` | Sumber halaman panduan pasang dan pakai yang bergambar |
 | `website/` | Website satu halaman, buka `index.html` |
 
 ## Memasang skrip
@@ -27,6 +29,8 @@ Investor yang memakai hak freestay belum bisa lewat alur ini, karena skrip menol
 
 Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagian atas `Kode.gs`.
 
+Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri.
+
 ## Mengubah dan menguji
 
 ```sh
@@ -34,10 +38,11 @@ node --test form-pemesanan/tes/uji.js     # tes skrip
 python3 form-pemesanan/tes/mutasi.py      # merusak skrip dengan sengaja, memastikan tesnya sadar
 
 echo 'ID_SPREADSHEET' > form-pemesanan/id-sheet.txt
+echo 'ID_PROYEK_SKRIP' > form-pemesanan/id-skrip.txt   # boleh dilewati
 python3 form-pemesanan/panduan/bangun.py  # membuat form-pemesanan/panduan.html, perlu Pillow
 node form-pemesanan/panduan/cek.js        # memeriksa halamannya, perlu Playwright
 ```
 
 ## Jangan disimpan di sini
 
-Repo ini publik. ID dan link spreadsheet, nama tamu, nomor HP tamu, dan nomor rekening tidak boleh masuk. `id-sheet.txt` dan `panduan.html` memuat ID, jadi keduanya sudah diabaikan git.
+Repo ini publik. ID dan link spreadsheet, ID proyek skrip, nama tamu dan investor, nomor HP, foto KTP, dan nomor rekening tidak boleh masuk. `id-sheet.txt`, `id-skrip.txt`, dan `panduan.html` memuat ID, jadi ketiganya sudah diabaikan git.

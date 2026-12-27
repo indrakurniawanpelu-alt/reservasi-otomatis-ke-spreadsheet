@@ -5,9 +5,11 @@
  * Berhenti: pilih fungsi ktvLepas, klik Jalankan. Data yang sudah masuk tidak dihapus.
  *
  * Alur:
- *   1. Tamu mengisi form          -> baris baru di tab Permintaan Masuk
- *   2. FO centang "Buat Invoice"  -> PDF invoice DP
- *   3. FO centang "DP Diterima"   -> booking tercatat di tab Reservasi, PDF nota DP dibuat
+ *   1. Tamu mengisi form            -> baris baru di tab Permintaan Masuk
+ *   2. FO centang "Buat Invoice"    -> PDF invoice DP
+ *   3. FO centang "DP Diterima"     -> booking tercatat di tab Reservasi, PDF nota DP dibuat
+ *      atau "Catat Freestay"        -> tamu investor: booking tercatat, hak investor terpotong
+ *   4. FO centang "Buat Form"       -> PDF form reservasi dua halaman, tamu tinggal tanda tangan
  *
  * Skrip ini hanya membuka satu spreadsheet, yaitu yang ID-nya tertulis di ID_SHEET.
  */
@@ -17,35 +19,40 @@ const KTV = {
   ID_SHEET: 'ISI_ID_SPREADSHEET',
   JUDUL_FORM: 'Form Pemesanan Kebon Tuwuh Villa',
   NAMA_FOLDER: 'Invoice dan Nota DP KTV',
+  NAMA_FOLDER_KTP: 'Form Reservasi KTV (berisi KTP)',
   LINK_WA: 'https://wa.me/628179323999',
 
-  TAB: { PERMINTAAN: 'Permintaan Masuk', INVOICE: 'Invoice DP', NOTA: 'Nota DP', RESERVASI: 'Reservasi', MAINTENANCE: 'Maintenance Unit', UNIT: 'Daftar Unit' },
+  TAB: { PERMINTAAN: 'Permintaan Masuk', INVOICE: 'Invoice DP', NOTA: 'Nota DP', FORM: 'Form Reservasi', RESERVASI: 'Reservasi', FREESTAY: 'Freestay Investor', MAINTENANCE: 'Maintenance Unit', UNIT: 'Daftar Unit' },
   BARIS_JUDUL: 4,           // judul kolom ada di baris 4, data mulai baris 5
   SEL_HARGA_KASUR: 'B3',    // tab Permintaan Masuk: harga extra bed per malam
   SEL_LINK_FORM: 'I3',      // tab Permintaan Masuk: link form untuk tamu
   SEL_ID_BERIKUTNYA: 'B3',  // tab Reservasi: ID booking berikutnya
-  SEL_KODE: 'D8',           // tab Invoice DP dan Nota DP: nomor yang ditampilkan
-  SEL_NAMA: 'B8',           // tab Invoice DP dan Nota DP: nama tamu hasil pencarian
+  SEL_KODE: 'D8',           // tab Invoice DP, Nota DP, dan Form Reservasi: nomor yang ditampilkan
+  SEL_NAMA: 'B8',           // tab yang sama: nama tamu hasil pencarian
 };
 
 // Kolom dicari lewat judulnya, jadi posisinya boleh bergeser.
 const KOLOM_PERMINTAAN = {
   no: 'No. Permintaan', nama: 'Nama Tamu', status: 'Status', hp: 'No. WhatsApp', ci: 'Check-in', co: 'Check-out', malam: 'Malam',
   tipe: 'Tipe Dipesan', pax: 'Pax', kasur: 'Extra Bed (kasur)', tiba: 'Jam Tiba', catatan: 'Catatan Tamu',
-  unit: 'Unit', tarif: 'Tarif Kamar / Malam', total: 'Total Tagihan', diminta: 'DP Diminta', buat: 'Buat Invoice', invoice: 'Invoice (PDF)',
-  dp: 'DP Masuk', metode: 'Metode DP', tglDp: 'Tanggal DP', terima: 'DP Diterima', id: 'ID Booking', nota: 'Nota DP (PDF)',
+  kendaraan: 'No. Kendaraan', tamuLain: 'Tamu Lain', unit: 'Unit', tarif: 'Tarif Kamar / Malam', total: 'Total Tagihan', diminta: 'DP Diminta', buat: 'Buat Invoice', invoice: 'Invoice (PDF)',
+  dp: 'DP Masuk', metode: 'Metode DP', tglDp: 'Tanggal DP', terima: 'DP Diterima',
+  investor: 'Investor (freestay)', freestay: 'Catat Freestay', id: 'ID Booking', nota: 'Nota DP (PDF)', foto: 'Foto KTP', form: 'Buat Form', formPdf: 'Form Reservasi (PDF)',
   waktu: 'Waktu Masuk', jawaban: 'ID Jawaban Form',
 };
 const KOLOM_RESERVASI = {
-  id: 'ID Booking', tglBooking: 'Tanggal Booking', nama: 'Nama Tamu / Investor', jenis: 'Jenis Stay', sumber: 'Sumber Booking',
+  id: 'ID Booking', tglBooking: 'Tanggal Booking', nama: 'Nama Tamu / Investor', jenis: 'Jenis Stay', akun: 'ID Akun Hak Freestay', sumber: 'Sumber Booking',
   tipe: 'Tipe Dipesan', unit: 'Unit', ci: 'Check-in', co: 'Check-out', pax: 'Pax', status: 'Status Booking', tarif: 'Tarif Kamar / Malam',
   kasur: 'Extra Bed', total: 'Total Tagihan', dp: 'DP', metode: 'Metode DP', tglDp: 'Tanggal DP', aktif: 'Flag Okupansi',
-  hp: 'No. HP (opsional)', catatan: 'Catatan', tiba: 'Jam Tiba (perkiraan)',
+  hp: 'No. HP (opsional)', kendaraan: 'No. Kendaraan (opsional)', catatan: 'Catatan', tiba: 'Jam Tiba (perkiraan)',
   cekBentrok: 'Cek Bentrok Unit', cekId: 'Cek ID Booking', cekTipe: 'Cek Tipe Unit (otomatis)',
 };
 const KOLOM_MAINTENANCE = { unit: 'Unit', mulai: 'Mulai (tanggal)', siap: 'Siap dipakai lagi (tanggal)' };
-const KOLOM_TEKS = ['no', 'nama', 'hp', 'tiba', 'catatan', 'jawaban'];   // disimpan sebagai teks, nol di depan tidak hilang
+const KOLOM_FREESTAY = { id: 'ID Akun Hak', nama: 'Nama Investor', unit: 'Unit / Kepemilikan', tahun: 'Tahun', basis: 'Basis Hak', sisa: 'Sisa Hak' };
+const KOLOM_TEKS = ['no', 'nama', 'hp', 'tiba', 'catatan', 'kendaraan', 'tamuLain', 'jawaban'];   // disimpan sebagai teks, nol di depan tidak hilang
 const TERCATAT = 'DP diterima, tercatat di Reservasi';
+const JENIS = { BERBAYAR: 'Reguler Berbayar', FREESTAY: 'Investor Freestay' };
+const KERJA = { buat: buatInvoice_, terima: terimaDp_, freestay: catatFreestay_, form: buatFormReservasi_ };   // kotak centang, dikerjakan sesuai urutan ini
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 
 
@@ -56,14 +63,18 @@ function ktvPasang() {
   kolom_(tab_(ss, KTV.TAB.PERMINTAAN), KOLOM_PERMINTAAN);
   kolom_(tab_(ss, KTV.TAB.RESERVASI), KOLOM_RESERVASI);
   kolom_(tab_(ss, KTV.TAB.MAINTENANCE), KOLOM_MAINTENANCE);
-  [KTV.TAB.INVOICE, KTV.TAB.NOTA, KTV.TAB.UNIT].forEach((nama) => tab_(ss, nama));
+  kolom_(tab_(ss, KTV.TAB.FREESTAY), KOLOM_FREESTAY);
+  [KTV.TAB.INVOICE, KTV.TAB.NOTA, KTV.TAB.FORM, KTV.TAB.UNIT].forEach((nama) => tab_(ss, nama));
+  pastikanTertutup_();
 
   const simpan = PropertiesService.getScriptProperties();
   const form = bukaForm_(simpan) || buatForm_(simpan);
+  tambahPertanyaan_(form, simpan);
   form.setPublished(true);
   form.setAcceptingResponses(true);
   const terbuka = bukaUntukUmum_(form);
-  const folder = folderPdf_(simpan);
+  const folder = folderPdf_(simpan, false), folderKtp = folderPdf_(simpan, true);
+  const dibagikan = [folder, folderKtp].map((f) => bagikanFolder_(ss, f)).every(Boolean);
 
   hapusPemicu_();
   ScriptApp.newTrigger('ktvSaatFormDikirim').forForm(form).onFormSubmit().create();
@@ -76,10 +87,12 @@ function ktvPasang() {
   console.log('Link yang sama tertulis di tab ' + KTV.TAB.PERMINTAAN + ', sel ' + KTV.SEL_LINK_FORM + '.');
   console.log('Mengubah pertanyaan form: ' + form.getEditUrl());
   console.log('Folder PDF invoice dan nota: ' + folder.getUrl());
+  console.log('Folder PDF form reservasi, berisi foto KTP: ' + folderKtp.getUrl());
   if (!terbuka) {
     console.log('PERLU DICEK: buka link form di mode incognito. Kalau diminta login, buka ' + form.getEditUrl()
       + ' lalu Publish > Responders > Anyone with the link (Siapa saja yang memiliki link).');
   }
+  if (!dibagikan) console.log('PERLU DICEK: kedua folder di atas belum bisa dibuka FO. Buka foldernya, klik Bagikan, lalu tambahkan akun FO.');
 }
 
 function ktvLepas() {
@@ -98,7 +111,7 @@ function ktvSaatFormDikirim(e) {
   denganKunci_(() => tarikJawaban_(e && e.response));
 }
 
-/** Jalan setiap kali spreadsheet diubah. Hanya bertindak kalau kotak Buat Invoice atau DP Diterima dicentang. */
+/** Jalan setiap kali spreadsheet diubah. Hanya bertindak kalau salah satu kotak di KERJA dicentang. */
 function ktvSaatSheetDiubah(e) {
   if (!e || !e.range) return;
   const r = e.range;
@@ -107,7 +120,7 @@ function ktvSaatSheetDiubah(e) {
   const k = konteks_();
   const awal = Math.max(r.getRow(), KTV.BARIS_JUDUL + 1);
   const tugas = [];
-  ['buat', 'terima'].forEach((jenis) => {
+  Object.keys(KERJA).forEach((jenis) => {
     if (k.kol[jenis] < r.getColumn() || k.kol[jenis] > r.getLastColumn()) return;
     k.sh.getRange(awal, k.kol[jenis], r.getLastRow() - awal + 1, 1).getValues().forEach((v, i) => {
       if (v[0] === true) tugas.push({ baris: awal + i, jenis: jenis });
@@ -135,7 +148,7 @@ function ktvSaatSheetDiubah(e) {
 function kerjakan_(k, no, jenis) {
   let hasil;
   try {
-    hasil = jenis === 'buat' ? buatInvoice_(k, no) : terimaDp_(k, no);
+    hasil = KERJA[jenis](k, no);
   } catch (err) {
     console.error(err.stack || err);
     hasil = { status: 'Cek: ' + err.message, batal: true };
@@ -191,7 +204,7 @@ function tulisPermintaan_(k, jawaban) {
   const malam = masalah ? 0 : Math.round((co.getTime() - ci.getTime()) / 864e5);
   if (malam > 30) masalah = 'menginap ' + malam + ' malam, pastikan tanggalnya benar';
   if (!masalah && !tipe) masalah = 'pilih Tipe Dipesan';
-  const awal = barisKosong_(k.sh, [k.kol.no, k.kol.nama, k.kol.ci, k.kol.jawaban]);
+  const awal = barisKosong_(k.sh, ['no', 'nama', 'ci', 'jawaban', 'id', 'foto'].map((n) => k.kol[n]));
   if (awal + jumlah - 1 > k.sh.getMaxRows()) throw new Error('Tab ' + KTV.TAB.PERMINTAAN + ' penuh. Kosongkan baris lama yang sudah selesai.');
 
   const tertulis = [];
@@ -204,7 +217,7 @@ function tulisPermintaan_(k, jawaban) {
       isiBaris_(k.sh, k.kol, awal + i, {
         no: nomorBaru_(k), nama: rapikan_(j.nama, 100), status: masalah ? 'Cek: ' + masalah : 'Baru', hp: nomorHp_(j.hp),
         ci: ci, co: co, tipe: tipe, pax: jumlah > 1 ? '' : pax || '', kasur: jumlah > 1 ? '' : kasur || '',
-        tiba: jamTiba_(k, ci, j.tiba), catatan: rapikan_(catatan.join(' '), 500), waktu: jawaban.getTimestamp(), jawaban: jawaban.getId(),
+        tiba: jamTiba_(k, ci, j.tiba), catatan: rapikan_(catatan.join(' '), 500), kendaraan: rapikan_(j.kendaraan, 50), tamuLain: rapikan_(j.tamuLain, 300), waktu: jawaban.getTimestamp(), jawaban: jawaban.getId(),
       }, tertulis);
     }
     SpreadsheetApp.flush();
@@ -230,7 +243,7 @@ function bacaJawaban_(k, jawaban) {
 
 function buatInvoice_(k, no) {
   const p = permintaan_(k, no);
-  periksa_(k, p, false);
+  periksa_(k, p, 'buat');
   const lain = tawaranLain_(k, p);
   const url = buatPdf_(k, KTV.TAB.INVOICE, no, p.nama, 'Invoice ' + no + ' ' + p.nama);
   tautan_(k, no, k.kol.invoice, 'Buka invoice', url);
@@ -253,18 +266,7 @@ function tawaranLain_(k, p) {
 
 function terimaDp_(k, no) {
   const p = permintaan_(k, no);
-  const rs = tab_(k.ss, KTV.TAB.RESERVASI);
-  const kr = kolom_(rs, KOLOM_RESERVASI);
-
-  let id = String(p.id || bookingDariPermintaan_(rs, kr, no));
-  if (!id) {
-    periksa_(k, p, true);
-    id = simpanBooking_(k, rs, kr, p);
-  }
-  const baris = cariBaris_(rs, kr.id, id);
-  if (!baris) throw new Error(id + ' tidak ada di Reservasi. Kalau bookingnya memang dihapus, kosongkan ID Booking di baris ini lalu centang lagi.');
-  k.sh.getRange(cariBaris_(k.sh, k.kol.no, no), k.kol.id).setValue(id);
-  SpreadsheetApp.flush();
+  const { id, rs, kr, baris } = catatBooking_(k, p, 'terima');
 
   // Nota memakai angka yang ada di Reservasi, jadi koreksi cukup dilakukan di sana.
   const nama = String(rs.getRange(baris, kr.nama).getValue());
@@ -278,7 +280,29 @@ function terimaDp_(k, no) {
   return { status: TERCATAT + (kurang ? '. Cek: DP di bawah yang diminta' : '') };
 }
 
-function simpanBooking_(k, rs, kr, p) {
+/** Baris booking permintaan ini di Reservasi. Kalau belum tercatat, diperiksa lalu ditulis dulu. */
+function catatBooking_(k, p, jenis) {
+  const freestay = jenis === 'freestay';
+  const rs = tab_(k.ss, KTV.TAB.RESERVASI);
+  const kr = kolom_(rs, KOLOM_RESERVASI);
+
+  let id = String(p.id || bookingDariPermintaan_(rs, kr, p.no));
+  if (!id) {
+    periksa_(k, p, jenis);
+    id = simpanBooking_(k, rs, kr, p, freestay ? pilihHak_(k, p) : null);
+  }
+  const baris = cariBaris_(rs, kr.id, id);
+  if (!baris) throw new Error(id + ' tidak ada di Reservasi. Kalau bookingnya memang dihapus, kosongkan ID Booking di baris ini lalu centang lagi.');
+  const tercatat = rs.getRange(baris, kr.jenis).getValue();
+  if ((tercatat === JENIS.FREESTAY) !== freestay) throw new Error(id + ' sudah tercatat sebagai ' + tercatat);
+
+  k.sh.getRange(cariBaris_(k.sh, k.kol.no, p.no), k.kol.id).setValue(id);
+  SpreadsheetApp.flush();
+  return { id: id, rs: rs, kr: kr, baris: baris };
+}
+
+/** hak = akun freestay yang dipotong, kosong untuk booking berbayar. */
+function simpanBooking_(k, rs, kr, p, hak) {
   const id = String(rs.getRange(KTV.SEL_ID_BERIKUTNYA).getValue()).trim();
   if (!/^KTV-\d{4}-\d{3,}$/.test(id) || cariBaris_(rs, kr.id, id)) throw new Error('ID booking berikutnya di Reservasi sel ' + KTV.SEL_ID_BERIKUTNYA + ' tidak benar (' + id + ')');
 
@@ -286,18 +310,23 @@ function simpanBooking_(k, rs, kr, p) {
   const rumus = baris > rs.getMaxRows() ? [] : rs.getRange(baris, 1, 1, rs.getLastColumn()).getFormulas()[0];
   if (!rumus[kr.total - 1]) throw new Error('tab Reservasi sudah penuh');
 
-  const hargaKasur = Number(k.sh.getRange(KTV.SEL_HARGA_KASUR).getValue());
+  const biayaKasur = p.kasur ? p.kasur * Number(k.sh.getRange(KTV.SEL_HARGA_KASUR).getValue()) * p.malam : 0;
+  const total = hak ? biayaKasur : p.total;   // kamar freestay tidak ditagih, extra bed tetap
   const isi = {
-    tglBooking: keTanggal_(k, hari_(k, new Date())), nama: p.nama, jenis: 'Reguler Berbayar', sumber: 'WhatsApp',
-    tipe: p.tipe, unit: p.unit, ci: p.ci, co: p.co, pax: p.pax, status: 'Confirmed', tarif: p.tarif,
-    kasur: p.kasur ? p.kasur * hargaKasur * p.malam : '', dp: p.dp, metode: p.metode, tglDp: p.tglDp,
-    hp: String(p.hp), tiba: String(p.tiba), catatan: rapikan_('Form ' + p.no + '. ' + p.catatan, 600), id: id,
+    tglBooking: keTanggal_(k, hari_(k, new Date())), nama: p.nama,
+    tipe: p.tipe, unit: p.unit, ci: p.ci, co: p.co, pax: p.pax, status: 'Confirmed', kasur: biayaKasur || '',
+    hp: String(p.hp), kendaraan: String(p.kendaraan), tiba: String(p.tiba),
+    catatan: rapikan_('Form ' + p.no + '. ' + (hak ? 'Freestay ' + hak.nama + (hak.unit ? ' (' + hak.unit + ')' : '') + '. ' : '') + p.catatan, 600),
   };
+  Object.assign(isi, hak
+    ? { jenis: JENIS.FREESTAY, sumber: 'Lainnya', tarif: 0 }
+    : { jenis: JENIS.BERBAYAR, sumber: 'WhatsApp', tarif: p.tarif, dp: p.dp, metode: p.metode, tglDp: p.tglDp }, { id: id });
   Object.keys(isi).forEach((n) => {
     if (rumus[kr[n] - 1]) throw new Error('kolom ' + KOLOM_RESERVASI[n] + ' di Reservasi berisi rumus, jadi tidak saya timpa');
   });
 
   const tertulis = [];
+  let akunDiganti = false;
   try {
     isiBaris_(rs, kr, baris, isi, tertulis);
     SpreadsheetApp.flush();
@@ -306,8 +335,15 @@ function simpanBooking_(k, rs, kr, p) {
     if (ambil('cekBentrok') !== 'AMAN') throw new Error(p.unit + ' bentrok menurut Reservasi (' + ambil('cekBentrok') + ')');
     if (ambil('cekId') !== 'OK') throw new Error('ID ' + id + ' ganda di Reservasi');
     if (ambil('cekTipe') !== 'OK') throw new Error('tipe unit di Reservasi: ' + ambil('cekTipe'));
-    if (Math.abs(Number(ambil('total')) - p.total) > 0.5) throw new Error('total di Reservasi (' + rupiah_(ambil('total')) + ') beda dengan invoice (' + rupiah_(p.total) + ')');
+    if (Math.abs(Number(ambil('total')) - total) > 0.5) throw new Error('total di Reservasi (' + rupiah_(ambil('total')) + ') beda dengan hitungan di sini (' + rupiah_(total) + ')');
+    // Rumus akun menunjuk pemilik unit. Kalau itu bukan akun investornya, ID akunnya ditulis langsung, sesuai aturan di tab Panduan.
+    if (hak && hak.id && ambil('akun') !== hak.id) {
+      akunDiganti = true;
+      rs.getRange(baris, kr.akun).setValue(hak.id);
+      SpreadsheetApp.flush();
+    }
   } catch (err) {
+    if (akunDiganti) rs.getRange(baris, kr.akun).setFormula(rumus[kr.akun - 1]);
     kosongkan_(rs, tertulis);
     throw err;
   }
@@ -325,9 +361,79 @@ function bookingDariPermintaan_(rs, kr, no) {
 }
 
 
+// ===== 3b. Catat Freestay -> Reservasi, tanpa invoice dan nota =====
+
+/** Investor boleh menjual haknya. Yang tercatat nama tamu yang menginap, yang terpotong hak investornya. */
+function catatFreestay_(k, no) {
+  const { rs, kr, baris } = catatBooking_(k, permintaan_(k, no), 'freestay');
+  const akun = rs.getRange(baris, kr.akun).getValue();
+  const hak = daftarHak_(k).filter((h) => h.id === akun)[0];
+  return { status: 'Freestay tercatat di Reservasi, ' + (hak ? 'sisa hak ' + hak.sisa + ' ' + hak.satuan : 'hak tidak terpotong') };
+}
+
+function daftarHak_(k) {
+  const sh = tab_(k.ss, KTV.TAB.FREESTAY);
+  const kf = kolom_(sh, KOLOM_FREESTAY);
+  return sh.getRange(KTV.BARIS_JUDUL + 1, 1, sh.getMaxRows() - KTV.BARIS_JUDUL, sh.getLastColumn()).getValues()
+    .filter((b) => b[kf.id - 1] !== '')
+    .map((b) => ({
+      id: b[kf.id - 1], nama: String(b[kf.nama - 1]).trim(), unit: String(b[kf.unit - 1]).trim(), tahun: Number(b[kf.tahun - 1]),
+      sisa: Number(b[kf.sisa - 1]), satuan: b[kf.basis - 1] === 'Kali' ? 'kali' : 'malam',
+    }));
+}
+
+/** Akun hak yang akan dipotong. ID kosong berarti hak investor ini baru dihitung mulai tahun setelahnya. */
+function pilihHak_(k, p) {
+  const tahun = Number(Utilities.formatDate(p.ci, k.tz, 'yyyy'));
+  const milik = daftarHak_(k).filter((h) => h.nama === p.investor || h.id === p.investor);
+  if (!milik.length) throw new Error('investor di baris ini tidak ada di tab ' + KTV.TAB.FREESTAY);
+  if (milik.every((h) => h.tahun > tahun)) return { id: '', nama: milik[0].nama, unit: '' };
+
+  const tahunItu = milik.filter((h) => h.tahun === tahun);
+  if (!tahunItu.length) throw new Error('hak freestay ' + tahun + ' untuk investor ini belum ada di tab ' + KTV.TAB.FREESTAY);
+  const unitSendiri = tahunItu.filter((h) => h.unit.toUpperCase() === p.unit.toUpperCase());
+  const calon = unitSendiri.length ? unitSendiri : tahunItu;
+  if (calon.length > 1) throw new Error('investor ini punya beberapa akun hak. Ganti isi kolom ' + KOLOM_PERMINTAAN.investor + ' dengan salah satu ID ini: ' + calon.map((h) => h.id).join(', '));
+
+  const hak = calon[0];
+  const perlu = hak.satuan === 'kali' ? 1 : p.malam;
+  if (hak.sisa < perlu) throw new Error('sisa hak ' + hak.id + ' tinggal ' + hak.sisa + ' ' + hak.satuan + ', yang dipesan ' + perlu + ' ' + hak.satuan);
+  return hak;
+}
+
+
+// ===== 4. Buat Form: depan data tamu, belakang aturan menginap dan foto KTP =====
+
+function buatFormReservasi_(k, no) {
+  const p = permintaan_(k, no);
+  if (!p.id) throw new Error('booking belum tercatat. Centang dulu DP Diterima atau Catat Freestay. Tamu OTA: isi ID Booking dari tab ' + KTV.TAB.RESERVASI);
+  pastikanTertutup_();
+  const rs = tab_(k.ss, KTV.TAB.RESERVASI);
+  const kr = kolom_(rs, KOLOM_RESERVASI);
+  const baris = cariBaris_(rs, kr.id, p.id);
+  if (!baris) throw new Error(p.id + ' tidak ada di Reservasi');
+  const nama = String(rs.getRange(baris, kr.nama).getValue());
+
+  const sendiri = cariBaris_(k.sh, k.kol.no, no);
+  k.sh.getRange(sendiri, k.kol.id).setValue(p.id);                    // tanpa spasi, karena form mencari foto KTP lewat ID ini
+  if (!p.nama) k.sh.getRange(sendiri, k.kol.nama).setValue(nama);     // baris tamu OTA awalnya cuma berisi ID Booking
+  tautan_(k, no, k.kol.formPdf, 'Buka form', buatPdf_(k, KTV.TAB.FORM, p.id, nama, 'Form Reservasi ' + p.id + ' ' + nama));
+  return { status: 'Form reservasi siap' + (typeof p.foto === 'object' ? '' : '. Cek: foto KTP belum ada di kolom ' + KOLOM_PERMINTAAN.foto) };
+}
+
+/** Foto KTP tidak boleh ada di file yang bisa dibuka siapa saja. */
+function pastikanTertutup_() {
+  if (/^ANYONE/.test(String(DriveApp.getFileById(KTV.ID_SHEET).getSharingAccess()))) {
+    throw new Error('spreadsheet ini masih bisa dibuka siapa saja yang punya link, padahal akan berisi foto KTP. Klik Bagikan, ubah Akses umum jadi Dibatasi, lalu ulangi');
+  }
+}
+
+
 // ===== Pemeriksaan =====
 
-function periksa_(k, p, denganDp) {
+function periksa_(k, p, jenis) {
+  const denganDp = jenis === 'terima', freestay = jenis === 'freestay';
+  if (p.investor && !freestay) throw new Error('kolom ' + KOLOM_PERMINTAAN.investor + ' terisi. Untuk freestay centang Catat Freestay. Kalau tamunya membayar ke villa, kosongkan kolom itu');
   const kurang = [];
   const wajib = (ada, n) => { if (!ada) kurang.push(KOLOM_PERMINTAAN[n]); };
   wajib(p.nama, 'nama');
@@ -337,13 +443,15 @@ function periksa_(k, p, denganDp) {
   wajib(Number.isInteger(p.pax) && p.pax > 0, 'pax');
   wajib(p.kasur === '' || (Number.isInteger(p.kasur) && p.kasur >= 0), 'kasur');
   wajib(p.unit, 'unit');
-  wajib(typeof p.tarif === 'number' && p.tarif > 0, 'tarif');
+  if (freestay) wajib(p.investor, 'investor');
+  else wajib(typeof p.tarif === 'number' && p.tarif > 0, 'tarif');
   if (denganDp) {
     wajib(typeof p.dp === 'number' && p.dp > 0, 'dp');
     wajib(p.metode, 'metode');
     wajib(adalahTanggal_(p.tglDp), 'tglDp');
   }
   if (kurang.length) throw new Error('isi dulu dengan benar: ' + kurang.join(', '));
+  if (freestay && [p.tarif, p.dp].some((v) => Number(v) !== 0)) throw new Error('kamar freestay tidak ditagih, jadi kosongkan ' + KOLOM_PERMINTAAN.tarif + ' dan ' + KOLOM_PERMINTAAN.dp);
 
   const salah = masalahTanggal_(k, p.ci, p.co, !denganDp);
   if (salah) throw new Error(salah);
@@ -353,7 +461,7 @@ function periksa_(k, p, denganDp) {
   const lain = bentrok_(k, p);
   if (lain) throw new Error(p.unit + ' sudah terisi (' + lain + ')');
   if (sedangMaintenance_(k, p)) throw new Error(p.unit + ' sedang maintenance di tanggal itu');
-  if (!(p.total > 0)) throw new Error('Total Tagihan belum terhitung');
+  if (!freestay && !(p.total > 0)) throw new Error('Total Tagihan belum terhitung');
   if (denganDp && p.dp > p.total) throw new Error('DP Masuk melebihi Total Tagihan');
   if (denganDp && hari_(k, p.tglDp) > hari_(k, new Date())) throw new Error('Tanggal DP tidak boleh setelah hari ini');
 }
@@ -415,30 +523,44 @@ function buatPdf_(k, namaTab, kode, nama, judul) {
     if (i) Utilities.sleep(2000 * i);
     const r = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
     kodeHttp = r.getResponseCode();
-    if (kodeHttp === 200 && r.getBlob().getContentType() === 'application/pdf') return simpanBerkas_(k, r.getBlob(), judul);
+    if (kodeHttp === 200 && r.getBlob().getContentType() === 'application/pdf') return simpanBerkas_(folderPdf_(k.simpan, namaTab === KTV.TAB.FORM), r.getBlob(), judul);
   }
   throw new Error('PDF belum bisa dibuat (kode ' + kodeHttp + '), centang lagi sebentar lagi');
 }
 
-function simpanBerkas_(k, blob, judul) {
-  const folder = folderPdf_(k.simpan);
+function simpanBerkas_(folder, blob, judul) {
   const dasar = judul.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
   let nama = dasar + '.pdf';
   for (let i = 2; folder.getFilesByName(nama).hasNext(); i++) nama = dasar + ' (' + i + ').pdf';   // yang lama tidak ditimpa
   return folder.createFile(blob.setName(nama)).getUrl();
 }
 
-function folderPdf_(simpan) {
-  const id = simpan.getProperty('FOLDER_ID');
+/** Form reservasi memuat foto KTP, jadi foldernya terpisah dari invoice dan nota. */
+function folderPdf_(simpan, berisiKtp) {
+  const kunci = berisiKtp ? 'FOLDER_KTP_ID' : 'FOLDER_ID';
+  const id = simpan.getProperty(kunci);
   if (id) {
     try {
       const folder = DriveApp.getFolderById(id);
       if (!folder.isTrashed()) return folder;
     } catch (err) { /* sudah dihapus, buat yang baru */ }
   }
-  const baru = DriveApp.createFolder(KTV.NAMA_FOLDER);
-  simpan.setProperty('FOLDER_ID', baru.getId());
+  const baru = DriveApp.createFolder(berisiKtp ? KTV.NAMA_FOLDER_KTP : KTV.NAMA_FOLDER);
+  simpan.setProperty(kunci, baru.getId());
   return baru;
+}
+
+/** Akun yang bisa mengedit spreadsheet ini bisa membuka PDF-nya juga. Mengembalikan false kalau gagal dibagikan. */
+function bagikanFolder_(ss, folder) {
+  const email = (u) => (u ? u.getEmail() : '');
+  try {
+    const sudah = [folder.getOwner()].concat(folder.getEditors(), folder.getViewers()).map(email);
+    ss.getEditors().map(email).filter((e) => e && sudah.indexOf(e) < 0).forEach((e) => folder.addViewer(e));
+    return true;
+  } catch (err) {
+    console.error(err.stack || err);
+    return false;
+  }
 }
 
 
@@ -454,30 +576,38 @@ function buatForm_(simpan) {
   form.setCollectEmail(false);
   form.setLimitOneResponsePerUser(false);
   form.setShowLinkToRespondAgain(false);
-
-  const angka = (dari, sampai, pesan) => FormApp.createTextValidation().setHelpText(pesan).requireNumberBetween(dari, sampai).build();
-  const nomor = FormApp.createTextValidation().setHelpText('Isi nomor yang aktif, contoh 0812 3456 7890.')
-    .requireTextMatchesPattern('^[+]?[0-9][0-9 ().-]{8,18}$').build();
-  const butir = {
-    nama: form.addTextItem().setTitle('Nama lengkap').setHelpText('Nama ini tercantum di invoice.').setRequired(true),
-    hp: form.addTextItem().setTitle('Nomor WhatsApp').setHelpText('Contoh: 0812 3456 7890').setRequired(true).setValidation(nomor),
-    ci: form.addDateItem().setTitle('Tanggal check-in').setRequired(true),
-    co: form.addDateItem().setTitle('Tanggal check-out').setRequired(true),
-    tipe: form.addMultipleChoiceItem().setTitle('Tipe villa').setHelpText('Setiap villa punya kolam renang pribadi.').setChoiceValues(['Mezzanine', 'Non-mezzanine']).setRequired(true),
-    jumlah: form.addTextItem().setTitle('Jumlah villa').setHelpText('Isi angka, misalnya 1.').setRequired(true).setValidation(angka(1, 18, 'Isi angka 1 sampai 18.')),
-    pax: form.addTextItem().setTitle('Jumlah tamu').setHelpText('Isi angka, termasuk anak-anak.').setRequired(true).setValidation(angka(1, 200, 'Isi dengan angka.')),
-    kasur: form.addTextItem().setTitle('Extra bed').setHelpText('Jumlah kasur tambahan. Kosongkan kalau tidak perlu.').setValidation(angka(0, 50, 'Isi dengan angka.')),
-    tiba: form.addTimeItem().setTitle('Perkiraan jam tiba').setHelpText('Boleh dikosongkan.'),
-    catatan: form.addParagraphTextItem().setTitle('Permintaan khusus').setHelpText('Boleh dikosongkan.'),
-  };
-
-  // Pertanyaan dikenali dari ID-nya, jadi kalimatnya boleh diubah kapan saja di Google Form.
-  const idButir = {};
-  Object.keys(butir).forEach((n) => { idButir[n] = butir[n].getId(); });
-  simpan.setProperty('ID_PERTANYAAN', JSON.stringify(idButir));
+  simpan.setProperty('ID_PERTANYAAN', '{}');
   simpan.setProperty('SUDAH_SAMPAI', '0');
   simpan.setProperty('FORM_ID', form.getId());
   return form;
+}
+
+/** Menambahkan pertanyaan yang belum pernah dibuat. Pertanyaan yang sengaja dihapus di Google Form tidak dimunculkan lagi. */
+function tambahPertanyaan_(form, simpan) {
+  const angka = (dari, sampai, pesan) => FormApp.createTextValidation().setHelpText(pesan).requireNumberBetween(dari, sampai).build();
+  const nomor = FormApp.createTextValidation().setHelpText('Isi nomor yang aktif, contoh 0812 3456 7890.')
+    .requireTextMatchesPattern('^[+]?[0-9][0-9 ().-]{8,18}$').build();
+  const pertanyaan = {
+    nama: () => form.addTextItem().setTitle('Nama lengkap').setHelpText('Nama ini tercantum di invoice.').setRequired(true),
+    hp: () => form.addTextItem().setTitle('Nomor WhatsApp').setHelpText('Contoh: 0812 3456 7890').setRequired(true).setValidation(nomor),
+    ci: () => form.addDateItem().setTitle('Tanggal check-in').setRequired(true),
+    co: () => form.addDateItem().setTitle('Tanggal check-out').setRequired(true),
+    tipe: () => form.addMultipleChoiceItem().setTitle('Tipe villa').setHelpText('Setiap villa punya kolam renang pribadi.').setChoiceValues(['Mezzanine', 'Non-mezzanine']).setRequired(true),
+    jumlah: () => form.addTextItem().setTitle('Jumlah villa').setHelpText('Isi angka, misalnya 1.').setRequired(true).setValidation(angka(1, 18, 'Isi angka 1 sampai 18.')),
+    pax: () => form.addTextItem().setTitle('Jumlah tamu').setHelpText('Isi angka, termasuk anak-anak.').setRequired(true).setValidation(angka(1, 200, 'Isi dengan angka.')),
+    kasur: () => form.addTextItem().setTitle('Extra bed').setHelpText('Jumlah kasur tambahan. Kosongkan kalau tidak perlu.').setValidation(angka(0, 50, 'Isi dengan angka.')),
+    tiba: () => form.addTimeItem().setTitle('Perkiraan jam tiba').setHelpText('Boleh dikosongkan.'),
+    catatan: () => form.addParagraphTextItem().setTitle('Permintaan khusus').setHelpText('Boleh dikosongkan.'),
+    kendaraan: () => form.addTextItem().setTitle('Nomor polisi kendaraan').setHelpText('Boleh dikosongkan.'),
+    tamuLain: () => form.addParagraphTextItem().setTitle('Nama tamu lain yang menginap').setHelpText('Boleh dikosongkan.'),
+  };
+
+  // Pertanyaan dikenali dari ID-nya, jadi kalimatnya boleh diubah kapan saja di Google Form.
+  const idButir = JSON.parse(simpan.getProperty('ID_PERTANYAAN') || '{}');
+  Object.keys(pertanyaan).filter((n) => !(n in idButir)).forEach((n) => {
+    idButir[n] = pertanyaan[n]().getId();
+    simpan.setProperty('ID_PERTANYAAN', JSON.stringify(idButir));
+  });
 }
 
 function bukaForm_(simpan) {
@@ -572,7 +702,7 @@ function permintaan_(k, no) {
   const nilai = k.sh.getRange(baris, 1, 1, k.sh.getLastColumn()).getValues()[0];
   const p = {};
   Object.keys(k.kol).forEach((n) => { p[n] = nilai[k.kol[n] - 1]; });
-  p.nama = String(p.nama).trim();
+  ['nama', 'investor', 'id'].forEach((n) => { p[n] = String(p[n]).trim(); });
   return p;
 }
 
@@ -580,7 +710,7 @@ function permintaan_(k, no) {
 function nomorDiBaris_(k, baris, jenis) {
   const isi = k.sh.getRange(baris, 1, 1, k.sh.getLastColumn()).getValues()[0];
   const nilai = (n) => isi[k.kol[n] - 1];
-  if (['no', 'nama', 'ci', 'co'].every((n) => nilai(n) === '')) {   // baris kosong tercentang tidak sengaja
+  if (['no', 'nama', 'ci', 'co', 'id', 'foto'].every((n) => nilai(n) === '')) {   // baris kosong tercentang tidak sengaja
     k.sh.getRange(baris, k.kol[jenis]).setValue(false);
     return '';
   }

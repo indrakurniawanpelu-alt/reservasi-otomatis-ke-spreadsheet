@@ -19,17 +19,17 @@ test('pasang: form terbit, link tertulis, folder dan dua pemicu dibuat', () => {
   const d = siap(); const f = d.form();
   assert.equal(Object.keys(d.forms).length, 1);
   assert.equal(f.terbit, true); assert.equal(f.isAcceptingResponses(), true); assert.equal(f.kumpulEmail, false);
-  assert.deepEqual(f.butir.map((b) => b.judul), ['Nama lengkap', 'Nomor WhatsApp', 'Tanggal check-in', 'Tanggal check-out', 'Tipe villa', 'Jumlah villa', 'Jumlah tamu', 'Extra bed', 'Perkiraan jam tiba', 'Permintaan khusus']);
+  assert.deepEqual(f.butir.map((b) => b.judul), ['Nama lengkap', 'Nomor WhatsApp', 'Tanggal check-in', 'Tanggal check-out', 'Tipe villa', 'Jumlah villa', 'Jumlah tamu', 'Extra bed', 'Perkiraan jam tiba', 'Permintaan khusus', 'Nomor polisi kendaraan', 'Nama tamu lain yang menginap']);
   assert.deepEqual(f.butir.filter((b) => b.wajib).map((b) => b.judul), ['Nama lengkap', 'Nomor WhatsApp', 'Tanggal check-in', 'Tanggal check-out', 'Tipe villa', 'Jumlah villa', 'Jumlah tamu']);
   assert.deepEqual([...f.butir[4].pilihan], ['Mezzanine', 'Non-mezzanine']);
   assert.equal(d.pm.baca(3, 9), 'https://forms.gle/FORM1');
-  assert.equal(Object.keys(d.folders).length, 1);
+  assert.equal(Object.keys(d.folders).length, 2);
   assert.deepEqual(d.pemicu.map((p) => p.fn).sort(), ['ktvSaatFormDikirim', 'ktvSaatSheetDiubah']);
   assert.match(d.dunia.log.join('\n'), /SIAP/);
 });
 test('pasang dua kali: tidak ada form, folder, atau pemicu ganda', () => {
   const d = siap(); d.g.ktvPasang();
-  assert.equal(Object.keys(d.forms).length, 1); assert.equal(Object.keys(d.folders).length, 1); assert.equal(d.pemicu.length, 2); assert.equal(d.form().butir.length, 10);
+  assert.equal(Object.keys(d.forms).length, 1); assert.equal(Object.keys(d.folders).length, 2); assert.equal(d.pemicu.length, 2); assert.equal(d.form().butir.length, 12);
 });
 test('pasang: kalimat di form tidak pakai tanda seru, kata mewah, atau minta KTP', () => {
   const f = siap().form(); const semua = [f.judul, f.deskripsi, f.konfirmasi, ...f.butir.flatMap((b) => [b.judul, b.bantuan || '', b.validasi?.bantuan || ''])].join(' ');
@@ -155,7 +155,7 @@ test('gagal di tengah: baris setengah jadi dibersihkan, lalu masuk utuh', () => 
 // ---------- C. BUAT INVOICE ----------
 test('Buat Invoice: PDF dari tab Invoice DP, link dan status terisi, centang tetap', () => {
   const d = siap(); kirim(d); lengkapi(d, 5); d.centang(5, 'Buat Invoice');
-  assert.deepEqual(d.dunia.pdf, [{ tab: 'Invoice DP', kode: 'P-2612-001', nama: 'Rina Wijaya', total: 4800000, dp: undefined }]);
+  assert.deepEqual(d.dunia.pdf, [{ tab: 'Invoice DP', kode: 'P-2612-001', nama: 'Rina Wijaya', total: 4800000 }]);
   assert.equal(d.im(5, 'Status'), 'Invoice siap'); assert.equal(d.im(5, 'Buat Invoice'), true); assert.equal(d.im(5, 'Invoice (PDF)'), 'Buka invoice');
   assert.match(d.pm.link.get('5,' + d.M('Invoice (PDF)')), /drive\/file\/Invoice/);
   assert.deepEqual(d.folders.FOLDER1.berkas.map((x) => x.nama), ['Invoice P-2612-001 Rina Wijaya.pdf']); assert.equal(barisReservasi(d).length, 0); bersih(d);
@@ -278,7 +278,7 @@ test('catatan log tidak memuat nama atau nomor tamu', () => { const d = sampaiIn
 for (const [n, nilai, pola] of [['Cek Bentrok Unit', 'BENTROK', /bentrok/], ['Cek Bentrok Unit', 'BENTROK MAINTENANCE', /BENTROK MAINTENANCE/], ['Cek ID Booking', 'ID GANDA', /ganda/], ['Cek Tipe Unit (otomatis)', 'TIDAK COCOK', /TIDAK COCOK/]]) {
   test('pemeriksaan bawaan Reservasi dihormati: ' + n, () => { const d = sampaiInvoice(); d.rs.rumus[d.R(n)] = { hitung: (b) => (d.rs.baca(b, 1) === '' ? '' : nilai) }; bayar(d, 5); d.centang(5, 'DP Diterima'); assert.match(teksStatus(d, 5), pola); assert.equal(barisReservasi(d).length, 0); assert.equal(d.im(5, 'ID Booking'), ''); });
 }
-test('folder PDF yang dibuang ke tempat sampah dibuatkan lagi', () => { const d = sampaiInvoice(); d.folders.FOLDER1.isTrashed = () => true; d.centang(5, 'Buat Invoice'); assert.equal(d.folders.FOLDER2.berkas.length, 1); });
+test('folder PDF yang dibuang ke tempat sampah dibuatkan lagi', () => { const d = sampaiInvoice(); d.folders.FOLDER1.isTrashed = () => true; d.centang(5, 'Buat Invoice'); assert.equal(d.folders.FOLDER3.berkas.length, 1); });
 test('gangguan di tengah beberapa centang: yang sudah selesai tidak ikut dibatalkan', () => {
   const d = siap(); kirim(d); kirim(d, { 'Nama lengkap': 'Kedua' }); lengkapi(d, 5); lengkapi(d, 6, { Unit: 'B6' }); d.isiPm(5, { 'Buat Invoice': true }); d.isiPm(6, { 'Buat Invoice': true });
   let n = 0; d.pm.gagalDi = (b, k) => b === 6 && k === d.M('Status') && n++ === 0; d.edit(d.pm, 5, d.M('Buat Invoice'), 2, 1);
@@ -299,3 +299,122 @@ test('pasang: tab Maintenance Unit atau kolomnya yang hilang ketahuan sebelum fo
   const d = baru(); d.buku.lembar = d.buku.lembar.filter((l) => l !== d.mt); assert.throws(() => d.g.ktvPasang(), /Maintenance Unit/); assert.equal(Object.keys(d.forms).length, 0);
   const e = baru(); e.mt.sel.set('4,3', 'Selesai'); assert.throws(() => e.g.ktvPasang(), /Siap dipakai lagi/); assert.equal(Object.keys(e.forms).length, 0);
 });
+
+// ---------- PASANG: FORM RESERVASI DAN FREESTAY ----------
+test('pasang: tab Form Reservasi atau Freestay Investor yang hilang ketahuan sebelum form dibuat', () => {
+  for (const nama of ['Form Reservasi', 'Freestay Investor']) {
+    const d = baru(); d.buku.lembar = d.buku.lembar.filter((l) => l.nama !== nama);
+    assert.throws(() => d.g.ktvPasang(), new RegExp('tab ' + nama)); assert.equal(Object.keys(d.forms).length, 0);
+  }
+  const e = baru(); e.fi.sel.set('4,9', 'Sisa'); assert.throws(() => e.g.ktvPasang(), /Sisa Hak/); assert.equal(Object.keys(e.forms).length, 0);
+});
+test('pasang ditolak selama spreadsheet bisa dibuka siapa saja lewat link, karena akan berisi foto KTP', () => {
+  for (const akses of ['ANYONE', 'ANYONE_WITH_LINK']) {
+    const d = baru({ akses }); assert.throws(() => d.g.ktvPasang(), /siapa saja.*Dibatasi/); assert.equal(Object.keys(d.forms).length, 0); assert.equal(d.pemicu.length, 0);
+  }
+});
+test('pasang: PDF berisi KTP punya folder sendiri, kedua folder bisa dibuka akun yang mengedit spreadsheet', () => {
+  const d = siap(); const f = Object.values(d.folders);
+  assert.deepEqual(f.map((x) => x.nama), ['Invoice dan Nota DP KTV', 'Form Reservasi KTV (berisi KTP)']); assert.deepEqual(f.map((x) => x.pelihat), [['fo@contoh.id'], ['fo@contoh.id']]);
+  d.g.ktvPasang(); assert.deepEqual(f.map((x) => x.undangan), [1, 1], 'undangan yang sama tidak dikirim dua kali');
+});
+test('pasang: folder yang gagal dibagikan tidak menghentikan pemasangan, log memberi tahu', () => {
+  const d = baru(); d.dunia.gagalBagikan = true; d.g.ktvPasang();
+  assert.equal(d.pemicu.length, 2); assert.match(d.dunia.log.join('\n'), /PERLU DICEK: .*folder/); assert.match(d.dunia.log.join('\n'), /SIAP/);
+});
+test('pasang: form lama dapat pertanyaan baru sekali saja, pertanyaan yang sengaja dihapus tidak dimunculkan lagi', () => {
+  const d = siap(); const f = d.form(); f.butir.splice(10); const id = JSON.parse(d.props.ID_PERTANYAAN); delete id.kendaraan; delete id.tamuLain; d.props.ID_PERTANYAAN = JSON.stringify(id);
+  d.g.ktvPasang(); assert.deepEqual(f.butir.slice(10).map((b) => b.judul), ['Nomor polisi kendaraan', 'Nama tamu lain yang menginap']); d.g.ktvPasang(); assert.equal(f.butir.length, 12);
+  f.butir.splice(8, 1); d.g.ktvPasang(); assert.equal(f.butir.length, 11); assert.equal(Object.keys(d.forms).length, 1);
+  d.g.ktvSaatFormDikirim({ response: d.kirim((({ 'Perkiraan jam tiba': _, ...x }) => x)(isiForm({ 'Nomor polisi kendaraan': 'AB 1 CD' }))) }); assert.equal(d.im(5, 'No. Kendaraan'), 'AB 1 CD');
+});
+test('nomor polisi dan nama tamu lain masuk ke kolomnya sebagai teks', () => {
+  const d = siap(); kirim(d, { 'Nomor polisi kendaraan': ' AB  1234 XY ', 'Nama tamu lain yang menginap': 'Dimas,\nLaras' }); kirim(d, { 'Nomor polisi kendaraan': '0123', 'Nama tamu lain yang menginap': '=1+1' });
+  assert.equal(d.im(5, 'No. Kendaraan'), 'AB 1234 XY'); assert.equal(d.im(5, 'Tamu Lain'), 'Dimas, Laras'); assert.equal(d.im(6, 'No. Kendaraan'), '0123'); assert.equal(d.im(6, 'Tamu Lain'), '1+1'); bersih(d);
+});
+test('nomor polisi ikut tercatat di Reservasi', () => { const d = sampaiInvoice({}, { 'Nomor polisi kendaraan': 'AB 1234 XY' }); bayar(d, 5); d.centang(5, 'DP Diterima'); assert.equal(d.isi(5, 'No. Kendaraan (opsional)'), 'AB 1234 XY'); });
+
+// ---------- CATAT FREESTAY ----------
+const freestay = (d, b, o = {}) => { d.isiPm(b, { Unit: 'A1', 'Investor (freestay)': 'Bagus Prakoso', ...o }); d.centang(b, 'Catat Freestay'); return teksStatus(d, b); };
+const januari = (o = {}) => ({ 'Tanggal check-in': '2027-01-20', 'Tanggal check-out': '2027-01-22', 'Extra bed': '', ...o });
+const hak = (d, id) => { for (let b = 5; b <= 104; b++) if (d.fi.baca(b, 1) === id) return [d.fi.baca(b, d.F('Terpakai')), d.fi.baca(b, d.F('Sisa Hak'))]; };
+const tambahAkun = (d, ...isi) => isi.forEach((v, i) => d.fi.sel.set(`23,${i + 1}`, v));
+const kolomAkun = (d) => d.R('ID Akun Hak Freestay');
+test('Catat Freestay: yang tercatat nama tamu yang menginap, yang terpotong hak investornya', () => {
+  const d = siap(); kirim(d, januari({ 'Nomor polisi kendaraan': 'AB 1234 XY' })); const status = freestay(d, 5); const v = (n) => d.isi(5, n);
+  assert.equal(v('ID Booking'), 'KTV-2612-001'); assert.equal(v('Nama Tamu / Investor'), 'Rina Wijaya'); assert.equal(v('Jenis Stay'), 'Investor Freestay'); assert.equal(v('ID Akun Hak Freestay'), 'FS-2027-A1'); assert.equal(v('Sumber Booking'), 'Lainnya');
+  assert.equal(v('Tipe Dipesan'), 'Mezzanine'); assert.equal(v('Unit'), 'A1'); assert.equal(keTeks(v('Check-in')), '2027-01-20'); assert.equal(keTeks(v('Check-out')), '2027-01-22'); assert.equal(v('Pax'), 6); assert.equal(v('Status Booking'), 'Confirmed');
+  assert.equal(v('Tarif Kamar / Malam'), 0); assert.equal(v('Total Tagihan'), 0); assert.deepEqual(['DP', 'Metode DP', 'Tanggal DP', 'Extra Bed'].map(v), ['', '', '', '']);
+  assert.equal(v('No. HP (opsional)'), '081234567890'); assert.equal(v('No. Kendaraan (opsional)'), 'AB 1234 XY'); assert.equal(v('Catatan'), 'Form P-2612-001. Freestay Bagus Prakoso (A1). Minta lantai bawah');
+  assert.deepEqual(hak(d, 'FS-2027-A1'), [2, 10]); assert.equal(status, 'Freestay tercatat di Reservasi, sisa hak 10 malam');
+  assert.equal(d.im(5, 'Catat Freestay'), true); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-001'); assert.equal(d.dunia.pdf.length, 0, 'tidak ada invoice atau nota'); bersih(d);
+});
+test('freestay: extra bed tetap ditagihkan', () => { const d = siap(); kirim(d, januari({ 'Extra bed': '2' })); freestay(d, 5); assert.equal(d.isi(5, 'Extra Bed'), 800000); assert.equal(d.isi(5, 'Total Tagihan'), 800000); assert.equal(d.isi(5, 'Sisa Tagihan'), 800000); });
+test('freestay sebelum hak mulai dihitung: tercatat tanpa memotong hak', () => { const d = siap(); kirim(d); assert.equal(freestay(d, 5), 'Freestay tercatat di Reservasi, hak tidak terpotong'); assert.equal(d.isi(5, 'ID Akun Hak Freestay'), 'Tidak ada hak 2026'); assert.equal(d.isi(5, 'Catatan'), 'Form P-2612-001. Freestay Bagus Prakoso. Minta lantai bawah'); assert.deepEqual(hak(d, 'FS-2027-A1'), [0, 12]); bersih(d); });
+test('freestay di unit orang lain: yang terpotong hak investor itu, bukan hak pemilik unit', () => {
+  const d = siap(); kirim(d, januari()); assert.equal(freestay(d, 5, { Unit: 'B5' }), 'Freestay tercatat di Reservasi, sisa hak 10 malam');
+  assert.equal(d.isi(5, 'ID Akun Hak Freestay'), 'FS-2027-A1'); assert.deepEqual([hak(d, 'FS-2027-A1'), hak(d, 'FS-2027-B5')], [[2, 10], [0, 12]]); assert.match(d.isi(5, 'Catatan'), /Freestay Bagus Prakoso \(A1\)/); assert.deepEqual(d.rs.timpaRumus, [[5, kolomAkun(d)]]);
+});
+test('freestay di unit sendiri tidak menimpa rumus akun, walau huruf besar kecil unitnya beda', () => { const d = siap(); kirim(d, januari()); freestay(d, 5, { Unit: 'A3a', 'Investor (freestay)': 'Sari Ningrum' }); assert.equal(d.isi(5, 'ID Akun Hak Freestay'), 'FS-2027-A3A'); assert.deepEqual(hak(d, 'FS-2027-A3A'), [2, 10]); bersih(d); });
+test('satu unit milik dua investor: yang terpotong hak investor yang dipilih', () => { const d = siap(); tambahAkun(d, 'FS-2027-A1B', 'INV-A1B', 'Investor Kedua', 'A1', 2027, 6, 'Malam'); kirim(d, januari()); assert.match(freestay(d, 5, { 'Investor (freestay)': 'Investor Kedua' }), /sisa hak 4 malam/); assert.deepEqual([hak(d, 'FS-2027-A1'), hak(d, 'FS-2027-A1B')], [[0, 12], [2, 4]]); });
+test('investor dengan dua akun: unitnya sendiri dikenali, unit lain minta ID akunnya', () => {
+  const d = siap(); tambahAkun(d, 'FS-2027-B3A-2', 'INV-B3A-2', 'Bagus Prakoso', 'B3A', 2027, 12, 'Malam'); kirim(d, januari()); kirim(d, januari());
+  assert.match(freestay(d, 5, { Unit: 'B3a' }), /sisa hak 10 malam/); assert.deepEqual(hak(d, 'FS-2027-B3A-2'), [2, 10]);
+  assert.match(freestay(d, 6, { Unit: 'B5' }), /Cek:.*FS-2027-A1, FS-2027-B3A-2/); assert.equal(barisReservasi(d).length, 1);
+  assert.match(freestay(d, 6, { Unit: 'B5', 'Investor (freestay)': 'FS-2027-A1' }), /sisa hak 10 malam/); assert.match(d.isi(6, 'Catatan'), /Freestay Bagus Prakoso \(A1\)/);
+});
+for (const [n, o, pola] of [['investor kosong', { 'Investor (freestay)': '' }, /isi dulu.*Investor/], ['investor tidak dikenal', { 'Investor (freestay)': 'Orang Lain' }, /tidak ada di tab Freestay Investor/], ['tarif terisi', { 'Tarif Kamar / Malam': 1000000 }, /kosongkan Tarif/], ['DP terisi', { 'DP Masuk': 500000 }, /kosongkan.*DP Masuk/], ['unit kosong', { Unit: '' }, /isi dulu.*Unit/], ['nama tamu kosong', { 'Nama Tamu': '' }, /isi dulu.*Nama Tamu/], ['check-in sudah lewat', { 'Check-in': tgl('2026-12-25') }, /lewat/], ['unit beda tipe', { Unit: 'B1' }, /B1.*Non-mezzanine/], ['hak tahun itu belum dibuat', { 'Check-in': tgl('2028-01-20'), 'Check-out': tgl('2028-01-22') }, /hak freestay 2028.*Freestay Investor/], ['malam melebihi sisa hak', { 'Check-out': tgl('2027-02-02') }, /sisa hak.*12 malam.*13 malam/]]) {
+  test('Catat Freestay ditolak: ' + n, () => { const d = siap(); kirim(d, januari()); assert.match(freestay(d, 5, o), /^Cek: /); assert.match(teksStatus(d, 5), pola); assert.equal(d.im(5, 'Catat Freestay'), false); assert.equal(d.im(5, 'ID Booking'), ''); assert.deepEqual(barisReservasi(d), []); assert.doesNotMatch(d.dunia.log.join('\n'), /Bagus|Orang Lain|Rina/); bersih(d); });
+}
+test('freestay: tarif 0 boleh diketik, hak boleh dipakai sampai habis, setelah itu ditolak', () => {
+  const d = siap(); kirim(d, januari({ 'Tanggal check-out': '2027-02-01' })); kirim(d, januari({ 'Tanggal check-in': '2027-03-01', 'Tanggal check-out': '2027-03-02' }));
+  assert.equal(freestay(d, 5, { 'Tarif Kamar / Malam': 0 }), 'Freestay tercatat di Reservasi, sisa hak 0 malam'); assert.match(freestay(d, 6), /Cek: sisa hak.*0 malam.*1 malam/); assert.equal(barisReservasi(d).length, 1);
+});
+test('hak yang dihitung per kali: lama menginap tidak dihitung', () => {
+  const d = siap(); d.fi.sel.set('5,6', 1); d.fi.sel.set('5,7', 'Kali'); kirim(d, januari({ 'Tanggal check-out': '2027-01-25' })); kirim(d, januari({ 'Tanggal check-in': '2027-03-01', 'Tanggal check-out': '2027-03-02' }));
+  assert.equal(freestay(d, 5), 'Freestay tercatat di Reservasi, sisa hak 0 kali'); assert.match(freestay(d, 6), /Cek: sisa hak.*0 kali/);
+});
+test('freestay ditolak kalau unit sudah terisi atau sedang maintenance', () => {
+  const d = siap(); terisi(d, 5, { Unit: 'A1', 'Check-in': tgl('2027-01-19'), 'Check-out': tgl('2027-01-21') }); kirim(d, januari()); assert.match(freestay(d, 5), /A1 sudah terisi \(KTV-2612-013\)/);
+  const e = siap(); rusak(e, 5, 'A1', '2027-01-21'); kirim(e, januari()); assert.match(freestay(e, 5), /A1 sedang maintenance/); assert.deepEqual(barisReservasi(e), []);
+});
+test('Catat Freestay dicentang ulang atau sempat terputus: tidak ada booking kedua, hak tidak terpotong dua kali', () => {
+  const d = siap(); kirim(d, januari({ 'Tanggal check-out': '2027-02-01' })); const pertama = freestay(d, 5); assert.equal(freestay(d, 5), pertama); d.isiPm(5, { 'ID Booking': '', Status: '' }); assert.equal(freestay(d, 5), pertama);
+  assert.equal(barisReservasi(d).length, 1); assert.deepEqual(hak(d, 'FS-2027-A1'), [12, 0]); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-001'); bersih(d);
+});
+test('Buat Invoice dan DP Diterima menolak baris investor dan menunjuk Catat Freestay', () => {
+  for (const kotak of ['Buat Invoice', 'DP Diterima']) { const d = siap(); kirim(d); lengkapi(d, 5, { 'Investor (freestay)': 'Bagus Prakoso' }); bayar(d, 5); d.centang(5, kotak); assert.match(teksStatus(d, 5), /^Cek: .*Catat Freestay/); assert.equal(d.im(5, kotak), false); assert.equal(d.dunia.pdf.length, 0); assert.deepEqual(barisReservasi(d), []); }
+});
+test('booking berbayar tidak bisa dicatat ulang sebagai freestay, dan sebaliknya', () => {
+  const d = sampaiInvoice(); bayar(d, 5); d.centang(5, 'DP Diterima'); assert.match(freestay(d, 5, { 'Tarif Kamar / Malam': '', 'DP Masuk': '' }), /Cek: KTV-2612-001 sudah tercatat sebagai Reguler Berbayar/); assert.equal(d.isi(5, 'Jenis Stay'), 'Reguler Berbayar');
+  const e = siap(); kirim(e, januari()); freestay(e, 5); e.isiPm(5, { 'Investor (freestay)': '' }); e.centang(5, 'DP Diterima'); assert.match(teksStatus(e, 5), /Cek: KTV-2612-001 sudah tercatat sebagai Investor Freestay/); assert.equal(e.dunia.pdf.length, 0);
+});
+test('freestay gagal setelah ID akun ditulis: Reservasi kembali bersih dan rumus akunnya pulih', () => {
+  const d = siap(); kirim(d, januari()); const awal = d.rs.sel.size, flush = d.g.SpreadsheetApp.flush; let sekali = 0; d.g.SpreadsheetApp.flush = () => { if (d.rs.timpa.size && !sekali++) throw new Error('gangguan'); flush(); };
+  assert.match(freestay(d, 5, { Unit: 'B5' }), /^Cek: gangguan/); assert.equal(sekali, 1); assert.equal(d.rs.sel.size, awal); assert.notEqual(d.rs.teksRumus(5, kolomAkun(d)), ''); bersih(d); assert.match(freestay(d, 5, { Unit: 'B5' }), /sisa hak 10 malam/);
+});
+
+// ---------- BUAT FORM ----------
+const sampaiDp = (o = {}, f = {}) => { const d = sampaiInvoice(o, f); bayar(d, 5); d.centang(5, 'DP Diterima'); return d; };
+const TANPA_FOTO = 'Form reservasi siap. Cek: foto KTP belum ada di kolom Foto KTP';
+test('Buat Form: PDF dari tab Form Reservasi masuk folder KTP, link dan status terisi', () => {
+  const d = sampaiDp(); d.foto(5); d.centang(5, 'Buat Form');
+  assert.deepEqual(d.dunia.pdf[2], { tab: 'Form Reservasi', kode: 'KTV-2612-001', nama: 'Rina Wijaya', unit: 'B5', foto: true });
+  assert.equal(teksStatus(d, 5), 'Form reservasi siap'); assert.equal(d.im(5, 'Buat Form'), true); assert.equal(d.im(5, 'Form Reservasi (PDF)'), 'Buka form'); assert.match(d.pm.link.get('5,' + d.M('Form Reservasi (PDF)')), /drive\/file\/Form/);
+  assert.deepEqual(d.folders.FOLDER2.berkas.map((x) => x.nama), ['Form Reservasi KTV-2612-001 Rina Wijaya.pdf']); assert.equal(d.folders.FOLDER1.berkas.length, 2); bersih(d);
+});
+test('Buat Form tanpa foto KTP: form tetap jadi, FO diingatkan', () => { const d = sampaiDp(); d.centang(5, 'Buat Form'); assert.equal(teksStatus(d, 5), TANPA_FOTO); assert.equal(d.im(5, 'Buat Form'), true); assert.equal(d.dunia.pdf[2].foto, false); d.isiPm(5, { 'Foto KTP': 'menyusul' }); d.centang(5, 'Buat Form'); assert.equal(teksStatus(d, 5), TANPA_FOTO); });
+test('Buat Form untuk freestay memakai nama tamu yang menginap', () => { const d = siap(); kirim(d, januari()); freestay(d, 5); d.foto(5); d.centang(5, 'Buat Form'); assert.deepEqual(d.dunia.pdf, [{ tab: 'Form Reservasi', kode: 'KTV-2612-001', nama: 'Rina Wijaya', unit: 'A1', foto: true }]); });
+test('Buat Form sebelum booking tercatat: ditolak dan diberi tahu urutannya', () => { const d = sampaiInvoice(); d.centang(5, 'Buat Form'); assert.match(teksStatus(d, 5), /^Cek: .*DP Diterima.*Catat Freestay/); assert.equal(d.im(5, 'Buat Form'), false); assert.equal(d.dunia.pdf.length, 1); });
+test('tamu OTA atau datang langsung: cukup ID Booking dan foto KTP', () => {
+  const d = siap(); terisi(d, 5); d.isiPm(5, { 'ID Booking': ' KTV-2612-013 ' }); d.foto(5); d.centang(5, 'Buat Form');
+  assert.equal(teksStatus(d, 5), 'Form reservasi siap'); assert.deepEqual(d.dunia.pdf, [{ tab: 'Form Reservasi', kode: 'KTV-2612-013', nama: 'Lain', unit: 'B5', foto: true }]); assert.equal(d.im(5, 'Nama Tamu'), 'Lain'); assert.equal(d.im(5, 'No. Permintaan'), 'P-2612-001'); bersih(d);
+});
+test('Buat Form dengan ID Booking yang tidak ada di Reservasi: ditolak', () => { const d = siap(); d.isiPm(5, { 'ID Booking': 'KTV-2612-099' }); d.centang(5, 'Buat Form'); assert.match(teksStatus(d, 5), /Cek: KTV-2612-099 tidak ada di Reservasi/); assert.equal(d.im(5, 'Buat Form'), false); assert.equal(d.dunia.pdf.length, 0); });
+test('foto KTP tanpa ID Booking: FO diberi tahu, bukan didiamkan', () => { const d = siap(); d.foto(5); d.centang(5, 'Buat Form'); assert.match(teksStatus(d, 5), /^Cek: booking belum tercatat/); assert.equal(d.im(5, 'Buat Form'), false); });
+for (const [n, isi] of [['ID Booking', (d) => d.isiPm(5, { 'ID Booking': 'KTV-2612-013' })], ['foto KTP', (d) => d.foto(5)]]) {
+  test('jawaban form baru tidak masuk ke baris yang sudah berisi ' + n + ' tamu lain', () => { const d = siap(); isi(d); kirim(d); assert.deepEqual([5, 6].map((b) => d.im(b, 'Nama Tamu')), ['', 'Rina Wijaya']); });
+}
+test('spreadsheet yang bisa dibuka siapa saja lewat link: form tidak dibuat sampai aksesnya dibatasi', () => { const d = sampaiDp(); d.foto(5); d.dunia.akses = 'ANYONE_WITH_LINK'; d.centang(5, 'Buat Form'); assert.match(teksStatus(d, 5), /^Cek: .*Dibatasi/); assert.equal(d.im(5, 'Buat Form'), false); assert.equal(d.dunia.pdf.length, 2); d.dunia.akses = 'PRIVATE'; d.centang(5, 'Buat Form'); assert.equal(teksStatus(d, 5), 'Form reservasi siap'); });
+test('form dibuat ulang setelah foto masuk: berkas baru, yang lama tidak ditimpa', () => { const d = sampaiDp(); d.centang(5, 'Buat Form'); d.foto(5); d.centang(5, 'Buat Form'); assert.deepEqual(d.folders.FOLDER2.berkas.map((x) => x.nama), ['Form Reservasi KTV-2612-001 Rina Wijaya.pdf', 'Form Reservasi KTV-2612-001 Rina Wijaya (2).pdf']); assert.equal(teksStatus(d, 5), 'Form reservasi siap'); });
+test('DP Diterima dan Buat Form dicentang bersamaan: booking dicatat dulu, baru formnya dibuat', () => { const d = sampaiInvoice(); bayar(d, 5); d.isiPm(5, { 'DP Diterima': true, 'Buat Form': true }); d.edit(d.pm, 5, d.M('DP Diterima'), 1, d.M('Buat Form') - d.M('DP Diterima') + 1); assert.deepEqual(d.dunia.pdf.map((x) => x.tab), ['Invoice DP', 'Nota DP', 'Form Reservasi']); assert.equal(teksStatus(d, 5), TANPA_FOTO); });

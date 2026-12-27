@@ -3,6 +3,7 @@
 'use strict';
 const fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
 const { chromium } = require('playwright');
+const tiruan = require('../tes/tiruan.js');
 
 const form = path.join(__dirname, '..');
 const baca = (nama) => fs.readFileSync(path.join(form, nama), 'utf8');
@@ -29,14 +30,36 @@ const lapor = (nama, benar, catatan = '') => { if (!benar) gagal++; console.log(
     await c.close();
   }
 
-  for (const id of ['salin-atas', 'salin-bawah']) {
+  for (const id of ['salin-atas', 'salin-bawah', 'salin-pesan']) {
     const c = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
     const p = await c.newPage(); await p.goto(alamat); await p.click('#' + id); await p.waitForTimeout(200);
-    lapor(id + ': kode tersalin utuh', (await p.evaluate(() => navigator.clipboard.readText())) === kode);
+    const harus = id === 'salin-pesan' ? await p.textContent('#pesan-ktp') : kode;
+    lapor(id + ': tersalin utuh', (await p.evaluate(() => navigator.clipboard.readText())) === harus, await p.textContent('#' + id));
     await c.close();
   }
 
   const c = await browser.newContext(); const p = await c.newPage(); await p.goto(alamat);
+
+  // Gambar tabel harus memakai huruf kolom yang sama dengan spreadsheet
+  const { HM, HR } = tiruan.buat({ kodeGs: path.join(form, 'Kode.gs') });
+  const huruf = (n) => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + (n - 1) % 26);
+  const kolom = await p.evaluate(() => [...document.querySelectorAll('.lembar')].flatMap((l) => {
+    const h = [...l.querySelectorAll(':scope > i')].slice(1, 4), j = [...l.querySelectorAll(':scope > b')];
+    return j.map((b, i) => h[i].textContent + ' ' + b.textContent);
+  }));
+  const benar = new Set([...HM, ...HR].map((n, i) => huruf(i < HM.length ? i + 1 : i - HM.length + 1) + ' ' + n));
+  lapor(kolom.length + ' huruf kolom di gambar cocok', kolom.length > 0 && kolom.every((k) => benar.has(k)), kolom.filter((k) => !benar.has(k)).join(', '));
+
+  // Nomor gambar yang disebut di tulisan harus cocok dengan urutannya
+  const sebutan = await p.evaluate(() => {
+    const semua = [...document.querySelectorAll('ol.gambar > li')];
+    return [...document.querySelectorAll('a[data-ke]')].map((a) => {
+      const l = [...document.getElementById(a.dataset.ke).querySelectorAll('ol.gambar > li')];
+      return [a.textContent, 'gambar nomor ' + (semua.indexOf(l[0]) + 1) + ' sampai ' + (semua.indexOf(l[l.length - 1]) + 1)];
+    });
+  });
+  lapor('nomor gambar yang disebut cocok', sebutan.length > 0 && sebutan.every(([a, b]) => a === b), sebutan.map((x) => x.join(' | ')).join(', '));
+
   await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('ditolak')); });
   await p.click('#salin-atas'); await p.waitForTimeout(200);
   lapor('salin ditolak browser: kodenya terpilih', /Ctrl\+C/.test(await p.textContent('#salin-atas')) && (await p.evaluate(() => getSelection().toString().length)) > 28000);
