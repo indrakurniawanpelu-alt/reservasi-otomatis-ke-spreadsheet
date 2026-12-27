@@ -6,7 +6,9 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, front office t
 2. Front office memilih unit, mengisi tarif, lalu mencentang **Buat Invoice**. PDF invoice DP jadi.
 3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi.
 
-**Status:** masih uji coba. Skripnya sudah terpasang di salinan spreadsheet dan form-nya sudah terbuka, tapi alur dari form sampai nota belum dicoba di Google sungguhan. Spreadsheet yang dipakai sehari-hari belum disambungkan.
+**Status:** masih uji coba. Alur dari form sampai nota sudah dicoba di Google sungguhan pada 27 Desember 2026, di salinan spreadsheet, dan berhasil. Spreadsheet yang dipakai sehari-hari belum disambungkan.
+
+Investor yang memakai hak freestay belum bisa lewat alur ini, karena skrip menolak tarif 0. Bookingnya dicatat langsung di tab Reservasi.
 
 ## Isi
 
