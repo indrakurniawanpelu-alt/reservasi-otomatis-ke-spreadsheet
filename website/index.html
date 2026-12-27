@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kebon Tuwuh Villa</title>
+<meta name="claude:search" content="Website satu halaman Kebon Tuwuh Villa by Ayodhya di Umbulharjo, Yogyakarta. Pengunjung mengikuti cerita semalam menginap dari jam ke jam, membandingkan dua tipe unit, lalu bertanya lewat WhatsApp. Foto besar dengan bidang warna hijau, jade, dan kayu. Villa website, landing page, hotel site.">
+<meta name="description" content="Villa dengan kolam privat di Umbulharjo, Yogyakarta. Lihat seperti apa semalam di Kebon Tuwuh.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--hijau:#2f4323;--tua:#1f3d2b;--gading:#fff4de;--emas:#e9c98b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--gading);color:var(--tua);font:16px/1.6 Montserrat,Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,dl,dd{margin:0}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--emas);outline-offset:3px}
+h1{font-size:clamp(38px,5.2vw,52px);line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,46px);line-height:1.08;font-weight:700;text-wrap:balance}
+.tombol{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:var(--emas);color:var(--tua);font-weight:700;text-decoration:none}
+.tombol:hover{background:#fff4de}
+
+.buka{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(100vh,780px);background:var(--hijau);color:var(--gading)}
+.buka>img{width:100%;height:100%;object-fit:cover;object-position:52% 50%}
+.kata{display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:clamp(24px,4vw,56px)}
+.kata .logo{width:min(240px,70%);height:auto}
+.kata div{display:grid;gap:20px;justify-items:start}
+nav{display:flex;flex-wrap:wrap;gap:0 24px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}
+
+.jam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:560px;background:var(--b);color:var(--t)}
+.jam img{width:100%;height:100%;max-height:720px;object-fit:cover}
+.jam div{align-self:end;padding:clamp(28px,5vw,72px)}
+.jam:nth-of-type(even) img{order:2}
+.jam.lebar{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.jam.lebar:nth-of-type(even){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+time{display:block;font-weight:700;font-size:clamp(56px,8vw,104px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.jam h2{font:italic 500 clamp(32px,3.6vw,46px)/1.1 "Cormorant Garamond",Georgia,serif;margin:14px 0 12px}
+.jam p{max-width:36ch}
+
+.isi{max-width:1240px;margin:auto;padding:clamp(56px,8vw,104px) max(5vw,16px)}
+.tipe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:36px}
+.tipe img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.tipe h3{font-size:24px;line-height:1.2;margin:20px 0 8px}
+.tipe p{max-width:46ch}
+
+.info{background:#d9c7a3}
+.info dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin-top:36px}
+.info dl div{display:flex;flex-direction:column}
+dt{order:2;margin-top:8px}
+dd{font-weight:700;font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.02em}
+.info>div>p{margin-top:36px;max-width:60ch}
+
+footer{background:var(--hijau);color:var(--gading)}
+footer .isi{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:40px;align-items:end}
+footer p{margin:16px 0 28px;max-width:46ch}
+footer .logo{width:min(320px,80%);height:auto;justify-self:end}
+.nomor{display:block;margin-top:16px;font-weight:500}
+
+@media(max-width:760px){
+ .buka{grid-template-columns:minmax(0,1fr);min-height:0}
+ .buka>img{order:-1;height:54vh;min-height:320px;object-position:46% 50%}
+ .kata{gap:28px}
+ .jam,.jam.lebar,.jam.lebar:nth-of-type(even){grid-template-columns:minmax(0,1fr);min-height:0}
+ .jam:nth-of-type(even) img{order:0}
+ .jam img{height:auto;max-height:none;aspect-ratio:5/6}
+ .jam.lebar img{aspect-ratio:4/3}
+ .jam div{padding:28px 20px 44px}
+ .info dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ footer .isi{grid-template-columns:minmax(0,1fr)}
+ footer .logo{justify-self:start}
+}
+@media(max-width:520px){.tipe{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="buka">
+ <div class="kata">
+  <img class="logo" src="img/logo-emas.png" alt="Kebon Tuwuh Villa by Ayodhya">
+  <div>
+   <h1>Semalam di Kebon Tuwuh</h1>
+   <p>Villa dengan kolam privat di Umbulharjo, Yogyakarta.</p>
+   <a class="tombol" href="https://wa.me/628179323999">Tanya lewat WhatsApp</a>
+  </div>
+  <nav aria-label="Bagian halaman"><a href="#semalam">Semalam</a><a href="#unit">Tipe unit</a><a href="#info">Info menginap</a></nav>
+ </div>
+ <img src="img/hero.jpg" width="1448" height="1086" alt="Kamar Non-Mezzanine dengan kasur menghadap kolam privat dan dinding tanaman">
+</header>
+
+<main>
+<div id="semalam">
+ <section class="jam" style="--b:#fff4de;--t:#1f3d2b"><img src="img/datang.jpg" alt="Pintu kayu di samping dinding batu putih"><div><time>14.00</time><h2>Sugeng rawuh</h2><p>Pintu kayu dibuka. Tas boleh ditaruh di mana saja, sisanya bisa nanti.</p></div></section>
+ <section class="jam" style="--b:#2f6f5e;--t:#fff4de"><img src="img/kolam.jpg" loading="lazy" alt="Kolam privat dengan pelampung flamingo dan dinding batu"><div><time>16.30</time><h2>Tidak ada agenda</h2><p>Kolamnya beberapa langkah dari kasur, dan hanya untuk unitmu.</p></div></section>
+ <section class="jam lebar" style="--b:#7a3f22;--t:#fff4de"><img src="img/sore.jpg" loading="lazy" alt="Teras beratap kayu dengan lampu anyaman menyala"><div><time>18.00</time><h2>Lampu mulai menyala</h2><p>Duduk dulu di teras, di bawah atap kayu.</p></div></section>
+ <section class="jam lebar" style="--b:#14211a;--t:#fff4de"><img src="img/malam.jpg" loading="lazy" alt="Kasur dengan lampu gantung rotan"><div><time>21.00</time><h2>Satu bab lagi</h2><p>Lampu di samping kasur cukup terang untuk membaca.</p></div></section>
+ <section class="jam lebar" style="--b:#eadfc8;--t:#1f3d2b"><img src="img/pagi.jpg" loading="lazy" alt="Cahaya pagi masuk ke kamar lewat jendela"><div><time>07.00</time><h2>Belum mau bangun</h2><p>Tidak apa-apa. Pulangnya masih siang.</p></div></section>
+ <section class="jam" style="--b:#fff4de;--t:#1f3d2b"><img src="img/pulang.jpg" loading="lazy" alt="Lorong villa dengan tanaman di kedua sisi"><div><time>12.00</time><h2>Sampai ketemu lagi</h2><p>Lorong yang sama, langkahnya lebih pelan.</p></div></section>
+</div>
+
+<section id="unit" style="background:#fff"><div class="isi">
+ <h2>Dua tipe, sama-sama punya kolam</h2>
+ <div class="tipe">
+  <article><img src="img/mezzanine.jpg" loading="lazy" alt="Ruang duduk unit Mezzanine dengan sofa dan tangga"><h3>Mezzanine</h3><p>Ruang duduk di bawah, kasur di atas. Cocok kalau kamu suka ruang santai yang terpisah dari tempat tidur.</p></article>
+  <article><img src="img/hero.jpg" loading="lazy" alt="Kasur unit Non-Mezzanine menghadap pintu kaca dan kolam"><h3>Non-Mezzanine</h3><p>Semuanya di satu lantai. Dari kasur, geser pintu kaca, langsung sampai di tepi kolam.</p></article>
+ </div>
+</div></section>
+
+<section id="info" class="info"><div class="isi">
+ <h2>Info menginap</h2>
+ <dl>
+  <div><dt>Check-in mulai</dt><dd>14.00</dd></div>
+  <div><dt>Check-out paling lambat</dt><dd>12.00</dd></div>
+  <div><dt>Unit, masing-masing satu kasur queen</dt><dd>18</dd></div>
+  <div><dt>Berkendara ke Prawirotaman</dt><dd>4 menit</dd></div>
+ </dl>
+ <p>Kebon Tuwuh Villa berada di Umbulharjo, Yogyakarta. Untuk tanggal, harga, dan petunjuk arah, tanyakan langsung ke front office.</p>
+</div></section>
+</main>
+
+<footer><div class="isi">
+ <div><h2>Ada yang mau ditanyakan?</h2><p>Kirim pesan ke front office Kebon Tuwuh.</p>
+ <a class="tombol" href="https://wa.me/628179323999">Tanya lewat WhatsApp</a><span class="nomor">0817-9323-999</span></div>
+ <img class="logo" src="img/logo-emas.png" alt="Kebon Tuwuh Villa by Ayodhya">
+</div></footer>
+</body>
+</html>

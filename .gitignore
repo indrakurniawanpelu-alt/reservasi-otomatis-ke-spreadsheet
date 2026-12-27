@@ -1,0 +1,9 @@
+# Repo ini publik. ID spreadsheet dan hasil jadi yang memuatnya jangan ikut tersimpan.
+form-pemesanan/id-sheet.txt
+form-pemesanan/panduan.html
+
+.env
+.env.*
+node_modules/
+__pycache__/
+*.zip

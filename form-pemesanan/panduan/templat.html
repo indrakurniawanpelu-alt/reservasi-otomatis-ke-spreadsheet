@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Form pemesanan KTV</title>
+<meta name="claude:search" content="Panduan pasang dan pakai form pemesanan villa untuk front office: tamu mengisi Google Form, FO mencentang Buat Invoice dan DP Diterima di Google Sheets, lalu invoice, nota DP, dan baris reservasi dibuat otomatis. Berisi tujuh langkah pemasangan bergambar dengan tombol yang dilingkari merah, tombol salin kode Apps Script, daftar tes, dan arti pesan kesalahan. Tampilan hijau tua, krem, dan emas.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#141a10);--ink:light-dark(#1f3323,#f1e9d8);--soft:light-dark(#55634f,#b9bfa9);--hijau:light-dark(#2f4323,#263a1c);--krem:light-dark(#fff4de,#222b1a);--garis:light-dark(#e3d9c1,#3a4630);--emas:#e9c98b;--tombol:light-dark(#2f4323,#e9c98b);--tombolteks:light-dark(#fff4de,#1c2714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.isi{max-width:1120px;margin:auto}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}
+h2{font-size:clamp(28px,4vw,36px);margin-bottom:14px}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-underline-offset:3px}
+.kepala{background:var(--hijau);color:#fff4de}
+.kepala img{display:block;width:min(250px,64vw);height:auto;margin-bottom:26px}
+.kepala p{font-size:17px;margin:12px 0 0}
+.kepala .ket{font-size:15px;color:#e6dcc3}
+.alur{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.alur li{border-radius:10px;padding:14px 14px 16px;background:#3d5430;color:#fff4de;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.alur b{font-size:16px;line-height:1.25}
+.alur span{font-size:13px;font-weight:600;color:var(--emas)}
+.alur .fo{background:#fff4de;color:#1f3323}
+.alur .fo span{color:#7a5a1c}
+.dua{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+.krem{background:var(--krem)}
+ol.langkah{margin:0;padding:0;list-style:none;counter-reset:n}
+ol.langkah>li{counter-increment:n;position:relative;padding:0 0 18px 46px;max-width:70ch}
+ol.langkah>li::before{content:counter(n);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--hijau);color:#fff4de;font-weight:600;font-size:15px;display:grid;place-items:center}
+ol.langkah p{margin:6px 0 0;font-size:15px;color:var(--soft)}
+button{font:600 16px/1 Montserrat,"Segoe UI",Arial,sans-serif;min-height:46px;padding:0 22px;border:0;border-radius:8px;background:var(--tombol);color:var(--tombolteks);cursor:pointer}
+button:focus-visible,a:focus-visible,pre:focus-visible{outline:3px solid var(--emas);outline-offset:3px}
+.langkah button{margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:11px 14px 11px 0;border-top:1px solid var(--garis)}
+thead th{border-top:0;font-size:14px;color:var(--soft);font-weight:600}
+td:first-child{font-weight:600}
+ul{margin:0;padding-left:20px;max-width:70ch}ul li{margin-bottom:9px}
+.kode{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}.kode p{margin:0;color:var(--soft);font-size:15px}
+pre{margin:0;max-height:440px;overflow:auto;background:#1c2714;color:#f1e9d8;border-radius:10px;padding:18px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+code{overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+@media(max-width:820px){.dua{grid-template-columns:minmax(0,1fr)}.alur{grid-template-columns:minmax(0,1fr);gap:8px}.alur li{display:grid;grid-template-columns:74px minmax(0,1fr);column-gap:12px;row-gap:2px}.alur span{grid-row:span 2}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--garis)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}.stack td:nth-child(3)::before{content:'→ ';font-weight:600}}
+.kepala{padding-block:clamp(24px,3vw,40px)}
+.kepala img{margin-bottom:18px}
+.kepala p{max-width:60ch}
+.kepala p.besar{font-size:19px;font-weight:500}
+ol.gambar{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:clamp(30px,3.6vw,44px)}
+ol.gambar>li{counter-increment:n;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:16px clamp(20px,3vw,44px);align-items:start}
+.suruh{position:relative;padding-left:58px;min-height:44px}
+.suruh::before{content:counter(n);position:absolute;left:0;top:-5px;width:42px;height:42px;border-radius:50%;background:var(--hijau);color:#fff4de;font-weight:700;font-size:20px;display:grid;place-items:center}
+.suruh b{display:block;font-size:20px;line-height:1.38;font-weight:600}
+.suruh p{margin:8px 0 0;font-size:15px;color:var(--soft)}
+.layar{background:#fff;color:#202124;border:1px solid #c4c7cc;border-radius:12px;padding:20px 22px;font:15px/1.45 Roboto,"Segoe UI",Arial,sans-serif;display:grid;gap:14px}
+.layar strong{font-size:18px;font-weight:500;line-height:1.3}
+.layar .g{display:block;height:9px;border-radius:5px;background:#e4e6ea}
+.layar .btn{padding:8px 16px;border-radius:6px;color:#5f6368;background:#eef0f3}
+.layar em{font:700 14px/1.2 Montserrat,"Segoe UI",Arial,sans-serif;color:#c5221f}
+.brs{display:flex;flex-wrap:wrap;align-items:center;gap:20px 22px;padding:9px 0 9px 12px}
+.brs .kanan{margin-left:auto}
+.ring{position:relative;display:inline-flex;align-items:center;gap:7px;color:#1a56c4;font-weight:500}
+.ring::after{content:"";position:absolute;inset:-9px -13px;border:3px solid #d93025;border-radius:22px;pointer-events:none}
+.layar svg{width:20px;height:20px;fill:currentColor;flex:none}
+.alat{color:#5f6368;border-bottom:1px solid #e0e2e6;margin:-4px 0 0;padding-bottom:18px}
+.alat .cocok{background:#d9f0dc;color:#0b5a22;border-radius:6px;padding:5px 10px;font-weight:600}
+.isikode{font:14px/1.7 ui-monospace,Consolas,monospace;color:#3c4043;white-space:pre-wrap}
+.isikode span{color:#9aa0a6;margin-right:14px}
+kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;padding:8px 10px;border:1px solid #b9bdc4;border-bottom-width:3px;border-radius:6px;background:#f7f8fa;color:#202124}
+.tuts{display:flex;flex-wrap:wrap;gap:10px 22px}.tuts>span{white-space:nowrap}
+.sebelah{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sebelah .layar{align-content:start}
+.centang{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.centang i.kotak{flex:none;width:20px;height:20px;border-radius:4px;background:#1a73e8;color:#fff;font:700 14px/20px Arial,sans-serif;text-align:center}
+.orang{width:30px;height:30px;border-radius:50%;background:#2f4323;color:#fff4de;display:grid;place-items:center;font-weight:600}
+.log{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 18px;font-size:14px;color:#5f6368}
+.log b{color:#0b5a22;font-size:16px}
+.salinbesar{padding:14px 0 14px 14px}.salinbesar .ring::after{border-radius:16px}
+.catat{font-size:15px;color:var(--soft);margin:0 0 26px}
+@media(max-width:820px){ol.gambar>li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.sebelah{grid-template-columns:minmax(0,1fr)}.brs .kanan{margin-left:0}.layar{padding:18px 16px}}
+</style>
+</head>
+<body>
+<header class="band kepala"><div class="isi">
+<img src="{{LOGO}}" width="1410" height="265" alt="Kebon Tuwuh Villa by Ayodhya">
+<h1>Form pemesanan KTV</h1>
+<p class="besar">Pasang dulu, cukup sekali. Ikuti gambar dari nomor 1 sampai 7. Yang dilingkari merah itu yang diklik.</p>
+<p class="ket">Masih uji coba di <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit">file salinan</a>. File Reservasi yang dipakai sekarang tidak disentuh.</p>
+</div></header>
+
+<section class="band" id="pasang"><div class="isi">
+<p class="catat">Kalau layarnya beda dengan gambar, berhenti dan tulis nomornya di chat Claude, misalnya: mentok di nomor 5. Gambarnya contoh, jadi tampilan aslinya bisa sedikit berbeda.</p>
+<ol class="gambar">
+<li><div class="suruh"><b>Klik tombol ini</b><p>Tulisannya harus berubah jadi <b style="display:inline;font-size:inherit">Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
+<div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas">Salin kode</button></span></div></li>
+
+<li><div class="suruh"><b>Buka <a href="https://script.new">script.new</a>, klik di kotak kode, lalu tempel dan simpan</b><p>Lihat foto profil di kanan atas. Paling pas akun villa, tapi akun pribadi kalian juga bisa untuk uji coba. Pakai akun yang sama sampai nomor 7.</p></div>
+<div class="layar" role="img" aria-label="Halaman script.new. Klik di dalam kotak kode, lalu tekan Ctrl A, Ctrl V, dan Ctrl S.">
+<div class="brs"><span class="ring isikode">function myFunction() {   }</span><em>← klik di sini dulu</em></div>
+<div class="tuts"><span><kbd>Ctrl</kbd> + <kbd>A</kbd> pilih semua</span><span><kbd>Ctrl</kbd> + <kbd>V</kbd> tempel</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> simpan</span></div></div></li>
+
+<li><div class="suruh"><b>Klik Jalankan</b><p>Tulisan yang diberi warna hijau harus ktvPasang. Kalau masih Tidak ada fungsi, ulangi nomor 1 dan 2.</p></div>
+<div class="layar" role="img" aria-label="Baris tombol di atas kotak kode. Klik Jalankan, di sebelah kiri Debug.">
+<div class="brs alat"><svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7zM19 19H5V5h11.2L19 7.8zM12 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 6h9v4H6z"/></svg><span class="ring" style="margin-inline:10px"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Jalankan</span><span>Debug</span><span class="cocok">ktvPasang ▾</span><span>Log eksekusi</span></div>
+<div class="isikode"><span>1</span>/**
+<span>2</span> * FORM PEMESANAN KEBON TUWUH VILLA</div></div></li>
+
+<li><div class="suruh"><b>Klik Tinjau izin, lalu pilih akunnya</b><p>Pilih akun yang sama dengan nomor 2. Kalau jendela akunnya tidak muncul, Chrome mungkin memblokirnya. Klik ikon pop-up di ujung kanan kolom alamat, lalu izinkan.</p></div>
+<div class="sebelah" role="img" aria-label="Kotak permintaan izin dengan tombol Tinjau izin, lalu daftar akun Google. Pilih akun yang sama dengan nomor 2.">
+<div class="layar"><strong>Otorisasi diperlukan</strong><i class="g" style="width:95%"></i><i class="g" style="width:60%"></i><div class="brs" style="justify-content:flex-end;padding-right:12px"><span class="ring">Tinjau izin</span></div></div>
+<div class="layar"><strong>Pilih akun</strong><div class="brs"><span class="ring"><i class="orang" style="font-style:normal">A</i>Akun yang sama</span></div><i class="g" style="width:55%"></i></div></div></li>
+
+<li><div class="suruh"><b>Klik Lanjutan, lalu klik tulisan yang berakhiran (tidak aman)</b><p>Peringatan ini muncul karena skripnya buatan sendiri dan tidak didaftarkan ke Google. Skripnya berjalan di akun kalian sendiri.</p></div>
+<div class="layar" role="img" aria-label="Halaman peringatan Google. Klik tulisan kecil Lanjutan di kiri bawah, lalu klik tulisan yang berakhiran tidak aman.">
+<strong>Google belum memverifikasi aplikasi ini</strong><i class="g" style="width:94%"></i><i class="g" style="width:72%"></i>
+<div class="brs"><span class="ring">Lanjutan</span><em>← klik ini dulu</em><span class="btn kanan">Kembali ke keamanan</span></div>
+<i class="g" style="width:86%"></i>
+<div class="brs"><span class="ring">Buka Project tanpa judul (tidak aman)</span><em>← lalu ini</em></div></div></li>
+
+<li><div class="suruh"><b>Centang Pilih semua, lalu klik Lanjutkan</b><p>Tombol Lanjutkan ada di paling bawah, jadi gulir dulu.</p></div>
+<div class="layar" role="img" aria-label="Daftar izin dengan kotak centang. Centang Pilih semua, lalu klik Lanjutkan di bagian bawah.">
+<div class="brs"><span class="ring"><i class="kotak" style="font:700 14px/20px Arial,sans-serif;width:20px;height:20px;border-radius:4px;background:#1a73e8;color:#fff;text-align:center">✓</i>Pilih semua</span><em>← centang ini dulu</em></div>
+<div class="centang"><i class="g" style="flex:0 1 74%"></i><i class="kotak">✓</i></div>
+<div class="centang"><i class="g" style="flex:0 1 62%"></i><i class="kotak">✓</i></div>
+<div class="centang"><i class="g" style="flex:0 1 69%"></i><i class="kotak">✓</i></div>
+<div class="brs"><span class="btn">Batal</span><span class="ring" style="margin-inline:14px">Lanjutkan</span><em>← lalu ini</em></div></div></li>
+
+<li><div class="suruh"><b>Tunggu sampai muncul tulisan SIAP. Selesai.</b><p>Kalau lognya tidak muncul, klik Jalankan sekali lagi. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
+<div class="layar" role="img" aria-label="Log eksekusi di bagian bawah halaman, dengan tulisan SIAP dan link form untuk tamu.">
+<strong>Log eksekusi</strong>
+<div class="log"><span>Pemberitahuan</span><span>Eksekusi dimulai</span><span>Info</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:6px 0 6px 13px"><b class="ring" style="color:#0b5a22">SIAP</b><span>Link form untuk tamu: …</span></span><span>Pemberitahuan</span><span>Eksekusi selesai</span></div></div></li>
+</ol>
+</div></section>
+
+<section class="band krem" id="izin"><div class="isi">
+<h2>Izin yang diminta</h2>
+<p>Izin dari Google ini luas: secara teknis skrip bisa membuka file lain di akun itu. Kodenya sendiri hanya membuka satu spreadsheet, form buatannya, dan satu folder PDF.</p>
+<table class="stack"><thead><tr><th>Izin</th><th>Dipakai untuk</th></tr></thead><tbody>
+<tr><td>Sheets</td><td>Membaca dan mengisi file uji coba.</td></tr>
+<tr><td>Forms</td><td>Membuat form dan membaca jawabannya.</td></tr>
+<tr><td>Drive</td><td>Menyimpan PDF di folder Invoice dan Nota DP KTV.</td></tr>
+<tr><td>Layanan luar</td><td>Mengambil PDF dari Google Sheets dan mengecek form bisa dibuka tamu.</td></tr>
+<tr><td>Jalan sendiri</td><td>Memproses centang dan jawaban form saat itu juga.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band kepala" id="alur"><div class="isi">
+<h2>Setelah terpasang, jalannya begini</h2>
+<p>Link form untuk tamu ada di tab Permintaan Masuk, sel I3.</p>
+<ol class="alur">
+<li><span>Tamu</span><b>Isi form</b>Link dikirim FO lewat WhatsApp.</li>
+<li><span>Otomatis</span><b>Masuk ke Permintaan Masuk</b>Lengkap dengan unit yang kosong dan tidak sedang maintenance.</li>
+<li class="fo"><span>FO</span><b>Centang Buat Invoice</b>Pilih unit dan isi tarif. PDF invoice siap dicetak atau dikirim.</li>
+<li class="fo"><span>FO</span><b>Centang DP Diterima</b>Isi nominal, metode, dan tanggal DP lebih dulu.</li>
+<li><span>Otomatis</span><b>Tercatat di Reservasi</b>Kode booking KTV terisi dan nota DP jadi.</li>
+</ol>
+</div></section>
+
+<section class="band krem" id="tes"><div class="isi dua">
+<div>
+<h2>Tes ini dulu sebelum dipakai ke tamu</h2>
+<ol class="langkah">
+<li>Buka link form di jendela incognito. Form harus terbuka tanpa diminta login.</li>
+<li>Isi sebagai tamu. Baris baru harus muncul di tab Permintaan Masuk.</li>
+<li>Pilih unit, isi tarif, centang Buat Invoice. Buka PDF-nya, cek logo, angka, dan nomor rekening.</li>
+<li>Isi DP Masuk, Metode DP, dan Tanggal DP, lalu centang DP Diterima. Cek baris barunya di tab Reservasi dan nota DP-nya.</li>
+<li>Ulangi satu centang dari aplikasi Google Sheets di HP. Ini belum bisa dipastikan jalan, jadi perlu dicoba sendiri.</li>
+</ol>
+<p>Di tab Permintaan Masuk sudah ada satu baris contoh, CONTOH Tamu Uji di unit B5. Baris itu bisa langsung dicentang tanpa mengisi form. Tanggal menginapnya 31 Desember, jadi ganti dulu kalau dites setelah itu.</p>
+</div>
+<div>
+<h2>Batasnya</h2>
+<ul>
+<li>Satu baris untuk satu villa. Tamu yang memesan dua villa jadi dua baris dengan invoice masing-masing, dan jumlah tamu tiap villa diisi FO.</li>
+<li>Unit tidak otomatis terblokir di GuestPedia. Setelah DP tercatat, blokir juga di sana supaya tidak terjual lagi lewat OTA.</li>
+<li>Skrip tidak mengirim WhatsApp. FO mengirim PDF dari chat seperti biasa.</li>
+<li>PDF tersimpan di Drive akun yang memasang skrip. Kalau FO memakai akun lain, bagikan folder Invoice dan Nota DP KTV ke akun itu.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band" id="pesan"><div class="isi">
+<h2>Kalau Status bertuliskan Cek</h2>
+<p>Kalau prosesnya gagal, centangnya lepas sendiri. Betulkan yang disebut di Status, lalu centang lagi.</p>
+<table class="stack"><thead><tr><th>Pesan</th><th>Artinya</th><th>Yang dilakukan</th></tr></thead><tbody>
+<tr><td>isi dulu dengan benar</td><td>Ada kolom yang kosong atau bukan angka.</td><td>Isi kolom yang disebut.</td></tr>
+<tr><td>B5 sudah terisi</td><td>Unit itu dipakai booking lain di tanggal yang sama.</td><td>Pilih unit lain dari kolom Unit Kosong.</td></tr>
+<tr><td>B5 sedang maintenance</td><td>Unit itu tercatat belum bisa dijual di tab Maintenance Unit.</td><td>Pilih unit lain. Kalau unitnya sudah beres, isi dulu tanggal Siap di tab itu.</td></tr>
+<tr><td>B5 juga ditawarkan di P-…</td><td>Invoice unit yang sama sudah terbit untuk tamu lain yang belum DP.</td><td>Invoice tetap jadi. Unitnya untuk tamu yang DP lebih dulu.</td></tr>
+<tr><td>DP di bawah yang diminta</td><td>Booking sudah tercatat, tapi DP lebih kecil dari invoice.</td><td>Kalau salah ketik, betulkan DP di tab Reservasi, lepas centang DP Diterima, lalu centang lagi. Nota dibuat ulang.</td></tr>
+<tr><td>nota belum jadi</td><td>Booking sudah tercatat, hanya PDF-nya yang gagal.</td><td>Centang lagi DP Diterima. Booking tidak akan ganda.</td></tr>
+<tr><td>dipakai dua baris</td><td>Barisnya hasil salin-tempel, nomornya ikut tersalin.</td><td>Kosongkan nomor di baris salinan. Nomor baru dibuat sendiri.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band krem" id="ubah"><div class="isi">
+<h2>Yang bisa diubah sendiri</h2>
+<ul>
+<li>Harga extra bed, persentase DP, dan jatuh tempo ada di baris 3 tab Permintaan Masuk. Isinya sekarang Rp200.000 per malam, 50%, dan jatuh tempo di hari yang sama, sesuai invoice kalian.</li>
+<li>Kalimat pertanyaan form boleh diubah langsung di Google Form. Jangan menghapus pertanyaannya.</li>
+<li>Untuk berhenti, pilih fungsi <b>ktvLepas</b> lalu klik Jalankan. Form tertutup, data yang sudah masuk tetap ada.</li>
+<li>Untuk pindah ke file Reservasi asli, tiga tab barunya harus dipindahkan dulu ke sana. Setelah itu ganti ID_SHEET di baris {{BARIS_ID}} kode, lalu jalankan ktvPasang sekali lagi.</li>
+</ul>
+</div></section>
+
+<section class="band" id="kode"><div class="isi">
+<h2>Kode</h2>
+<div class="kode"><button type="button" class="salin" id="salin-bawah">Salin kode</button><p>Salin seluruhnya. Tidak ada yang perlu diganti untuk uji coba.</p></div>
+<pre tabindex="0" aria-label="Kode Apps Script"><code id="isi-kode">{{KODE}}</code></pre>
+</div></section>
+<script>
+{
+const kode=document.getElementById('isi-kode');
+document.querySelectorAll('.salin').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(kode.textContent);b.textContent='Kode tersalin'}
+  catch(e){const r=document.createRange(),s=getSelection();r.selectNodeContents(kode);s.removeAllRanges();s.addRange(r);b.textContent='Kode terpilih, tekan Ctrl+C'}
+  setTimeout(()=>{b.textContent='Salin kode'},5000);
+}));
+}
+</script>
+</body>
+</html>
