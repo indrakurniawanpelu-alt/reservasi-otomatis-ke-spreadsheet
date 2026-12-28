@@ -9,7 +9,8 @@
  *   2. FO centang "Buat Invoice"    -> PDF invoice DP
  *   3. FO centang "DP Diterima"     -> booking tercatat di tab Reservasi, PDF nota DP dibuat
  *      atau "Catat Freestay"        -> tamu investor: booking tercatat, hak investor terpotong
- *   4. FO centang "Buat Form"       -> PDF form reservasi dua halaman, tamu tinggal tanda tangan
+ *   4. FO centang "Buat Form"       -> PDF form reservasi dua halaman, dicetak sebelum tamu datang.
+ *      Saat check-in KTP di-scan di printer ke halaman belakangnya, lalu tamu tanda tangan.
  *
  * Skrip ini hanya membuka satu spreadsheet, yaitu yang ID-nya tertulis di ID_SHEET.
  */
@@ -19,7 +20,7 @@ const KTV = {
   ID_SHEET: 'ISI_ID_SPREADSHEET',
   JUDUL_FORM: 'Form Pemesanan Kebon Tuwuh Villa',
   NAMA_FOLDER: 'Invoice dan Nota DP KTV',
-  NAMA_FOLDER_KTP: 'Form Reservasi KTV (berisi KTP)',
+  NAMA_FOLDER_FORM: 'Form Reservasi KTV',
   LINK_WA: 'https://wa.me/628179323999',
 
   TAB: { PERMINTAAN: 'Permintaan Masuk', INVOICE: 'Invoice DP', NOTA: 'Nota DP', FORM: 'Form Reservasi', RESERVASI: 'Reservasi', FREESTAY: 'Freestay Investor', MAINTENANCE: 'Maintenance Unit', UNIT: 'Daftar Unit' },
@@ -37,7 +38,7 @@ const KOLOM_PERMINTAAN = {
   tipe: 'Tipe Dipesan', pax: 'Pax', kasur: 'Extra Bed (kasur)', tiba: 'Jam Tiba', catatan: 'Catatan Tamu',
   kendaraan: 'No. Kendaraan', tamuLain: 'Tamu Lain', unit: 'Unit', tarif: 'Tarif Kamar / Malam', total: 'Total Tagihan', diminta: 'DP Diminta', buat: 'Buat Invoice', invoice: 'Invoice (PDF)',
   dp: 'DP Masuk', metode: 'Metode DP', tglDp: 'Tanggal DP', terima: 'DP Diterima',
-  investor: 'Investor (freestay)', freestay: 'Catat Freestay', id: 'ID Booking', nota: 'Nota DP (PDF)', foto: 'Foto KTP', form: 'Buat Form', formPdf: 'Form Reservasi (PDF)',
+  investor: 'Investor (freestay)', freestay: 'Catat Freestay', id: 'ID Booking', nota: 'Nota DP (PDF)', form: 'Buat Form', formPdf: 'Form Reservasi (PDF)',
   waktu: 'Waktu Masuk', jawaban: 'ID Jawaban Form',
 };
 const KOLOM_RESERVASI = {
@@ -65,7 +66,6 @@ function ktvPasang() {
   kolom_(tab_(ss, KTV.TAB.MAINTENANCE), KOLOM_MAINTENANCE);
   kolom_(tab_(ss, KTV.TAB.FREESTAY), KOLOM_FREESTAY);
   [KTV.TAB.INVOICE, KTV.TAB.NOTA, KTV.TAB.FORM, KTV.TAB.UNIT].forEach((nama) => tab_(ss, nama));
-  pastikanTertutup_();
 
   const simpan = PropertiesService.getScriptProperties();
   const form = bukaForm_(simpan) || buatForm_(simpan);
@@ -73,8 +73,8 @@ function ktvPasang() {
   form.setPublished(true);
   form.setAcceptingResponses(true);
   const terbuka = bukaUntukUmum_(form);
-  const folder = folderPdf_(simpan, false), folderKtp = folderPdf_(simpan, true);
-  const dibagikan = [folder, folderKtp].map((f) => bagikanFolder_(ss, f)).every(Boolean);
+  const folder = folderPdf_(simpan, false), folderForm = folderPdf_(simpan, true);
+  const dibagikan = [folder, folderForm].map((f) => bagikanFolder_(ss, f)).every(Boolean);
 
   hapusPemicu_();
   ScriptApp.newTrigger('ktvSaatFormDikirim').forForm(form).onFormSubmit().create();
@@ -87,7 +87,7 @@ function ktvPasang() {
   console.log('Link yang sama tertulis di tab ' + KTV.TAB.PERMINTAAN + ', sel ' + KTV.SEL_LINK_FORM + '.');
   console.log('Mengubah pertanyaan form: ' + form.getEditUrl());
   console.log('Folder PDF invoice dan nota: ' + folder.getUrl());
-  console.log('Folder PDF form reservasi, berisi foto KTP: ' + folderKtp.getUrl());
+  console.log('Folder PDF form reservasi: ' + folderForm.getUrl());
   if (!terbuka) {
     console.log('PERLU DICEK: buka link form di mode incognito. Kalau diminta login, buka ' + form.getEditUrl()
       + ' lalu Publish > Responders > Anyone with the link (Siapa saja yang memiliki link).');
@@ -204,7 +204,7 @@ function tulisPermintaan_(k, jawaban) {
   const malam = masalah ? 0 : Math.round((co.getTime() - ci.getTime()) / 864e5);
   if (malam > 30) masalah = 'menginap ' + malam + ' malam, pastikan tanggalnya benar';
   if (!masalah && !tipe) masalah = 'pilih Tipe Dipesan';
-  const awal = barisKosong_(k.sh, ['no', 'nama', 'ci', 'jawaban', 'id', 'foto'].map((n) => k.kol[n]));
+  const awal = barisKosong_(k.sh, ['no', 'nama', 'ci', 'jawaban', 'id'].map((n) => k.kol[n]));
   if (awal + jumlah - 1 > k.sh.getMaxRows()) throw new Error('Tab ' + KTV.TAB.PERMINTAAN + ' penuh. Kosongkan baris lama yang sudah selesai.');
 
   const tertulis = [];
@@ -402,12 +402,11 @@ function pilihHak_(k, p) {
 }
 
 
-// ===== 4. Buat Form: depan data tamu, belakang aturan menginap dan foto KTP =====
+// ===== 4. Buat Form: depan data tamu, belakang ruang kosong untuk KTP, aturan menginap, dan tanda tangan =====
 
 function buatFormReservasi_(k, no) {
   const p = permintaan_(k, no);
   if (!p.id) throw new Error('booking belum tercatat. Centang dulu DP Diterima atau Catat Freestay. Tamu OTA: isi ID Booking dari tab ' + KTV.TAB.RESERVASI);
-  pastikanTertutup_();
   const rs = tab_(k.ss, KTV.TAB.RESERVASI);
   const kr = kolom_(rs, KOLOM_RESERVASI);
   const baris = cariBaris_(rs, kr.id, p.id);
@@ -415,17 +414,10 @@ function buatFormReservasi_(k, no) {
   const nama = String(rs.getRange(baris, kr.nama).getValue());
 
   const sendiri = cariBaris_(k.sh, k.kol.no, no);
-  k.sh.getRange(sendiri, k.kol.id).setValue(p.id);                    // tanpa spasi, karena form mencari foto KTP lewat ID ini
+  k.sh.getRange(sendiri, k.kol.id).setValue(p.id);                    // tanpa spasi, karena form mencari permintaan tamu lewat ID ini
   if (!p.nama) k.sh.getRange(sendiri, k.kol.nama).setValue(nama);     // baris tamu OTA awalnya cuma berisi ID Booking
   tautan_(k, no, k.kol.formPdf, 'Buka form', buatPdf_(k, KTV.TAB.FORM, p.id, nama, 'Form Reservasi ' + p.id + ' ' + nama));
-  return { status: 'Form reservasi siap' + (typeof p.foto === 'object' ? '' : '. Cek: foto KTP belum ada di kolom ' + KOLOM_PERMINTAAN.foto) };
-}
-
-/** Foto KTP tidak boleh ada di file yang bisa dibuka siapa saja. */
-function pastikanTertutup_() {
-  if (/^ANYONE/.test(String(DriveApp.getFileById(KTV.ID_SHEET).getSharingAccess()))) {
-    throw new Error('spreadsheet ini masih bisa dibuka siapa saja yang punya link, padahal akan berisi foto KTP. Klik Bagikan, ubah Akses umum jadi Dibatasi, lalu ulangi');
-  }
+  return { status: 'Form reservasi siap' };
 }
 
 
@@ -535,9 +527,9 @@ function simpanBerkas_(folder, blob, judul) {
   return folder.createFile(blob.setName(nama)).getUrl();
 }
 
-/** Form reservasi memuat foto KTP, jadi foldernya terpisah dari invoice dan nota. */
-function folderPdf_(simpan, berisiKtp) {
-  const kunci = berisiKtp ? 'FOLDER_KTP_ID' : 'FOLDER_ID';
+/** Form reservasi punya folder sendiri, terpisah dari invoice dan nota. */
+function folderPdf_(simpan, untukForm) {
+  const kunci = untukForm ? 'FOLDER_FORM_ID' : 'FOLDER_ID';
   const id = simpan.getProperty(kunci);
   if (id) {
     try {
@@ -545,7 +537,7 @@ function folderPdf_(simpan, berisiKtp) {
       if (!folder.isTrashed()) return folder;
     } catch (err) { /* sudah dihapus, buat yang baru */ }
   }
-  const baru = DriveApp.createFolder(berisiKtp ? KTV.NAMA_FOLDER_KTP : KTV.NAMA_FOLDER);
+  const baru = DriveApp.createFolder(untukForm ? KTV.NAMA_FOLDER_FORM : KTV.NAMA_FOLDER);
   simpan.setProperty(kunci, baru.getId());
   return baru;
 }
@@ -710,7 +702,7 @@ function permintaan_(k, no) {
 function nomorDiBaris_(k, baris, jenis) {
   const isi = k.sh.getRange(baris, 1, 1, k.sh.getLastColumn()).getValues()[0];
   const nilai = (n) => isi[k.kol[n] - 1];
-  if (['no', 'nama', 'ci', 'co', 'id', 'foto'].every((n) => nilai(n) === '')) {   // baris kosong tercentang tidak sengaja
+  if (['no', 'nama', 'ci', 'co', 'id'].every((n) => nilai(n) === '')) {   // baris kosong tercentang tidak sengaja
     k.sh.getRange(baris, k.kol[jenis]).setValue(false);
     return '';
   }

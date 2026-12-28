@@ -30,11 +30,10 @@ const lapor = (nama, benar, catatan = '') => { if (!benar) gagal++; console.log(
     await c.close();
   }
 
-  for (const id of ['salin-atas', 'salin-bawah', 'salin-pesan']) {
+  for (const id of ['salin-atas', 'salin-bawah']) {
     const c = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
     const p = await c.newPage(); await p.goto(alamat); await p.click('#' + id); await p.waitForTimeout(200);
-    const harus = id === 'salin-pesan' ? await p.textContent('#pesan-ktp') : kode;
-    lapor(id + ': tersalin utuh', (await p.evaluate(() => navigator.clipboard.readText())) === harus, await p.textContent('#' + id));
+    lapor(id + ': tersalin utuh', (await p.evaluate(() => navigator.clipboard.readText())) === kode, await p.textContent('#' + id));
     await c.close();
   }
 

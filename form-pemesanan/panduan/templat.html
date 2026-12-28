@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Form pemesanan KTV</title>
-<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman, dan baris reservasi dibuat otomatis. Berisi dua puluh langkah bernomor untuk memperbarui skrip, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in dengan foto KTP, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
+<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman, dan baris reservasi dibuat otomatis. Berisi dua puluh langkah bernomor untuk memperbarui skrip, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in dengan tempat kosong untuk scan KTP di printer, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
@@ -84,16 +84,16 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 .babak h2+.catat{margin-top:-12px}
 .pintas{display:flex;gap:0 24px;overflow-x:auto;margin-top:14px;font-size:15px}
 .pintas a{flex:none;padding:11px 0;color:#fff4de}
-.menu{display:grid;gap:14px;color:#3c4043}
-.menu>div{display:flex;flex-wrap:wrap;gap:10px 26px;padding:6px 14px}
-.menu .turun{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;border-top:1px solid #e0e2e6;padding-top:14px}
-.turun span,.turun em{display:block;padding:7px 0}.turun .ring{display:flex;width:max-content;margin:4px 0}.turun .ring::after{inset:0 -13px}
-.gelembung{background:#d9fdd3;color:#111b21;border-radius:12px 12px 2px 12px;padding:14px 16px;margin:0;max-width:44ch}
-.foto{display:block;background:#e7e0d0;color:#7a5e36;border-radius:4px;padding:7px 9px;font-size:12px;font-weight:700}
 .kertas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0}
-.kertas figure{margin:0;position:relative}.kertas figcaption{padding-bottom:8px;font-weight:700}
+.kertas figure{margin:0}.kertas figure>div{position:relative}.kertas figcaption{padding-bottom:8px;font-weight:700}
 .kertas img{display:block;width:100%;height:auto;border:1px solid #c4c7cc}
-.kertas .ttd{position:absolute;left:48%;right:7%;bottom:29.5%;height:18.5%}.kertas .ttd::after{inset:0;border-radius:12px}
+.kertas span{position:absolute;display:grid;place-items:center;text-align:center;font-size:14px;line-height:1.3}
+.kertas .kosong{inset:2.5% 4% 69.5%;border:2px dashed #9a8f78;color:#6b6048;padding:4px}
+.kertas .ktp{left:4.8%;top:3.4%;width:40.8%;height:18.2%;border:1px solid #7a5e36;border-radius:6px;background:#e7e0d0;color:#7a5e36;font-weight:700}
+.kertas .ttd{left:47.5%;right:7%;top:78%;bottom:5.5%}.kertas .ttd::after{inset:0;border-radius:12px}
+.kertas.satu{align-items:end}.kertas.satu em{padding-bottom:20%}
+.layar svg.lukis{width:100%;max-width:440px;height:auto;fill:none}
+.lukis text{fill:#5f6368;font:500 14px Roboto,"Segoe UI",Arial,sans-serif}.lukis .merah{fill:#c5221f;font-weight:700}.lukis .kartu{fill:#7a5e36;font-weight:700}
 .lembar{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));font:15px/1.35 Arial,sans-serif;padding-right:4px}
 .lembar>i,.lembar>b,.lembar>span{display:grid;place-items:center;text-align:center;border:1px solid #cfd3d8;margin:0 -1px -1px 0;padding:10px 4px}
 .lembar>i{background:#f1f3f4;color:#5f6368;font-style:normal;font-size:13px;padding:3px}
@@ -221,35 +221,37 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 </div>
 <div class="babak" id="babak-form">
 <h2>Form reservasi untuk check-in</h2>
-<p class="catat">Untuk semua tamu, setelah ID Booking-nya terisi. Tamu OTA atau yang dicatat langsung di tab Reservasi: pakai baris kosong di Permintaan Masuk, ketik ID Booking-nya di kolom AB, lalu ikuti gambar yang sama.</p>
+<p class="catat">Tamu tidak perlu mengirim foto KTP. KTP-nya di-scan di printer saat check-in, langsung ke halaman belakang form. Form ini untuk semua tamu yang ID Booking-nya sudah terisi. Tamu OTA atau yang dicatat langsung di tab Reservasi: pakai baris kosong di Permintaan Masuk, ketik ID Booking-nya di kolom AB, lalu ikuti gambar yang sama.</p>
 <ol class="gambar">
-<li><div class="suruh"><b>Minta foto KTP ke tamu lewat WhatsApp</b><p>Klik Salin pesan, lalu tempel di chat tamunya.</p></div>
-<div class="layar"><p class="gelembung" id="pesan-ktp">Sugeng rawuh. Supaya check-in lebih cepat, mohon kirim foto KTP atau paspor tamu yang menginap di chat ini. Fotonya hanya dipakai untuk form reservasi, jadi saat check-in tinggal tanda tangan. Terima kasih.</p><div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-pesan" data-isi="pesan-ktp">Salin pesan</button></span></div></div></li>
-
-<li><div class="suruh"><b>Simpan fotonya ke komputer, lalu klik kotak Foto KTP di baris tamunya</b><p>Cukup klik sekali sampai kotaknya terpilih.</p></div>
-<div class="layar" role="img" aria-label="Klik kotak di kolom Foto KTP, di baris yang ID Booking-nya sudah terisi.">
-<div class="lembar"><i></i><i>AB</i><i>AC</i><i>AD</i>
-<i>4</i><b>ID Booking</b><b>Nota DP (PDF)</b><b>Foto KTP</b>
-<i>6</i><span>KTV-2612-027</span><span class="taut">Buka nota</span><span class="isian ring">&nbsp;</span>
-<em style="grid-column:4">↑ klik di sini</em></div></div></li>
-
-<li><div class="suruh"><b>Klik Sisipkan, lalu Gambar, lalu yang di dalam sel</b><p>Setelah itu pilih fotonya. Jangan pilih yang di atas sel, karena fotonya tidak ikut tercetak.</p></div>
-<div class="layar" role="img" aria-label="Menu Google Sheets. Klik Sisipkan, klik Gambar, lalu pilih yang di dalam sel.">
-<div class="menu"><div><span>File</span><span>Edit</span><span>Tampilan</span><span class="ring">Sisipkan</span><span>Format</span><span>Data</span></div>
-<div class="turun"><div><span>Baris</span><span>Kolom</span><span>Diagram</span><span class="ring">Gambar ▸</span></div><div><span class="ring">… di dalam sel</span><em>↑ pilih yang ini</em><span>… di atas sel</span></div></div></div></div></li>
-
 <li><div class="suruh"><b>Centang Buat Form, tunggu, lalu klik Buka form</b><p>PDF-nya dua halaman dan sudah terisi. Kalau centangnya lepas sendiri, geser ke kiri dan baca kolom Status.</p></div>
 <div class="layar" role="img" aria-label="Centang kotak Buat Form. Setelah tulisan Buka form muncul di sebelahnya, klik tulisan itu.">
-<div class="lembar"><i></i><i>AD</i><i>AE</i><i>AF</i>
-<i>4</i><b>Foto KTP</b><b>Buat Form</b><b>Form Reservasi (PDF)</b>
-<i>6</i><span class="isian"><u class="foto" style="text-decoration:none">foto KTP</u></span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span class="ring taut">Buka form</span>
+<div class="lembar"><i></i><i>AC</i><i>AD</i><i>AE</i>
+<i>4</i><b>Nota DP (PDF)</b><b>Buat Form</b><b>Form Reservasi (PDF)</b>
+<i>6</i><span class="taut">Buka nota</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span class="ring taut">Buka form</span>
 <em style="grid-column:3">↑ centang dulu</em><em>↑ tunggu, lalu klik</em></div></div></li>
 
-<li><div class="suruh"><b>Cetak bolak-balik. Tamu tinggal tanda tangan di belakang.</b><p>Kalau printernya tidak bisa bolak-balik sendiri, cetak halaman 1 dulu, balik kertasnya, lalu cetak halaman 2.</p></div>
-<div class="layar" role="img" aria-label="Contoh form reservasi. Halaman depan berisi data tamu. Halaman belakang berisi aturan menginap, foto KTP, dan kotak tanda tangan.">
-<div class="kertas"><figure><figcaption>Depan</figcaption><img src="{{FORM_DEPAN}}" width="310" height="439" alt=""></figure>
-<figure><figcaption>Belakang</figcaption><img src="{{FORM_BELAKANG}}" width="310" height="439" alt=""><span class="ring ttd"></span></figure></div>
-<em>Tamu tanda tangan di lingkaran merah.</em><span style="color:#5f6368;font-size:14px">Nama dan data di gambar ini karangan.</span></div></li>
+<li><div class="suruh"><b>Cetak bolak-balik sebelum tamu datang</b><p>Bagian atas halaman belakang memang kosong, itu tempat KTP. Kalau printernya tidak bisa bolak-balik sendiri, cetak halaman 1 dulu, balik kertasnya, lalu cetak halaman 2.</p></div>
+<div class="layar" role="img" aria-label="Contoh form yang baru dicetak. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan kotak tanda tangan.">
+<div class="kertas"><figure><figcaption>Depan</figcaption><div><img src="{{FORM_DEPAN}}" width="310" height="439" alt=""></div></figure>
+<figure><figcaption>Belakang</figcaption><div><img src="{{FORM_BELAKANG}}" width="310" height="439" alt=""><span class="kosong">kosong, nanti untuk KTP</span></div></figure></div>
+<span style="color:#5f6368;font-size:14px">Nama dan data di gambar ini karangan.</span></div></li>
+
+<li><div class="suruh"><b>Saat tamu check-in, taruh KTP-nya di kaca printer</b><p>Taruh di pojok yang ada tanda panah atau segitiganya. Pojok itu bisa beda di tiap printer. Beri jarak sedikit dari tepi supaya pinggir KTP tidak terpotong.</p></div>
+<div class="layar" role="img" aria-label="Kaca printer dilihat dari atas. KTP ditaruh dengan gambar menghadap ke kaca, di pojok yang bertanda, kira-kira satu sentimeter dari tepi.">
+<svg class="lukis" viewBox="0 0 360 250"><rect x="1" y="1" width="358" height="248" rx="14" fill="#eceef1" stroke="#c4c7cc"/><path d="M22 10h15L22 25z" fill="#3c4043"/><text x="44" y="22">tanda di pojok kaca</text>
+<rect x="22" y="32" width="276" height="200" fill="#dbe6ea" stroke="#8d979c"/><circle cx="329" cy="60" r="7" fill="#c4c7cc"/><circle cx="329" cy="86" r="7" fill="#c4c7cc"/><circle cx="329" cy="112" r="7" fill="#c4c7cc"/>
+<rect x="32" y="42" width="50" height="80" rx="5" fill="#e7e0d0" stroke="#d93025" stroke-width="3"/><text class="kartu" x="57" y="87" text-anchor="middle">KTP</text>
+<text class="merah" x="96" y="78">← gambar KTP</text><text class="merah" x="115" y="96">menghadap ke kaca</text><text x="32" y="150">kira-kira 1 cm dari tepi</text></svg></div></li>
+
+<li><div class="suruh"><b>Masukkan form yang tadi ke tempat kertas, lalu tekan Copy</b><p>KTP harus tercetak di bagian kosong halaman belakang. Arah kertas beda di tiap printer, jadi pertama kali coba dulu dengan kertas bekas sampai letaknya pas.</p></div>
+<div class="sebelah" role="img" aria-label="Form yang sudah dicetak dimasukkan ke tempat kertas printer. Setelah itu tekan tombol Copy biasa dengan ukuran seratus persen, bukan tombol ID Copy.">
+<div class="layar"><strong>Tempat kertas</strong><svg class="lukis" viewBox="0 0 220 186"><path d="M52 4h96v98H52z" fill="#fff" stroke="#8d979c"/><path d="M62 16h40M62 26h76M62 36h70M62 46h76M62 56h64M62 66h74" stroke="#b9bfa9" stroke-width="4"/><path d="M166 22v52" stroke="#d93025" stroke-width="4"/><path d="M157 70h18l-9 15z" fill="#d93025"/>
+<path d="M30 98h140v10H30z" fill="#5f6368"/><rect x="8" y="106" width="184" height="72" rx="12" fill="#eceef1" stroke="#c4c7cc"/><path d="M34 160h132" stroke="#8d979c" stroke-width="5"/><text x="100" y="138" text-anchor="middle">printer</text></svg></div>
+<div class="layar"><strong>Tombol printer</strong><div class="brs"><span class="ring">Copy</span><em>← yang ini</em></div><span style="color:#5f6368">ukuran 100%</span><div class="brs" style="padding-left:0"><span class="btn">ID Copy</span><span style="color:#5f6368">jangan, letak cetaknya beda</span></div></div></div></li>
+
+<li><div class="suruh"><b>Tamu tinggal tanda tangan di halaman belakang</b><p>Cek dulu hasil scan KTP-nya terbaca. Kotak Untuk Petugas di halaman depan diisi FO.</p></div>
+<div class="layar" role="img" aria-label="Halaman belakang setelah KTP di-scan. Hasil scan ada di bagian atas. Tamu tanda tangan di kotak kanan bawah.">
+<div class="kertas satu"><figure><figcaption>Belakang</figcaption><div><img src="{{FORM_BELAKANG}}" width="310" height="439" alt=""><span class="ktp">KTP</span><span class="ring ttd"></span></div></figure><em>← tamu tanda tangan di sini</em></div></div></li>
 </ol>
 </div>
 </div></section>
@@ -259,8 +261,9 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <h2>Yang masih perlu dicoba</h2>
 <p>Form, invoice, nota DP, dan pencatatan ke tab Reservasi sudah berhasil dicoba pada 27 Desember 2026. Yang baru belum.</p>
 <ol class="langkah">
-<li>Buat satu form reservasi dengan foto apa saja dulu, jangan KTP asli. Fotonya harus muncul di halaman belakang. Bagian ini belum bisa dites dari sini.</li>
-<li>Cetak nota dan form itu. Cek potongan nota pas setengah kertas, dan form pas dua halaman.</li>
+<li>Buat satu form reservasi, lalu cetak bolak-balik. Harus pas dua halaman.</li>
+<li>Scan satu kartu apa saja ke halaman belakangnya. Arah kertas dan letak kartunya tergantung printer, jadi ini hanya bisa dicoba di meja FO.</li>
+<li>Cetak satu nota. Potongannya harus pas setengah kertas.</li>
 <li>Buka PDF-nya dari akun FO.</li>
 <li>Catat satu freestay percobaan. Sisa hak investornya di tab Freestay Investor harus berkurang. Ini file salinan, jadi hak yang asli tidak ikut terpotong.</li>
 <li>Ulangi satu centang dari aplikasi Google Sheets di HP.</li>
@@ -273,7 +276,7 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <li>Unit tidak otomatis terblokir di GuestPedia. Setelah DP atau freestay tercatat, blokir juga di sana supaya tidak terjual lagi lewat OTA.</li>
 <li>Skrip tidak mengirim WhatsApp. FO mengirim PDF dari chat seperti biasa.</li>
 <li>Akun yang bisa mengedit spreadsheet ini otomatis bisa membuka folder PDF-nya. Google bisa mengirim email pemberitahuan ke akun itu.</li>
-<li>Foto KTP itu data pribadi. Setelah tamu check-out, sebaiknya hapus fotonya dari tabel dan PDF form-nya dari folder. Kertas yang sudah ditandatangani cukup untuk arsip.</li>
+<li>Dengan tombol Copy, salinan KTP hanya ada di kertas form, tidak masuk ke spreadsheet atau Drive. Simpan kertasnya di tempat yang aman.</li>
 </ul>
 </div>
 </div></section>
@@ -289,10 +292,8 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <tr><td>DP di bawah yang diminta</td><td>Booking sudah tercatat, tapi DP lebih kecil dari invoice.</td><td>Kalau salah ketik, betulkan DP di tab Reservasi, lepas centang DP Diterima, lalu centang lagi. Nota dibuat ulang.</td></tr>
 <tr><td>nota belum jadi</td><td>Booking sudah tercatat, hanya PDF-nya yang gagal.</td><td>Centang lagi DP Diterima. Booking tidak akan ganda.</td></tr>
 <tr><td>booking belum tercatat</td><td>Buat Form dicentang sebelum ID Booking terisi.</td><td>Centang dulu DP Diterima atau Catat Freestay. Untuk tamu OTA, ketik ID Booking-nya.</td></tr>
-<tr><td>foto KTP belum ada</td><td>Form tetap jadi, dengan kotak kosong untuk menempel fotokopi KTP.</td><td>Masukkan fotonya di dalam sel, lepas centang Buat Form, lalu centang lagi.</td></tr>
 <tr><td>sisa hak … tinggal</td><td>Hak freestay investornya tidak cukup untuk jumlah malam itu.</td><td>Kurangi malamnya, atau catat sebagai tamu yang membayar.</td></tr>
 <tr><td>beberapa akun hak</td><td>Investor itu punya lebih dari satu unit di tab Freestay Investor.</td><td>Ganti isi kolom Investor dengan salah satu ID yang disebut.</td></tr>
-<tr><td>masih bisa dibuka siapa saja</td><td>Spreadsheet-nya terbuka lewat link, padahal berisi foto KTP.</td><td>Klik Bagikan, ubah Akses umum jadi Dibatasi, lalu centang lagi.</td></tr>
 <tr><td>dipakai dua baris</td><td>Barisnya hasil salin-tempel, nomornya ikut tersalin.</td><td>Kosongkan nomor di baris salinan. Nomor baru dibuat sendiri.</td></tr>
 </tbody></table>
 </div></section>
@@ -304,7 +305,7 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <li>Kalimat pertanyaan form boleh diubah langsung di Google Form. Jangan menghapus pertanyaannya.</li>
 <li>Aturan menginap di halaman belakang diketik di tab Form Reservasi. Kalimatnya boleh diubah langsung di sana.</li>
 <li>Untuk berhenti, pilih fungsi <b>ktvLepas</b> lalu klik Jalankan. Form tertutup, data yang sudah masuk tetap ada.</li>
-<li>Untuk pindah ke file Reservasi asli, akses link file itu harus ditutup dulu karena akan berisi foto KTP. Setelah itu empat tab barunya dipindahkan, ID_SHEET di baris {{BARIS_ID}} kode diganti, lalu ktvPasang dijalankan sekali lagi.</li>
+<li>Untuk pindah ke file Reservasi asli, akses link file itu sebaiknya ditutup dulu, karena siapa saja yang punya linknya bisa melihat nama dan nomor HP tamu. Setelah itu empat tab barunya dipindahkan, ID_SHEET di baris {{BARIS_ID}} kode diganti, lalu ktvPasang dijalankan sekali lagi.</li>
 </ul>
 </div></section>
 
@@ -340,7 +341,7 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <table class="stack"><thead><tr><th>Izin</th><th>Dipakai untuk</th></tr></thead><tbody>
 <tr><td>Sheets</td><td>Membaca dan mengisi file uji coba.</td></tr>
 <tr><td>Forms</td><td>Membuat form dan membaca jawabannya.</td></tr>
-<tr><td>Drive</td><td>Menyimpan PDF di dua folder, membagikannya ke akun yang bisa mengedit spreadsheet, dan memastikan spreadsheet-nya tidak terbuka untuk umum.</td></tr>
+<tr><td>Drive</td><td>Menyimpan PDF di dua folder dan membagikannya ke akun yang bisa mengedit spreadsheet.</td></tr>
 <tr><td>Layanan luar</td><td>Mengambil PDF dari Google Sheets dan mengecek form bisa dibuka tamu.</td></tr>
 <tr><td>Jalan sendiri</td><td>Memproses centang dan jawaban form saat itu juga.</td></tr>
 </tbody></table>

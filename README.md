@@ -6,11 +6,12 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 2. Front office memilih unit, mengisi tarif, lalu mencentang **Buat Invoice**. PDF invoice DP jadi.
 3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi, ukurannya setengah A4.
    Untuk kamar dari hak freestay investor, front office memilih nama investornya lalu mencentang **Catat Freestay**. Booking tercatat atas nama tamu yang menginap, dan hak investornya terpotong.
-4. Front office memasukkan foto KTP lalu mencentang **Buat Form**. PDF form reservasi jadi: halaman depan data tamu, halaman belakang aturan menginap, foto KTP, dan tempat tanda tangan.
+4. Front office mencentang **Buat Form**, lalu mencetak PDF-nya bolak-balik sebelum tamu datang. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
+5. Saat check-in, KTP di-scan di printer langsung ke halaman belakang itu, lalu tamu tanda tangan.
 
 **Status:** masih uji coba. Alur dari form sampai nota sudah dicoba di Google sungguhan pada 27 Desember 2026, di salinan spreadsheet, dan berhasil. Catat Freestay dan Buat Form baru lulus tes otomatis, belum dicoba di Google sungguhan. Spreadsheet yang dipakai sehari-hari belum disambungkan.
 
-**Foto KTP** hanya disimpan di spreadsheet dan di folder PDF form reservasi. Skrip menolak jalan kalau spreadsheet-nya bisa dibuka siapa saja yang punya link.
+**KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 
 ## Isi
 
@@ -45,4 +46,4 @@ node form-pemesanan/panduan/cek.js        # memeriksa halamannya, perlu Playwrig
 
 ## Jangan disimpan di sini
 
-Repo ini publik. ID dan link spreadsheet, ID proyek skrip, nama tamu dan investor, nomor HP, foto KTP, dan nomor rekening tidak boleh masuk. `id-sheet.txt`, `id-skrip.txt`, dan `panduan.html` memuat ID, jadi ketiganya sudah diabaikan git.
+Repo ini publik. ID dan link spreadsheet, ID proyek skrip, nama tamu dan investor, nomor HP, salinan KTP, dan nomor rekening tidak boleh masuk. `id-sheet.txt`, `id-skrip.txt`, dan `panduan.html` memuat ID, jadi ketiganya sudah diabaikan git.
