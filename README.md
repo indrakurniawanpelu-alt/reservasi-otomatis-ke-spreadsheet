@@ -13,6 +13,8 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 
 **KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 
+**Printer:** langkah cetak di panduan dibuat untuk Brother DCP-T430W yang dipakai front office. Kertasnya masuk lewat [lubang belakang](https://support.brother.com/g/s/id/htmldoc/mfc/cv_dcpt430dw/ase/html/GUID-57C0966C-918B-46CF-ADDC-4FA2888BB473_1.html), satu lembar, sisi yang dicetak menghadap ke atas. KTP ditaruh di [pojok kiri atas kaca](https://support.brother.com/g/s/id/htmldoc/mfc/cv_dcpt430dw/ase/html/GUID-BD92EF54-B4B6-4320-A7B6-0232FE30572A_1.html). Ujung kertas yang masuk duluan dan arah KTP-nya belum dicoba di printer itu.
+
 ## Isi
 
 | Lokasi | Isi |

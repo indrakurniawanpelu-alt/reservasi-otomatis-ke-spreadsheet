@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Form pemesanan KTV</title>
-<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman, dan baris reservasi dibuat otomatis. Berisi dua puluh langkah bernomor untuk memperbarui skrip, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in dengan tempat kosong untuk scan KTP di printer, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
+<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman, dan baris reservasi dibuat otomatis. Berisi dua puluh langkah bernomor untuk memperbarui skrip, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
@@ -93,7 +93,14 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 .kertas .ttd{left:47.5%;right:7%;top:78%;bottom:5.5%}.kertas .ttd::after{inset:0;border-radius:12px}
 .kertas.satu{align-items:end}.kertas.satu em{padding-bottom:20%}
 .layar svg.lukis{width:100%;max-width:440px;height:auto;fill:none}
-.lukis text{fill:#5f6368;font:500 14px Roboto,"Segoe UI",Arial,sans-serif}.lukis .merah{fill:#c5221f;font-weight:700}.lukis .kartu{fill:#7a5e36;font-weight:700}
+.lukis text{fill:#5f6368;font:500 14px Roboto,"Segoe UI",Arial,sans-serif}.lukis .merah{fill:#c5221f;font-weight:700}.lukis .kartu{fill:#7a5e36;font-weight:700}.lukis .hijau{fill:#2f4323;font-weight:600}
+.urut{display:grid;gap:14px}
+ol.gambar>li,.coba{counter-reset:h}
+.sub{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.sub::before{counter-increment:h;content:counter(n) counter(h,lower-alpha);padding:6px 10px;border-radius:16px;background:#2f4323;color:#fff4de;font:700 14px/1 Montserrat,"Segoe UI",Arial,sans-serif}
+.coba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:clamp(40px,5vw,60px)}
+.coba .layar{align-content:start}.coba .sub::before{content:counter(h,upper-alpha)}
+.layar .ket2{color:#5f6368;margin:0}
 .lembar{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));font:15px/1.35 Arial,sans-serif;padding-right:4px}
 .lembar>i,.lembar>b,.lembar>span{display:grid;place-items:center;text-align:center;border:1px solid #cfd3d8;margin:0 -1px -1px 0;padding:10px 4px}
 .lembar>i{background:#f1f3f4;color:#5f6368;font-style:normal;font-size:13px;padding:3px}
@@ -114,6 +121,13 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="mesin"><path d="M50 184h162v14H50z" fill="#5f6368"/><rect x="6" y="196" width="250" height="84" rx="14" fill="#eceef1" stroke="#c4c7cc"/><path d="M56 262h150" stroke="#8d979c" stroke-width="6" stroke-linecap="round"/></g>
+<g id="turun"><path d="M34 60v74" stroke="#d93025" stroke-width="5"/><path d="M22 130h24l-12 20z" fill="#d93025"/></g>
+<g id="kaca"><rect x="1" y="1" width="319" height="248" rx="14" fill="#eceef1" stroke="#c4c7cc"/><path d="M22 10h15L22 25z" fill="#3c4043"/><path d="M22 32h276v200H22z" fill="#dbe6ea" stroke="#8d979c"/>
+<rect x="32" y="42" width="50" height="80" rx="5" fill="#e7e0d0"/><path d="M37 42h7v80h-7a5 5 0 0 1-5-5V47a5 5 0 0 1 5-5z" fill="#7a5e36"/><rect x="32" y="42" width="50" height="80" rx="5" fill="none" stroke="#d93025" stroke-width="3"/></g>
+<path id="pena" d="M0 0v20M13 0 0 11l13 9M19 0h15M26.500 0v20M41 20V0h7a5.500 5.500 0 0 1 0 11h-7" fill="none" stroke="#1a56c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</defs></svg>
 <header class="band kepala"><div class="isi">
 <img src="{{LOGO}}" width="1410" height="265" alt="Kebon Tuwuh Villa by Ayodhya">
 <h1>Form pemesanan KTV</h1>
@@ -230,24 +244,33 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <i>6</i><span class="taut">Buka nota</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span class="ring taut">Buka form</span>
 <em style="grid-column:3">↑ centang dulu</em><em>↑ tunggu, lalu klik</em></div></div></li>
 
-<li><div class="suruh"><b>Cetak bolak-balik sebelum tamu datang</b><p>Bagian atas halaman belakang memang kosong, itu tempat KTP. Kalau printernya tidak bisa bolak-balik sendiri, cetak halaman 1 dulu, balik kertasnya, lalu cetak halaman 2.</p></div>
-<div class="layar" role="img" aria-label="Contoh form yang baru dicetak. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan kotak tanda tangan.">
+<li><div class="suruh"><b>Cetak bolak-balik sebelum tamu datang</b><p>Printer Brother DCP-T430W tidak bisa bolak-balik sendiri, jadi cetaknya dua kali. Bagian atas halaman belakang memang kosong, itu tempat KTP.</p></div>
+<div class="urut">
+<div class="layar" role="img" aria-label="Di jendela cetak, bagian Halaman, pilih Hanya halaman ganjil. Itu halaman depan."><strong class="sub">Cetak halaman depan dulu. Di jendela cetak, pilih ini:</strong><div class="brs"><span>Halaman</span><span class="ring">Hanya halaman ganjil ▾</span></div></div>
+<div class="layar" role="img" aria-label="Kertas yang halaman depannya sudah tercetak dimasukkan ke lubang di belakang printer. Sisi kosong menghadap kamu. Ujung yang ada kop hijaunya di bawah dan masuk duluan."><strong class="sub">Setelah keluar, masukkan lagi lewat lubang belakang</strong>
+<svg class="lukis" viewBox="0 0 360 284"><path d="M66 8h130v184H66z" fill="#fff" stroke="#8d979c"/><path d="M74 138h114v40H74z" fill="#2f4323" fill-opacity=".12" stroke="#2f4323" stroke-dasharray="5 4"/><text class="hijau" x="131" y="155" text-anchor="middle">kop hijau</text><text class="hijau" x="131" y="171" text-anchor="middle">di baliknya</text>
+<use href="#mesin"/><use href="#turun"/><text x="131" y="234" text-anchor="middle">↑ lubang di belakang printer</text>
+<text class="merah" x="206" y="52">← sisi kosong</text><text class="merah" x="225" y="70">menghadap kamu</text><text class="merah" x="206" y="154">← kop hijau</text><text class="merah" x="225" y="172">masuk duluan</text></svg></div>
+<div class="layar" role="img" aria-label="Di jendela cetak, bagian Halaman, pilih Hanya halaman genap. Itu halaman belakang."><strong class="sub">Baru cetak halaman belakang, pilih ini:</strong><div class="brs"><span>Halaman</span><span class="ring">Hanya halaman genap ▾</span></div></div>
+<div class="layar" role="img" aria-label="Contoh form yang baru dicetak. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan kotak tanda tangan."><strong>Hasilnya</strong>
 <div class="kertas"><figure><figcaption>Depan</figcaption><div><img src="{{FORM_DEPAN}}" width="310" height="439" alt=""></div></figure>
 <figure><figcaption>Belakang</figcaption><div><img src="{{FORM_BELAKANG}}" width="310" height="439" alt=""><span class="kosong">kosong, nanti untuk KTP</span></div></figure></div>
-<span style="color:#5f6368;font-size:14px">Nama dan data di gambar ini karangan.</span></div></li>
+<span style="color:#5f6368;font-size:14px">Nama dan data di gambar ini karangan.</span></div>
+</div></li>
 
-<li><div class="suruh"><b>Saat tamu check-in, taruh KTP-nya di kaca printer</b><p>Taruh di pojok yang ada tanda panah atau segitiganya. Pojok itu bisa beda di tiap printer. Beri jarak sedikit dari tepi supaya pinggir KTP tidak terpotong.</p></div>
-<div class="layar" role="img" aria-label="Kaca printer dilihat dari atas. KTP ditaruh dengan gambar menghadap ke kaca, di pojok yang bertanda, kira-kira satu sentimeter dari tepi.">
-<svg class="lukis" viewBox="0 0 360 250"><rect x="1" y="1" width="358" height="248" rx="14" fill="#eceef1" stroke="#c4c7cc"/><path d="M22 10h15L22 25z" fill="#3c4043"/><text x="44" y="22">tanda di pojok kaca</text>
-<rect x="22" y="32" width="276" height="200" fill="#dbe6ea" stroke="#8d979c"/><circle cx="329" cy="60" r="7" fill="#c4c7cc"/><circle cx="329" cy="86" r="7" fill="#c4c7cc"/><circle cx="329" cy="112" r="7" fill="#c4c7cc"/>
-<rect x="32" y="42" width="50" height="80" rx="5" fill="#e7e0d0" stroke="#d93025" stroke-width="3"/><text class="kartu" x="57" y="87" text-anchor="middle">KTP</text>
-<text class="merah" x="96" y="78">← gambar KTP</text><text class="merah" x="115" y="96">menghadap ke kaca</text><text x="32" y="150">kira-kira 1 cm dari tepi</text></svg></div></li>
+<li><div class="suruh"><b>Saat tamu check-in, taruh KTP-nya di kaca printer</b><p>Di pojok kiri atas, kira-kira 1 cm dari tepi. Bagian atas KTP itu yang ada tulisan PROVINSI. Setelah itu tutup lagi penutupnya.</p></div>
+<div class="layar" role="img" aria-label="Kaca printer dilihat dari atas. KTP ditaruh di pojok kiri atas, gambarnya menghadap ke kaca, bagian atas KTP di sisi kiri.">
+<svg class="lukis" viewBox="0 0 322 280"><use href="#kaca"/><text x="44" y="23">pojok kiri atas</text><text class="kartu" transform="rotate(-90 64 82)" x="64" y="87" text-anchor="middle">KTP</text>
+<text class="merah" x="94" y="72">← gambar KTP</text><text class="merah" x="113" y="90">menghadap ke kaca</text><text class="merah" x="32" y="145">↑ bagian atas KTP di sisi kiri</text><text x="160" y="271" text-anchor="middle">▲ kamu berdiri di sini</text></svg></div></li>
 
-<li><div class="suruh"><b>Masukkan form yang tadi ke tempat kertas, lalu tekan Copy</b><p>KTP harus tercetak di bagian kosong halaman belakang. Arah kertas beda di tiap printer, jadi pertama kali coba dulu dengan kertas bekas sampai letaknya pas.</p></div>
-<div class="sebelah" role="img" aria-label="Form yang sudah dicetak dimasukkan ke tempat kertas printer. Setelah itu tekan tombol Copy biasa dengan ukuran seratus persen, bukan tombol ID Copy.">
-<div class="layar"><strong>Tempat kertas</strong><svg class="lukis" viewBox="0 0 220 186"><path d="M52 4h96v98H52z" fill="#fff" stroke="#8d979c"/><path d="M62 16h40M62 26h76M62 36h70M62 46h76M62 56h64M62 66h74" stroke="#b9bfa9" stroke-width="4"/><path d="M166 22v52" stroke="#d93025" stroke-width="4"/><path d="M157 70h18l-9 15z" fill="#d93025"/>
-<path d="M30 98h140v10H30z" fill="#5f6368"/><rect x="8" y="106" width="184" height="72" rx="12" fill="#eceef1" stroke="#c4c7cc"/><path d="M34 160h132" stroke="#8d979c" stroke-width="5"/><text x="100" y="138" text-anchor="middle">printer</text></svg></div>
-<div class="layar"><strong>Tombol printer</strong><div class="brs"><span class="ring">Copy</span><em>← yang ini</em></div><span style="color:#5f6368">ukuran 100%</span><div class="brs" style="padding-left:0"><span class="btn">ID Copy</span><span style="color:#5f6368">jangan, letak cetaknya beda</span></div></div></div></li>
+<li><div class="suruh"><b>Masukkan form lewat lubang belakang, lalu tekan Mono Copy</b><p>Satu lembar saja. Dorong pelan sampai printernya menarik kertas dan lampu power berkedip tiga kali.</p></div>
+<div class="urut">
+<div class="layar" role="img" aria-label="Form yang sudah dicetak dimasukkan ke lubang di belakang printer. Halaman aturan menghadap kamu. Tempat KTP yang kosong di bawah dan masuk duluan."><strong class="sub">Tempat KTP di bawah, halaman aturan menghadap kamu</strong>
+<svg class="lukis" viewBox="0 0 360 284"><g transform="rotate(180 131 100)"><image href="{{FORM_BELAKANG}}" x="66" y="8" width="130" height="184"/><path d="M66 8h130v184H66z" stroke="#8d979c"/></g><path d="M74 134h114v44H74z" fill="#fff" stroke="#9a8f78" stroke-width="2" stroke-dasharray="5 4"/><text class="kartu" x="131" y="161" text-anchor="middle">tempat KTP</text>
+<use href="#mesin"/><use href="#turun"/><text x="131" y="234" text-anchor="middle">↑ lubang di belakang printer</text>
+<text class="merah" x="206" y="52">← halaman aturan</text><text class="merah" x="225" y="70">menghadap kamu</text><text class="merah" x="206" y="154">← tempat KTP</text><text class="merah" x="225" y="172">masuk duluan</text></svg></div>
+<div class="layar" role="img" aria-label="Tekan tombol Mono Copy satu kali. Jangan tekan Copy Shortcut, tombol itu untuk dua sisi kartu."><strong class="sub">Tekan Mono Copy satu kali</strong><div class="brs"><span class="ring">Mono Copy</span><em>← fotokopi hitam putih</em></div><div class="brs" style="padding-left:0"><span class="btn">Copy Shortcut</span><span style="color:#5f6368">jangan, itu untuk dua sisi kartu</span></div></div>
+</div></li>
 
 <li><div class="suruh"><b>Tamu tinggal tanda tangan di halaman belakang</b><p>Cek dulu hasil scan KTP-nya terbaca. Kotak Untuk Petugas di halaman depan diisi FO.</p></div>
 <div class="layar" role="img" aria-label="Halaman belakang setelah KTP di-scan. Hasil scan ada di bagian atas. Tamu tanda tangan di kotak kanan bawah.">
@@ -256,13 +279,34 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 </div>
 </div></section>
 
-<section class="band krem" id="tes"><div class="isi dua">
+<section class="band krem" id="tes"><div class="isi">
+<h2>Coba printernya dulu dengan kertas bekas</h2>
+<p class="catat">Cukup sekali dan tidak perlu komputer. Gunanya memastikan arah kertasnya benar, supaya form tamu tidak terbuang.</p>
+<div class="coba" id="coba-printer">
+<div class="layar" role="img" aria-label="Tulis KTP di satu ujung kertas bekas."><strong class="sub">Tulis KTP di satu ujung kertas bekas</strong>
+<svg class="lukis" viewBox="0 0 360 200"><path d="M66 8h130v184H66z" fill="#fff" stroke="#8d979c"/><use href="#pena" x="132" y="24"/><rect x="119" y="13" width="72" height="42" rx="12" stroke="#d93025" stroke-width="3"/><text class="merah" x="206" y="39">← tulis di sini</text></svg></div>
+<div class="layar" role="img" aria-label="Kertas bekas dimasukkan ke lubang di belakang printer. Tulisannya menghadap kamu dan ada di bawah."><strong class="sub">Masukkan ke lubang di belakang printer</strong>
+<svg class="lukis" viewBox="0 0 360 284"><path d="M66 8h130v184H66z" fill="#fff" stroke="#8d979c"/><use href="#pena" transform="rotate(180 101 160)" x="74" y="150"/>
+<use href="#mesin"/><use href="#turun"/><text x="131" y="234" text-anchor="middle">↑ lubang di belakang printer</text>
+<text class="merah" x="200" y="142">← tulisan KTP di bawah</text><text class="merah" x="219" y="160">menghadap kamu</text></svg>
+<p class="ket2">Buka tutup lubangnya, angkat penyangga kertas, lalu geser pembatasnya sampai pas. Dorong sampai printer menarik kertasnya.</p></div>
+<div class="layar" role="img" aria-label="Taruh kartu apa saja di pojok kiri atas kaca, menghadap ke kaca, bagian atasnya di sisi kiri. Tutup, lalu tekan Mono Copy."><strong class="sub">Taruh kartu apa saja di kaca, tutup, lalu tekan Mono Copy</strong>
+<svg class="lukis" viewBox="0 0 322 280"><use href="#kaca"/><text x="44" y="23">pojok kiri atas</text><text class="kartu" transform="rotate(-90 64 82)" x="64" y="87" text-anchor="middle">kartu</text>
+<text class="merah" x="94" y="72">← menghadap ke kaca</text><text class="merah" x="32" y="145">↑ bagian atas kartu di sisi kiri</text><text x="160" y="271" text-anchor="middle">▲ kamu berdiri di sini</text></svg>
+<div class="brs"><span class="ring">Mono Copy</span><em>← tekan satu kali</em></div></div>
+<div class="layar" role="img" aria-label="Benar kalau kartunya tercetak di ujung yang ada tulisan KTP. Terbalik kalau kartunya tercetak di ujung yang lain."><strong>Lihat hasilnya</strong>
+<svg class="lukis" viewBox="0 0 360 216"><path d="M20 8h120v170H20zM210 8h120v170H210z" fill="#fff" stroke="#8d979c"/><use href="#pena" x="82" y="22"/><use href="#pena" x="272" y="22"/>
+<rect x="26" y="14" width="49" height="31" rx="4" fill="#e7e0d0" stroke="#7a5e36"/><text class="kartu" x="50" y="34" text-anchor="middle">kartu</text><g transform="rotate(180 300 156)"><rect x="276" y="141" width="49" height="31" rx="4" fill="#e7e0d0" stroke="#7a5e36"/><text class="kartu" x="300" y="161" text-anchor="middle">kartu</text></g>
+<text class="hijau" x="80" y="204" text-anchor="middle">Benar</text><text class="merah" x="270" y="204" text-anchor="middle">Arahnya terbalik</text></svg>
+<p class="ket2">Kalau terbalik, kertas form nanti dimasukkan dari ujung yang satunya.</p></div>
+</div>
+<div class="dua">
 <div>
 <h2>Yang masih perlu dicoba</h2>
 <p>Form, invoice, nota DP, dan pencatatan ke tab Reservasi sudah berhasil dicoba pada 27 Desember 2026. Yang baru belum.</p>
 <ol class="langkah">
 <li>Buat satu form reservasi, lalu cetak bolak-balik. Harus pas dua halaman.</li>
-<li>Scan satu kartu apa saja ke halaman belakangnya. Arah kertas dan letak kartunya tergantung printer, jadi ini hanya bisa dicoba di meja FO.</li>
+<li>Scan satu kartu apa saja ke halaman belakangnya. Hasilnya harus pas di bagian yang kosong.</li>
 <li>Cetak satu nota. Potongannya harus pas setengah kertas.</li>
 <li>Buka PDF-nya dari akun FO.</li>
 <li>Catat satu freestay percobaan. Sisa hak investornya di tab Freestay Investor harus berkurang. Ini file salinan, jadi hak yang asli tidak ikut terpotong.</li>
@@ -279,7 +323,7 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 <li>Dengan tombol Copy, salinan KTP hanya ada di kertas form, tidak masuk ke spreadsheet atau Drive. Simpan kertasnya di tempat yang aman.</li>
 </ul>
 </div>
-</div></section>
+</div></div></section>
 
 <section class="band" id="pesan"><div class="isi">
 <h2>Kalau Status bertuliskan Cek</h2>
