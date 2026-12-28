@@ -68,7 +68,7 @@ function ktvPasang() {
   [KTV.TAB.INVOICE, KTV.TAB.NOTA, KTV.TAB.FORM, KTV.TAB.UNIT].forEach((nama) => tab_(ss, nama));
 
   const simpan = PropertiesService.getScriptProperties();
-  const form = bukaForm_(simpan) || buatForm_(simpan);
+  const formLama = bukaForm_(simpan), form = formLama || buatForm_(simpan);
   tambahPertanyaan_(form, simpan);
   form.setPublished(true);
   form.setAcceptingResponses(true);
@@ -80,8 +80,10 @@ function ktvPasang() {
   ScriptApp.newTrigger('ktvSaatFormDikirim').forForm(form).onFormSubmit().create();
   ScriptApp.newTrigger('ktvSaatSheetDiubah').forSpreadsheet(ss).onEdit().create();
 
-  const link = form.shortenFormUrl(form.getPublishedUrl());
-  tab_(ss, KTV.TAB.PERMINTAAN).getRange(KTV.SEL_LINK_FORM).setValue(link);
+  // Google memberi link pendek baru setiap kali diminta, jadi link yang sudah tertulis dipakai terus
+  const selLink = tab_(ss, KTV.TAB.PERMINTAAN).getRange(KTV.SEL_LINK_FORM), tertulis = String(selLink.getValue());
+  const link = formLama && tertulis.startsWith('https://forms.gle/') ? tertulis : form.shortenFormUrl(form.getPublishedUrl());
+  selLink.setValue(link);
 
   console.log('SIAP. Link form untuk tamu: ' + link);
   console.log('Link yang sama tertulis di tab ' + KTV.TAB.PERMINTAAN + ', sel ' + KTV.SEL_LINK_FORM + '.');

@@ -117,7 +117,7 @@ ol.gambar>li,.coba{counter-reset:h}
 .tab em{padding-left:8px}
 .tab .ring::after{inset:-2px;border-radius:9px}
 @media(max-width:820px){ol.gambar>li{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.sebelah{grid-template-columns:minmax(0,1fr)}.brs .kanan{margin-left:0}.layar{padding:18px 14px}.lembar{font-size:13px}.lembar em{font-size:13px}.tab{font-size:14px;gap:0}}
+@media(max-width:560px){.sebelah{grid-template-columns:minmax(0,1fr)}.brs .kanan{margin-left:0}.layar{padding:18px 14px}.lembar{font-size:13px}.lembar em{font-size:13px}.tab{font-size:14px;gap:8px 0}}
 </style>
 </head>
 <body>
@@ -131,14 +131,15 @@ ol.gambar>li,.coba{counter-reset:h}
 <header class="band kepala"><div class="isi">
 <img src="{{LOGO}}" width="1410" height="265" alt="Kebon Tuwuh Villa by Ayodhya">
 <h1>Form pemesanan KTV</h1>
-<p class="besar">Yang baru: nota setengah A4, form reservasi dua halaman, dan freestay investor. Skripnya perlu diperbarui sekali dulu, ikuti gambar nomor 1 sampai 4.</p>
+<p class="besar">Skripnya sudah terpasang, jadi langsung mulai dari <a href="#babak-link">link form</a>. Nota setengah A4, form reservasi dua halaman, dan freestay investor tinggal dicoba.</p>
 <p class="ket">Yang dilingkari merah itu yang diisi atau diklik. Masih uji coba di <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit">file salinan</a>. File Reservasi yang dipakai sekarang tidak disentuh.</p>
-<nav class="pintas" aria-label="Bagian halaman"><a href="#perbarui">Perbarui skrip</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#pesan">Arti pesan Cek</a><a href="#kode">Kode</a></nav>
+<nav class="pintas" aria-label="Bagian halaman"><a href="#perbarui">Perbarui skrip</a><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#pesan">Arti pesan Cek</a><a href="#kode">Kode</a></nav>
 </div></header>
 
 <section class="band krem" id="perbarui"><div class="isi">
 <div class="babak" id="babak-perbarui">
-<h2>Perbarui skrip dulu, cukup sekali</h2>
+<h2>Perbarui skrip</h2>
+<p class="catat">Nomor 1 sampai 4 sudah dikerjakan pada 28 Desember 2026, jadi lewati saja. Dipakai lagi kalau nanti skripnya perlu diperbarui.</p>
 <ol class="gambar">
 <li><div class="suruh"><b>Klik tombol ini</b><p>Tulisannya harus berubah jadi <b style="display:inline;font-size:inherit">Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
 <div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas" data-isi="isi-kode">Salin kode</button></span></div></li>
@@ -154,7 +155,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <div class="isikode"><span>1</span>/**
 <span>2</span> * FORM PEMESANAN KEBON TUWUH VILLA</div></div></li>
 
-<li><div class="suruh"><b>Tunggu sampai muncul tulisan SIAP. Selesai.</b><p>Link form untuk tamu tetap sama. Kalau Google meminta izin, ikuti <a href="#izin-google" data-ke="izin-google">gambar nomor 18 sampai 20</a>. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
+<li><div class="suruh"><b>Tunggu sampai muncul tulisan SIAP. Selesai.</b><p>Kalau Google meminta izin, ikuti <a href="#izin-google" data-ke="izin-google">gambar nomor 18 sampai 20</a>. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
 <div class="layar" role="img" aria-label="Log eksekusi di bagian bawah halaman, dengan tulisan SIAP dan link form untuk tamu.">
 <strong>Log eksekusi</strong>
 <div class="log"><span>Pemberitahuan</span><span>Eksekusi dimulai</span><span>Info</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:6px 0 6px 13px"><b class="ring" style="color:#0b5a22">SIAP</b><span>Link form untuk tamu: …</span></span><span>Pemberitahuan</span><span>Eksekusi selesai</span></div></div></li>
@@ -163,7 +164,16 @@ ol.gambar>li,.coba{counter-reset:h}
 </div></section>
 
 <section class="band" id="pakai"><div class="isi">
-<p class="catat">Setelah tamu mengirim form, barisnya muncul sendiri di tab Permintaan Masuk. Kotak yang diisi FO berwarna kuning. Kalau layarnya beda dengan gambar, berhenti dan tulis nomornya di chat Claude, misalnya: mentok di nomor 7.</p>
+<div class="babak" id="babak-link">
+<h2>Link form untuk tamu</h2>
+<p class="catat">Ada di tab Permintaan Masuk, <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit#gid=7070701&amp;range=I3">kotak I3</a>. Link ini yang nanti dikirim ke tamu lewat WhatsApp. Selama masih uji coba, isi sendiri dulu, karena jawabannya masuk ke file salinan.</p>
+<div class="layar" style="max-width:660px" role="img" aria-label="Tab Permintaan Masuk, baris 3. Link form ada di kotak I3, di sebelah tulisan Link form untuk tamu.">
+<div class="lembar"><i></i><i>H</i><i style="grid-column:3/5">I</i>
+<i>3</i><span>Link form untuk tamu</span><span class="ring taut" style="grid-column:3/5">https://forms.gle/…</span>
+<em style="grid-column:3/5">↑ klik, lalu salin</em></div>
+<div class="tab"><span>Reservasi</span><span class="ring">Permintaan Masuk</span><em>← buka tab ini</em></div></div>
+</div>
+<p class="catat" style="margin-top:clamp(40px,5vw,64px)">Setelah tamu mengirim form, barisnya muncul sendiri di tab Permintaan Masuk. Kotak yang diisi FO berwarna kuning. Kalau layarnya beda dengan gambar, berhenti dan tulis nomornya di chat Claude, misalnya: mentok di nomor 7.</p>
 <div class="babak" id="babak-invoice">
 <h2>Buat invoice</h2>
 <ol class="gambar">

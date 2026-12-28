@@ -28,7 +28,7 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 
 1. Buka [script.new](https://script.new), hapus isinya, lalu tempel seluruh isi `Kode.gs`.
 2. Ganti `ISI_ID_SPREADSHEET` dengan ID spreadsheet, yaitu bagian alamatnya di antara `/d/` dan `/edit`.
-3. Simpan, pilih `ktvPasang`, klik Jalankan, lalu beri izin. Selesai kalau log menulis SIAP.
+3. Simpan, pilih `ktvPasang`, klik Jalankan, lalu beri izin. Selesai kalau log menulis SIAP. Link form untuk tamu tertulis di tab Permintaan Masuk, sel I3.
 
 Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagian atas `Kode.gs`.
 

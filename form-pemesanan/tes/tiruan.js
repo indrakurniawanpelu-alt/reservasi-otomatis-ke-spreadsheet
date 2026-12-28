@@ -203,7 +203,7 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
     getId() { return this.id; } getTitle() { return this.judul; } setDescription(t) { this.deskripsi = t; return this; } setConfirmationMessage(t) { this.konfirmasi = t; return this; }
     setShowLinkToRespondAgain(b) { this.isiLagi = b; return this; } setCollectEmail(b) { this.kumpulEmail = b; return this; } setLimitOneResponsePerUser(b) { this.sekali = b; return this; }
     setAcceptingResponses(b) { if (!this.terbit) throw new Error('form belum terbit'); this.terima = b; return this; } isAcceptingResponses() { return this.terima !== false; } setPublished(b) { this.terbit = b; return this; } isPublished() { return this.terbit; }
-    getPublishedUrl() { return `https://docs.google.com/forms/d/e/${this.id}/viewform`; } getEditUrl() { return `https://docs.google.com/forms/d/${this.id}/edit`; } shortenFormUrl() { return 'https://forms.gle/' + this.id; }
+    getPublishedUrl() { return `https://docs.google.com/forms/d/e/${this.id}/viewform`; } getEditUrl() { return `https://docs.google.com/forms/d/${this.id}/edit`; } shortenFormUrl() { this.pendek = (this.pendek || 0) + 1; return 'https://forms.gle/' + this.id + (this.pendek > 1 ? '-' + this.pendek : ''); }   // Google memberi link baru tiap kali diminta
     tambah(j) { const b = new Butir(j, 100 + this.butir.length); this.butir.push(b); return b; }
     addTextItem() { return this.tambah('teks'); } addDateItem() { return this.tambah('tanggal'); } addTimeItem() { return this.tambah('jam'); } addMultipleChoiceItem() { return this.tambah('pilihan'); } addParagraphTextItem() { return this.tambah('paragraf'); }
     getResponses(sejak) { return this.jawaban.filter((r) => !sejak || r.waktu > sejak); }

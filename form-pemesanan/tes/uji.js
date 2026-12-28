@@ -31,6 +31,14 @@ test('pasang dua kali: tidak ada form, folder, atau pemicu ganda', () => {
   const d = siap(); d.g.ktvPasang();
   assert.equal(Object.keys(d.forms).length, 1); assert.equal(Object.keys(d.folders).length, 2); assert.equal(d.pemicu.length, 2); assert.equal(d.form().butir.length, 12);
 });
+test('pasang lagi: link form yang sudah dibagikan tidak berganti', () => {
+  const d = siap(); d.dunia.log.length = 0; d.g.ktvPasang();
+  assert.equal(d.pm.baca(3, 9), 'https://forms.gle/FORM1'); assert.match(d.dunia.log.join('\n'), /SIAP\. Link form untuk tamu: https:\/\/forms\.gle\/FORM1$/m);
+});
+test('form yang ditutup lalu dibuka lagi: link-nya tertulis lagi', () => {
+  const d = siap(); d.g.ktvLepas(); assert.equal(d.pm.baca(3, 9), 'Form sedang ditutup');
+  d.g.ktvPasang(); assert.match(d.pm.baca(3, 9), /^https:\/\/forms\.gle\/FORM1/);
+});
 test('pasang: kalimat di form tidak pakai tanda seru, kata mewah, atau minta KTP', () => {
   const f = siap().form(); const semua = [f.judul, f.deskripsi, f.konfirmasi, ...f.butir.flatMap((b) => [b.judul, b.bantuan || '', b.validasi?.bantuan || ''])].join(' ');
   assert.doesNotMatch(semua, /!|mewah|KTP|NIK/i); assert.match(f.deskripsi, /Sugeng rawuh/);
