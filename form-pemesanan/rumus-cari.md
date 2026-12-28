@@ -1,6 +1,10 @@
-# Rumus kotak Cari ID booking
+# Rumus untuk menemukan form reservasi
 
-Kotak pencarian di baris 1 tab Permintaan Masuk seluruhnya berupa rumus di spreadsheet, bukan bagian dari `Kode.gs`. Rumusnya dicatat di sini supaya bisa dipasang lagi kalau terhapus.
+Front office membuka form tamu dari dua tempat: kolom Form Reservasi di tab FO Hari Ini, dan kotak Cari ID booking di tab Permintaan Masuk. Keduanya rumus di spreadsheet, bukan bagian dari `Kode.gs`. Rumusnya dicatat di sini supaya bisa dipasang lagi kalau terhapus.
+
+Angka `47537493` di rumusnya adalah gid tab Permintaan Masuk, yaitu angka setelah `gid=` di alamatnya. Ganti angka itu kalau tabnya disalin ke spreadsheet lain. Pemisah rumusnya titik koma, sesuai spreadsheet dengan pengaturan lokal Indonesia.
+
+## Kotak Cari ID booking di baris 1 tab Permintaan Masuk
 
 | Sel | Isi |
 |---|---|
@@ -9,7 +13,7 @@ Kotak pencarian di baris 1 tab Permintaan Masuk seluruhnya berupa rumus di sprea
 | E1 | Rumus tombol |
 | F1:L1 | Digabung jadi satu, isinya rumus keterangan |
 
-Rumus tombol di E1. Angka `47537493` adalah gid tab Permintaan Masuk, yaitu angka setelah `gid=` di alamatnya. Ganti angka itu kalau tabnya disalin ke spreadsheet lain.
+Rumus tombol di E1:
 
 ```
 =LET(t;$F$1;id;IFNA(REGEXEXTRACT(t;"^(KTV-\d{4}-\d+) ·");"");ke;IFNA(REGEXEXTRACT(t;"kotak (A[BD]\d+)");"");IF(id="";"";IF(ke="";INDEX($AE$5:$AE$504;MATCH(id;$AB$5:$AB$504;0));HYPERLINK("#gid=47537493&range="&ke;"Buat form"))))
@@ -28,4 +32,17 @@ Cara kerjanya:
 - Kalau yang cocok lebih dari satu, semuanya disebut, paling banyak empat, supaya front office mengetik ID-nya.
 - E1 membaca ID dan nomor kotak dari tulisan di F1, jadi kata `kotak AB` dan `kotak AD` di rumus F1 jangan diubah. Dua rumus ini sengaja dipisah, karena link-nya hilang kalau hasilnya satu array.
 
-Pemisah rumusnya titik koma, sesuai spreadsheet dengan pengaturan lokal Indonesia.
+## Kolom Form Reservasi di tab FO Hari Ini
+
+Kolom A, dari A5 sampai A160, satu rumus per baris. Kolom B berisi ID booking dan kolom S yang disembunyikan berisi kode kelompoknya: `AI` akan check-in, `SI` sudah check-in hari itu. Dua kolom itu diisi rumus utama tab ini di B5. Rumus di A5, lalu disalin ke bawah:
+
+```
+=IF(OR($S5="AI";$S5="SI");LET(b;IFNA(MATCH($B5;'Permintaan Masuk'!$AB$5:$AB$504;0);0);IF(b=0;HYPERLINK("#gid=47537493&range=AB"&(ARRAYFORMULA(MAX(IF('Permintaan Masuk'!$A$5:$A$504&'Permintaan Masuk'!$B$5:$B$504&'Permintaan Masuk'!$AB$5:$AB$504<>"";ROW('Permintaan Masuk'!$A$5:$A$504);4)))+1);"Belum dibuat");IF(INDEX('Permintaan Masuk'!$AE$5:$AE$504;b)="";HYPERLINK("#gid=47537493&range=AD"&(b+4);"Belum dibuat");INDEX('Permintaan Masuk'!$AE$5:$AE$504;b))));"")
+```
+
+Cara kerjanya:
+
+- Hanya baris tamu yang check-in pada tanggal itu yang terisi. Baris judul kelompok, tamu yang check-out, dan tamu yang menginap lanjut dibiarkan kosong.
+- `Buka form` diambil dari kolom Form Reservasi (Doc) di Permintaan Masuk, jadi link-nya ikut.
+- `Belum dibuat` membuka kotak Buat Form di baris tamu itu. Kalau ID-nya belum ada di Permintaan Masuk, yang terbuka kotak ID Booking di baris kosong pertama, untuk mengetik ID-nya.
+- Rumusnya satu per baris dan tidak digabung ke rumus utama, karena link-nya hilang kalau hasilnya satu array.

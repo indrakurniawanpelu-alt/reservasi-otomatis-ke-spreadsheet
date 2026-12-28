@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Form pemesanan KTV</title>
-<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman di Google Doc yang masih bisa diedit, dan baris reservasi dibuat otomatis. Berisi tujuh belas langkah bernomor untuk memindahkan skrip ke akun villa, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
+<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman di Google Doc yang masih bisa diedit, dan baris reservasi dibuat otomatis. Berisi delapan belas langkah bernomor untuk membuat invoice dan nota, mencatat freestay investor, membuka form tamu dari tab FO Hari Ini saat check-in, mencetaknya di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, dan memasang kode baru, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
@@ -111,12 +111,15 @@ ol.gambar>li,.coba{counter-reset:h}
 .lembar .ring{color:#202124;font-weight:700;z-index:1}
 .lembar .ring::after{inset:-3px;border-radius:9px}
 .lembar .taut{color:#1155cc;text-decoration:underline}
+.lembar .abu{background:#d9d9d9;color:#202124}
+.lembar .datang{background:#fff2b2}
+.layar .belum{color:#900;text-underline-offset:3px}
 .lembar .cek{width:20px;height:20px;border-radius:3px;background:#3c4043;color:#fff;font:700 14px/20px Arial,sans-serif;text-align:center}
 .lembar em{text-align:center;padding:12px 2px 0}
 .lembar em.oto{color:#0b5a22}
 .tab{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid #cfd3d8;padding-top:14px;color:#5f6368;font-size:15px}
 .tab span{padding:6px 10px;white-space:nowrap}
-.tab em{padding-left:8px}
+.tab em{padding:0 8px}
 .tab .ring::after{inset:-2px;border-radius:9px}
 @media(max-width:820px){ol.gambar>li{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.brs .kanan{margin-left:0}.layar{padding:18px 14px}.lembar{font-size:13px}.lembar em{font-size:13px}.tab{font-size:14px;gap:8px 0}}
@@ -236,17 +239,26 @@ ol.gambar>li,.coba{counter-reset:h}
 <p class="ket2">Tersimpan sendiri, tidak ada tombol simpan. Yang berubah hanya form tamu ini.</p></div>
 </div></li>
 
-<li id="cari"><div class="suruh"><b>Saat tamu check-in, cari form-nya dari ID booking</b><p>Tidak perlu mencari barisnya satu-satu. Nama tamu juga bisa. Kalau form-nya belum dibuat, cara membuatnya tertulis di sebelah kanan.</p></div>
+<li id="cari"><div class="suruh"><b>Saat tamu check-in, klik Buka form di tab FO Hari Ini</b><p>Tabnya paling kiri. Semua tamu yang check-in hari itu ada di sana. Kalau tanggalnya bukan hari ini, kosongkan kotak kuning F2.</p></div>
 <div class="urut">
-<div class="layar" role="img" aria-label="Buka tab Permintaan Masuk. Di baris paling atas, ketik ID booking di kotak kuning D1, lalu tekan Enter. Cukup angka belakangnya."><strong class="sub">Ketik ID booking di kotak kuning paling atas, lalu Enter</strong>
-<div class="lembar"><i></i><i>C</i><i>D</i><i>E</i>
-<i>1</i><span class="pita">Cari ID booking</span><span class="isian ring">027</span><span class="pita"></span>
-<em style="grid-column:2/5">↑ cukup angka belakangnya</em></div>
-<div class="tab"><span>FO Hari Ini</span><span class="ring">Permintaan Masuk</span><em>← buka tab ini</em></div></div>
-<div class="layar" role="img" aria-label="Tulisan Buka form muncul di kotak E1, di sebelah kotak kuning. Klik tulisan itu. Di kotak F1 tertulis nama tamu, unit, dan tanggal check-in."><strong class="sub">Klik Buka form yang muncul di sebelahnya</strong>
-<div class="lembar" style="grid-template-columns:30px minmax(0,.7fr) minmax(0,1fr) minmax(0,1.7fr)"><i></i><i>D</i><i>E</i><i>F</i>
-<i>1</i><span class="isian">027</span><span class="ring taut">Buka form</span><span class="pita">KTV-2612-027 · Rina Wijaya · A3 · check-in 30 Des 2026</span>
-<em style="grid-column:3">↑ klik ini</em></div></div>
+<div class="layar" role="img" aria-label="Buka tab FO Hari Ini. Cari nama tamunya. Di kolom paling kiri, klik Buka form, lalu klik link yang muncul."><strong class="sub">Cari nama tamunya, klik Buka form, lalu klik link yang muncul</strong>
+<div class="lembar"><i></i><i>A</i><i>B</i><i>C</i>
+<i>4</i><b class="abu">Form Reservasi</b><b class="abu">ID Booking</b><b class="abu">Nama Tamu</b>
+<i>9</i><span class="ring taut">Buka form</span><span class="datang">KTV-2612-027</span><span class="datang">Rina Wijaya</span>
+<em style="grid-column:2">↑ klik ini</em></div>
+<div class="tab"><em>buka tab ini →</em><span class="ring">FO Hari Ini</span><span>Permintaan Masuk</span></div></div>
+<div class="layar" role="img" aria-label="Kalau tulisannya Belum dibuat, klik tulisan itu, lalu klik link yang muncul. Tab Permintaan Masuk terbuka di kotak ID Booking yang kosong. Ketik ID Booking tamunya di situ, lalu centang Buat Form di baris yang sama. Tunggu sampai muncul Buka form."><strong class="sub"><span>Tulisannya <u class="belum">Belum dibuat</u>? Klik juga, lalu isi dua kotak ini</span></strong>
+<div class="lembar"><i></i><i>AB</i><i>AC</i><i>AD</i>
+<i>4</i><b>ID Booking</b><b>Nota DP (PDF)</b><b>Buat Form</b>
+<i>8</i><span class="ring">KTV-2612-034</span><span></span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span>
+<em style="grid-column:2">↑ ketik ID</em><em style="grid-column:4">↑ lalu centang</em></div>
+<p class="ket2">Tunggu sampai muncul Buka form. Kalau yang terbuka langsung kotak Buat Form, centang saja, karena ID-nya sudah ada.</p></div>
+<div class="layar" role="img" aria-label="Tamunya tidak ada di tab FO Hari Ini. Buka tab Permintaan Masuk. Ketik ID booking di kotak kuning D1, tekan Enter, lalu klik Buka form yang muncul di kotak E1."><strong class="sub">Tamunya tidak ada di tab itu? Cari dari ID booking</strong>
+<div class="lembar" style="grid-template-columns:30px minmax(0,.9fr) minmax(0,1fr) minmax(0,1.6fr)"><i></i><i>D</i><i>E</i><i>F</i>
+<i>1</i><span class="isian ring">027</span><span class="ring taut">Buka form</span><span class="pita">KTV-2612-027 · Rina Wijaya · A3 · check-in 30 Des 2026</span>
+<em style="grid-column:2">↑ ketik, Enter</em><em>↑ lalu klik</em></div>
+<div class="tab"><span>FO Hari Ini</span><span class="ring">Permintaan Masuk</span><em>← buka tab ini</em></div>
+<p class="ket2">Cukup angka belakangnya. Nama tamu juga bisa.</p></div>
 </div></li>
 
 <li><div class="suruh"><b>Cetak bolak-balik</b><p>Printer Brother DCP-T430W tidak bisa bolak-balik sendiri, jadi cetaknya dua kali. Bagian atas halaman belakang memang kosong, itu tempat KTP.</p></div>

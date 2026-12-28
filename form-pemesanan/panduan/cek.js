@@ -46,7 +46,8 @@ const lapor = (nama, benar, catatan = '') => { if (!benar) gagal++; console.log(
     const h = [...l.querySelectorAll(':scope > i')].slice(1, 4), j = [...l.querySelectorAll(':scope > b')];
     return j.map((b, i) => h[i].textContent + ' ' + b.textContent);
   }));
-  const benar = new Set([...HM, ...HR].map((n, i) => huruf(i < HM.length ? i + 1 : i - HM.length + 1) + ' ' + n));
+  const FO = ['Form Reservasi', 'ID Booking', 'Nama Tamu'];   // tiga kolom pertama tab FO Hari Ini
+  const benar = new Set([HM, HR, FO].flatMap((tab) => tab.map((n, i) => huruf(i + 1) + ' ' + n)));
   lapor(kolom.length + ' huruf kolom di gambar cocok', kolom.length > 0 && kolom.every((k) => benar.has(k)), kolom.filter((k) => !benar.has(k)).join(', '));
 
   // Nomor gambar yang disebut di tulisan harus cocok dengan urutannya

@@ -7,7 +7,7 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi, ukurannya setengah A4.
    Untuk kamar dari hak freestay investor, front office memilih nama investornya lalu mencentang **Catat Freestay**. Booking tercatat atas nama tamu yang menginap, dan hak investornya terpotong.
 4. Front office mencentang **Buat Form**. Hasilnya Google Doc dua halaman yang sudah terisi dan masih bisa diedit. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
-5. Saat tamu check-in, front office mengetik ID booking atau nama tamu di kotak kuning paling atas tab Permintaan Masuk, mengklik **Buka form**, lalu mencetaknya bolak-balik. KTP di-scan di printer langsung ke halaman belakangnya, lalu tamu tanda tangan.
+5. Saat tamu check-in, front office membuka tab FO Hari Ini, mengklik **Buka form** di baris tamunya, lalu mencetaknya bolak-balik. Form tamu lain bisa dicari dari ID booking atau nama tamu di kotak kuning paling atas tab Permintaan Masuk. KTP di-scan di printer langsung ke halaman belakangnya, lalu tamu tanda tangan.
 
 **Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Booking pertama lewat form sudah lengkap sampai nota DP dan form reservasi dua halaman. Yang belum dicoba di Google sungguhan: Catat Freestay, Buat Form untuk booking yang ID-nya diketik front office, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba.
 
@@ -20,7 +20,7 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 | Lokasi | Isi |
 |---|---|
 | `form-pemesanan/Kode.gs` | Skrip Google Apps Script |
-| `form-pemesanan/rumus-cari.md` | Rumus kotak Cari ID booking di tab Permintaan Masuk |
+| `form-pemesanan/rumus-cari.md` | Rumus untuk menemukan form reservasi: link di tab FO Hari Ini dan kotak Cari ID booking di tab Permintaan Masuk |
 | `form-pemesanan/templat-form/` | Pembuat contoh kosong form reservasi, jadi file Word yang diunggah ke Google Drive |
 | `form-pemesanan/tes/` | Tes otomatis, jalan tanpa akun Google |
 | `form-pemesanan/panduan/` | Sumber halaman panduan pasang dan pakai yang bergambar |
@@ -39,7 +39,7 @@ Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagia
 
 Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri.
 
-Untuk berpindah ke spreadsheet lain, misalnya dari salinan uji coba ke yang dipakai sehari-hari, salin tab Permintaan Masuk, Invoice DP, dan Nota DP ke sana dengan nama yang persis sama, lalu kosongkan baris tamunya. Tulis link form yang sudah dibagikan di sel I3, ganti ID spreadsheet di kode, lalu jalankan `ktvPasang` di proyek yang sama. Form dan link-nya tetap, dan jawaban lama tidak ditarik lagi. Kotak Cari ID booking ikut tersalin, tetapi angka gid di rumusnya perlu diganti, lihat `form-pemesanan/rumus-cari.md`.
+Untuk berpindah ke spreadsheet lain, misalnya dari salinan uji coba ke yang dipakai sehari-hari, salin tab Permintaan Masuk, Invoice DP, dan Nota DP ke sana dengan nama yang persis sama, lalu kosongkan baris tamunya. Tulis link form yang sudah dibagikan di sel I3, ganti ID spreadsheet di kode, lalu jalankan `ktvPasang` di proyek yang sama. Form dan link-nya tetap, dan jawaban lama tidak ditarik lagi. Kotak Cari ID booking ikut tersalin, tetapi angka gid di rumusnya perlu diganti. Kolom Form Reservasi di tab FO Hari Ini dipasang sendiri. Rumus keduanya ada di `form-pemesanan/rumus-cari.md`.
 
 Untuk memindahkannya ke akun Google lain, jalankan `ktvLepas` dulu di proyek yang lama, lalu pasang dari awal di akun yang baru. Akun itu harus bisa mengedit spreadsheet-nya dan membuka contoh kosong form reservasi. Form dan link-nya baru, sedangkan data di spreadsheet tetap. `ktvPasang` menolak dijalankan selama skrip lama masih aktif, supaya satu centang tidak diproses dua kali.
 

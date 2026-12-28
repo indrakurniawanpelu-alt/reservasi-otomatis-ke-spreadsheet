@@ -196,7 +196,7 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   nota.rumus['8,2'] = { hitung: () => { const b = cari(rs, 1, nota.baca(8, 4)); return b ? isi(b, 'Nama Tamu / Investor') : ''; } };
   nota.rumus['24,6'] = { hitung: () => { const b = cari(rs, 1, nota.baca(8, 4)); return b ? isi(b, 'Total Tagihan') : 0; } };
   nota.rumus['25,6'] = { hitung: () => { const b = cari(rs, 1, nota.baca(8, 4)); return b ? +isi(b, 'DP') : 0; } };
-  const pb = tambah('Pembayaran', 6, 996, 8); tambah('FO Hari Ini', 7, 160, 18);
+  const pb = tambah('Pembayaran', 6, 996, 8); tambah('FO Hari Ini', 7, 160, 19);
 
   // Form
   const forms = {};
