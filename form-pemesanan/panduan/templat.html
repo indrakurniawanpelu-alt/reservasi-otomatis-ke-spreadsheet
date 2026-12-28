@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Form pemesanan KTV</title>
-<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman di Google Doc yang masih bisa diedit, dan baris reservasi dibuat otomatis. Berisi delapan belas langkah bernomor untuk membuat invoice dan nota, mencatat freestay investor, membuka form tamu dari tab FO Hari Ini saat check-in, mencetaknya di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, dan memasang kode baru, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
+<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman di Google Doc yang masih bisa diedit, dan baris reservasi dibuat otomatis. Berisi sembilan belas langkah bernomor untuk membuat invoice dan nota, mencatat freestay investor, membuat form tamu Booking.com dan OTA lain tanpa DP, membuka form tamu dari tab FO Hari Ini saat check-in, mencetaknya di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, dan memasang kode baru, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
@@ -139,7 +139,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <h1>Form pemesanan KTV</h1>
 <p class="besar">Sudah tersambung ke file Reservasi asli. Mulai dari <a href="#babak-link">link form untuk tamu</a>, lalu ikuti gambarnya dari nomor 1.</p>
 <p class="ket">Yang dilingkari merah itu yang diisi atau diklik. Tabnya ada di <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit">file Reservasi</a> yang dipakai sehari-hari.</p>
-<nav class="pintas" aria-label="Bagian halaman"><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#cari">Cari form</a><a href="#pesan">Arti pesan Cek</a><a href="#sambung">Kode baru</a></nav>
+<nav class="pintas" aria-label="Bagian halaman"><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-ota">Booking.com</a><a href="#babak-form">Form reservasi</a><a href="#cari">Cari form</a><a href="#pesan">Arti pesan Cek</a><a href="#sambung">Kode baru</a></nav>
 </div></header>
 
 <section class="band" id="pakai"><div class="isi">
@@ -222,9 +222,21 @@ ol.gambar>li,.coba{counter-reset:h}
 <em style="grid-column:3">↑ centang</em><em class="oto">terisi sendiri</em></div></div></li>
 </ol>
 </div>
+<div class="babak" id="babak-ota">
+<h2>Tamu Booking.com dan OTA lain</h2>
+<p class="catat">Tidak pakai invoice dan nota DP, jadi Buat Invoice dan DP Diterima dibiarkan kosong. Bookingnya dicatat dulu di tab Reservasi seperti biasa. Kalau nomor HP-nya mau ikut tercetak di form, isi juga kolom No. HP di sana.</p>
+<ol class="gambar">
+<li><div class="suruh"><b>Ketik ID Booking di baris tamunya, lalu centang Buat Form</b><p>ID-nya ada di kolom A tab Reservasi. Kalau tamunya tidak mengisi form pemesanan, pakai baris kosong di bawah.</p></div>
+<div class="layar" role="img" aria-label="Baris tamu di tab Permintaan Masuk. Ketik ID Booking dari tab Reservasi di kolom ID Booking, lalu centang kotak Buat Form di baris yang sama.">
+<div class="lembar"><i></i><i>B</i><i>AB</i><i>AD</i>
+<i>4</i><b>Nama Tamu</b><b>ID Booking</b><b>Buat Form</b>
+<i>8</i><span>Tio Mahendra</span><span class="ring">KTV-2612-034</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span>
+<em style="grid-column:3">↑ ketik ID</em><em>↑ lalu centang</em></div></div></li>
+</ol>
+</div>
 <div class="babak" id="babak-form">
 <h2>Form reservasi untuk check-in</h2>
-<p class="catat">Tamu tidak perlu mengirim foto KTP. KTP-nya di-scan di printer saat check-in, langsung ke halaman belakang form. Form ini untuk semua tamu yang ID Booking-nya sudah terisi. Tamu OTA atau yang dicatat langsung di tab Reservasi: pakai baris kosong di Permintaan Masuk, ketik ID Booking-nya di kolom AB, lalu ikuti gambar yang sama.</p>
+<p class="catat">Tamu tidak perlu mengirim foto KTP. KTP-nya di-scan di printer saat check-in, langsung ke halaman belakang form. Form ini untuk semua tamu yang ID Booking-nya sudah terisi. Tamu yang dicatat langsung di tab Reservasi, caranya sama seperti <a href="#babak-ota">tamu Booking.com</a>.</p>
 <ol class="gambar">
 <li><div class="suruh"><b>Centang Buat Form, tunggu, lalu klik Buka form</b><p>Yang terbuka Google Doc dua halaman. Isinya sudah terisi dan masih bisa diubah. Kalau centangnya lepas sendiri, geser ke kiri dan baca kolom Status.</p></div>
 <div class="urut">
@@ -368,7 +380,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <li>Harga extra bed, persentase DP, dan jatuh tempo ada di baris 3 tab Permintaan Masuk. Isinya sekarang Rp200.000 per malam, 50%, dan jatuh tempo di hari yang sama, sesuai invoice kalian.</li>
 <li>Kalimat pertanyaan form boleh diubah langsung di Google Form. Jangan menghapus pertanyaannya.</li>
 <li>Aturan menginap diubah di templatnya: klik <b>Ubah templat form</b> di tab Permintaan Masuk, kotak AE3. Berlaku untuk form yang dibuat setelah itu. Tulisan dalam kurung seperti &#123;&#123;nama&#125;&#125; biarkan saja, karena data tamu masuk di situ.</li>
-<li>Kalau nanti ada kode baru, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 15 sampai 18</a>. Link form tetap sama.</li>
+<li>Kalau nanti ada kode baru, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 16 sampai 19</a>. Link form tetap sama.</li>
 <li>Untuk berhenti, pilih fungsi <b>ktvLepas</b> lalu klik Jalankan. Form tertutup, data yang sudah masuk tetap ada.</li>
 </ul>
 </div></section>

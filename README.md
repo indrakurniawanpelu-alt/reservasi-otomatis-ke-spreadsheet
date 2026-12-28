@@ -6,6 +6,7 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 2. Front office memilih unit, mengisi tarif, lalu mencentang **Buat Invoice**. PDF invoice DP jadi.
 3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi, ukurannya setengah A4.
    Untuk kamar dari hak freestay investor, front office memilih nama investornya lalu mencentang **Catat Freestay**. Booking tercatat atas nama tamu yang menginap, dan hak investornya terpotong.
+   Tamu Booking.com dan OTA lain tidak pakai invoice dan nota DP. Bookingnya dicatat di tab Reservasi seperti biasa, lalu front office mengetik ID Booking-nya di baris tamu itu.
 4. Front office mencentang **Buat Form**. Hasilnya Google Doc dua halaman yang sudah terisi dan masih bisa diedit. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
 5. Saat tamu check-in, front office membuka tab FO Hari Ini, mengklik **Buka form** di baris tamunya, lalu mencetaknya bolak-balik. Form tamu lain bisa dicari dari ID booking atau nama tamu di kotak kuning paling atas tab Permintaan Masuk. KTP di-scan di printer langsung ke halaman belakangnya, lalu tamu tanda tangan.
 
