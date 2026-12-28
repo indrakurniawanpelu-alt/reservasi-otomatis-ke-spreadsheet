@@ -7,7 +7,7 @@ const tiruan = require('../tes/tiruan.js');
 
 const form = path.join(__dirname, '..');
 const baca = (nama) => fs.readFileSync(path.join(form, nama), 'utf8');
-const kode = baca('Kode.gs').replace('ISI_ID_SPREADSHEET', baca('id-sheet.txt').trim());
+const kode = baca('Kode.gs').replace('ISI_ID_SPREADSHEET', baca('id-sheet.txt').trim()).replace('ISI_ID_TEMPLAT', baca('id-templat.txt').trim());
 const halaman = baca('panduan.html');
 const foto = fs.mkdtempSync(path.join(os.tmpdir(), 'panduan-'));
 let gagal = 0;

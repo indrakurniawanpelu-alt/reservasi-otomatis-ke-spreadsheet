@@ -3,6 +3,7 @@
 // daftar pilihan yang menolak nilai lain, dan sel rumus yang tidak boleh ditimpa.
 'use strict';
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 
 const WIB = 7 * 3600e3;
@@ -18,17 +19,18 @@ function formatTanggal(d, tz, pola) {
 
 class Lembar {
   constructor(buku, nama, id, baris, kolom) {
-    Object.assign(this, { buku, nama, id, baris, kolom, sel: new Map(), rumus: {}, format: {}, daftar: {}, link: new Map(), timpaRumus: [], timpa: new Set() });
+    Object.assign(this, { buku, nama, id, baris, kolom, sel: new Map(), tampil: new Map(), rumus: {}, format: {}, daftar: {}, link: new Map(), timpaRumus: [], timpa: new Set() });
   }
   kunci(b, k) { return b + ',' + k; }
   ada(b, k) { if (b < 1 || k < 1 || b > this.baris || k > this.kolom) throw new Error(`di luar tab ${this.nama}: ${b},${k}`); }
-  rumusAsli(b, k) { return this.rumus[k] && b >= (this.rumus[k].mulai || 5) ? this.rumus[k] : (this.rumus[b + ',' + k] || null); }
+  rumusAsli(b, k) { const r = this.rumus[k]; return r && b >= 5 ? r : b <= 50 && this.rumus[b + ',' + k] || null; }   // rumus satu kolom, atau satu sel di bagian atas tab
   rumusDi(b, k) {
-    const isi = this.sel.get(this.kunci(b, k));
+    const s = this.kunci(b, k), isi = this.sel.get(s);
     if (isi?.rumusManual) return isi;
-    return this.timpa.has(this.kunci(b, k)) ? null : this.rumusAsli(b, k);
+    return this.timpa.size && this.timpa.has(s) ? null : this.rumusAsli(b, k);
   }
   teksRumus(b, k) { const r = this.rumusDi(b, k); return !r ? '' : r.rumusManual || `=RUMUS(${this.nama};${k})`; }
+  tampilan(b, k) { const t = this.tampil.get(this.kunci(b, k)), v = this.baca(b, k); return t !== undefined ? t : v instanceof Date ? keTeks(v) : String(v); }
   menimpa(b, k) { if (!this.rumusDi(b, k)) return; this.timpaRumus.push([b, k]); if (this.rumusAsli(b, k)) this.timpa.add(this.kunci(b, k)); }
   baca(b, k) {
     this.ada(b, k);
@@ -85,6 +87,7 @@ class Rentang {
   getNumRows() { return this.nb; } getNumColumns() { return this.nk; }
   getLastRow() { return this.b + this.nb - 1; } getLastColumn() { return this.k + this.nk - 1; }
   getValues() { return Array.from({ length: this.nb }, (_, i) => Array.from({ length: this.nk }, (_, j) => this.l.baca(this.b + i, this.k + j))); }
+  getDisplayValues() { return this.getValues().map((r, i) => r.map((_, j) => this.l.tampilan(this.b + i, this.k + j))); }
   getValue() { return this.l.baca(this.b, this.k); }
   getFormulas() { return Array.from({ length: this.nb }, (_, i) => Array.from({ length: this.nk }, (_, j) => this.l.teksRumus(this.b + i, this.k + j))); }
   getFormula() { return this.getFormulas()[0][0]; }
@@ -104,7 +107,7 @@ class Rentang {
   setRichTextValue(r) { this.l.tulis(this.b, this.k, r.teks); this.l.link.set(this.l.kunci(this.b, this.k), r.url); return this; }
 }
 
-function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = true, izinPublikBerhasil = true, editor = ['pemilik@contoh.id', 'fo@contoh.id'] } = {}) {
+function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = true, izinPublikBerhasil = true, contohTerbuka = true, editor = ['pemilik@contoh.id', 'fo@contoh.id'] } = {}) {
   const dunia = { log: [], pdf: [], kunciAktif: 0, waktu: new Date(sekarang), gagalPdf: 0, ambil: [] };
   const orang = (e) => ({ getEmail: () => e });
   const buku = { id: 'FILE', getEditors: () => editor.map(orang), getOwner: () => orang(editor[0]), lembar: [], getId: () => 'FILE', getSpreadsheetTimeZone: () => 'Asia/Jakarta', getName: () => 'Uji', getUrl: () => 'https://contoh/sheet',
@@ -147,15 +150,16 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   fi.rumus[F('Malam Aktual')] = { hitung: () => '' }; fi.rumus[F('Status Hak')] = { hitung: () => '' };
   // Pemilik unit di tahun check-in. FILTER di Google Sheets tidak membedakan huruf besar dan kecil.
   const akunPemilik = (unit, th) => { for (let b = 5; b <= 99; b++) if (fi.baca(b, 1) !== '' && String(fi.baca(b, 4)).toUpperCase() === String(unit).toUpperCase() && fi.baca(b, 5) === th) return fi.baca(b, 1); return 'Tidak ada hak ' + th; };
-  const investor = (b) => isi(b, 'Jenis Stay') === 'Investor Freestay';
+  const investor = (b) => isi(b, 'Jenis Stay') === 'Investor Freestay', batal = (b) => ['Cancelled', 'No-show'].includes(isi(b, 'Status Booking'));
   const rumus = {
-    'ID Akun Hak Freestay': (b) => !adaId(b) ? '' : !investor(b) ? '-' : isi(b, 'Check-in') === '' ? '' : akunPemilik(isi(b, 'Unit'), tahun(isi(b, 'Check-in'))), 'Kelompok Kanal': (b) => isi(b, 'Sumber Booking') ? 'Direct' : '',
+    'ID Akun Hak Freestay': (b) => !adaId(b) ? '' : !investor(b) ? '-' : isi(b, 'Check-in') === '' ? '' : akunPemilik(isi(b, 'Unit'), tahun(isi(b, 'Check-in'))), 'Kelompok Kanal': (b) => { const s = isi(b, 'Sumber Booking'); return !s ? '' : ['Agoda', 'Traveloka', 'Booking.com', 'Tiket.com', 'Airbnb', 'Expedia', 'OTA Lainnya'].includes(s) ? 'OTA' : 'Direct'; },
     'Malam': (b) => isi(b, 'Check-in') && isi(b, 'Check-out') ? Math.max(0, (isi(b, 'Check-out') - isi(b, 'Check-in')) / 864e5) : '',
     'Pendapatan Kamar': (b) => adaId(b) ? (isi(b, 'Jenis Stay') === 'Reguler Berbayar' ? Math.max(0, (+isi(b, 'Tarif Kamar / Malam')) * (+isi(b, 'Malam')) - (+isi(b, 'Diskon Kamar'))) : 0) : '',
     'Total Add-on': (b) => adaId(b) ? ['Upgrade Kamar', 'Charge', 'Early CI / Late CO', 'Pelampung / Dekorasi', 'Extra Bed', 'Breakfast', 'Add-on Lain'].reduce((s, n) => s + (+isi(b, n)), 0) : '',
     'Total Tagihan': (b) => adaId(b) ? isi(b, 'Pendapatan Kamar') + isi(b, 'Total Add-on') : '',
     'Total Pembayaran': (b) => adaId(b) ? (+isi(b, 'DP')) + (+isi(b, 'Pelunasan')) : '',
-    'Sisa Tagihan': (b) => adaId(b) ? Math.max(0, isi(b, 'Total Tagihan') - isi(b, 'Total Pembayaran')) : '', 'Status Pembayaran': (b) => adaId(b) ? 'x' : '',
+    'Sisa Tagihan': (b) => !adaId(b) ? '' : batal(b) ? 0 : Math.max(0, isi(b, 'Total Tagihan') - isi(b, 'Total Pembayaran')),
+    'Status Pembayaran': (b) => !adaId(b) ? '' : batal(b) ? 'BATAL' : isi(b, 'Sisa Tagihan') === 0 ? 'LUNAS' : isi(b, 'Total Pembayaran') > 0 ? 'DP (KURANG)' : isi(b, 'Kelompok Kanal') === 'OTA' ? 'CEK OTA' : 'BELUM BAYAR',
     'Flag Okupansi': aktif, 'Flag Berbayar': aktif, 'Flag Investor Freestay': (b) => aktif(b) && investor(b) ? 1 : 0, 'Flag Complimentary': () => 0, 'Potong Hak Freestay?': (b) => !adaId(b) ? '' : investor(b) ? 'Ya' : '-', 'Freestay Terpakai (Flag)': (b) => aktif(b) && investor(b) && isi(b, 'Potong Hak Freestay?') === 'Ya' ? 1 : 0, 'Kamar / Malam': () => 0, 'Add-on / Malam': () => 0,
     'Cek Bentrok Unit': (b) => adaId(b) && isi(b, 'Unit') ? (baris.filter((x) => isi(x, 'Unit') === isi(b, 'Unit') && isi(x, 'Check-in') < isi(b, 'Check-out') && isi(x, 'Check-out') > isi(b, 'Check-in') && aktif(x)).length > 1 ? 'BENTROK' : aktif(b) && sedangRusak(isi(b, 'Unit'), isi(b, 'Check-in'), isi(b, 'Check-out')) ? 'BENTROK MAINTENANCE' : 'AMAN') : '',
     'Cek ID Booking': (b) => adaId(b) ? (baris.filter((x) => rs.baca(x, 1) === rs.baca(b, 1)).length > 1 ? 'ID GANDA' : 'OK') : '',
@@ -171,9 +175,10 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const booking = (b, o) => { Object.entries(o).forEach(([n, v]) => rs.sel.set(rs.kunci(b, R(n)), v)); };
 
   // Permintaan Masuk
-  const HM = ['No. Permintaan', 'Nama Tamu', 'Status', 'No. WhatsApp', 'Check-in', 'Check-out', 'Malam', 'Tipe Dipesan', 'Pax', 'Extra Bed (kasur)', 'Jam Tiba', 'Catatan Tamu', 'No. Kendaraan', 'Tamu Lain', 'Unit Kosong (otomatis)', 'Unit', 'Tarif Kamar / Malam', 'Total Tagihan', 'DP Diminta', 'Buat Invoice', 'Invoice (PDF)', 'DP Masuk', 'Metode DP', 'Tanggal DP', 'DP Diterima', 'Investor (freestay)', 'Catat Freestay', 'ID Booking', 'Nota DP (PDF)', 'Buat Form', 'Form Reservasi (PDF)', 'Waktu Masuk', 'ID Jawaban Form'];
+  const HM = ['No. Permintaan', 'Nama Tamu', 'Status', 'No. WhatsApp', 'Check-in', 'Check-out', 'Malam', 'Tipe Dipesan', 'Pax', 'Extra Bed (kasur)', 'Jam Tiba', 'Catatan Tamu', 'No. Kendaraan', 'Tamu Lain', 'Unit Kosong (otomatis)', 'Unit', 'Tarif Kamar / Malam', 'Total Tagihan', 'DP Diminta', 'Buat Invoice', 'Invoice (PDF)', 'DP Masuk', 'Metode DP', 'Tanggal DP', 'DP Diterima', 'Investor (freestay)', 'Catat Freestay', 'ID Booking', 'Nota DP (PDF)', 'Buat Form', 'Form Reservasi (Doc)', 'Waktu Masuk', 'ID Jawaban Form'];
   const pm = tambah('Permintaan Masuk', 3, 504, HM.length); judul(pm, HM);
   const M = (n) => HM.indexOf(n) + 1; const im = (b, n) => pm.baca(b, M(n));
+  if (arguments[0]?.judulLama) pm.sel.set('4,' + M('Form Reservasi (Doc)'), 'Form Reservasi (PDF)');   // spreadsheet dari masa form reservasi masih berupa PDF
   pm.sel.set('3,2', 200000); pm.sel.set('3,4', 0.5); pm.sel.set('3,6', 0);
   pm.kotak = new Set(['Buat Invoice', 'DP Diterima', 'Catat Freestay', 'Buat Form'].map(M));
   ['No. Permintaan', 'Nama Tamu', 'Status', 'No. WhatsApp', 'Jam Tiba', 'Catatan Tamu', 'ID Booking', 'ID Jawaban Form'].forEach((n) => { pm.format[M(n)] = '@'; });
@@ -185,14 +190,12 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
 
   // Templat
   const cari = (l, kol, v) => { for (let b = 5; b <= l.baris; b++) if (l.baca(b, kol) === v && v !== '') return b; return 0; };
-  const inv = tambah('Invoice DP', 4, 46, 6), nota = tambah('Nota DP', 5, 35, 7), fr = tambah('Form Reservasi', 10, 53, 6);
+  const inv = tambah('Invoice DP', 4, 46, 6), nota = tambah('Nota DP', 5, 35, 7);
   inv.rumus['8,2'] = { hitung: () => { const b = cari(pm, 1, inv.baca(8, 4)); return b ? im(b, 'Nama Tamu') : ''; } };
   inv.rumus['30,5'] = { hitung: () => { const b = cari(pm, 1, inv.baca(8, 4)); return b ? im(b, 'Total Tagihan') : 0; } };
   nota.rumus['8,2'] = { hitung: () => { const b = cari(rs, 1, nota.baca(8, 4)); return b ? isi(b, 'Nama Tamu / Investor') : ''; } };
   nota.rumus['24,6'] = { hitung: () => { const b = cari(rs, 1, nota.baca(8, 4)); return b ? isi(b, 'Total Tagihan') : 0; } };
   nota.rumus['25,6'] = { hitung: () => { const b = cari(rs, 1, nota.baca(8, 4)); return b ? +isi(b, 'DP') : 0; } };
-  fr.rumus['8,2'] = { hitung: () => { const b = cari(rs, 1, fr.baca(8, 4)); return b ? isi(b, 'Nama Tamu / Investor') : ''; } };
-  fr.rumus['8,5'] = { hitung: () => { const b = cari(rs, 1, fr.baca(8, 4)); return b ? isi(b, 'Unit') : ''; } };
   const pb = tambah('Pembayaran', 6, 996, 8); tambah('FO Hari Ini', 7, 160, 18);
 
   // Form
@@ -232,6 +235,19 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const pemicu = [];
   const folders = {};
   const props = {};
+
+  // Google Dokumen. Contoh kosongnya memuat semua {{isian}} di templat sungguhan, satu per baris, jadi isian yang terlewat ketahuan.
+  const docs = {};
+  const isian = [...new Set([...fs.readFileSync(path.join(__dirname, '..', 'templat-form', 'buat.py'), 'utf8').matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))];
+  class Dokumen {
+    constructor(id, nama, isi) { Object.assign(this, { id, nama, isi, dibuang: false }); docs[id] = this; }
+    getId() { return this.id; } getName() { return this.nama; } getUrl() { return `https://docs.google.com/document/d/${this.id}/edit`; }
+    isTrashed() { return this.dibuang; } setTrashed(b) { this.dibuang = b; return this; }
+    makeCopy(nama, folder) { const b = new Dokumen('DOC' + Object.keys(docs).length, nama, this.isi); folder.berkas.push(b); return b; }
+  }
+  if (contohTerbuka) new Dokumen('ISI_ID_TEMPLAT', 'Contoh kosong', isian.map((n) => `${n}: {{${n}}}`).join('\n'));
+  const dokumenDi = (b) => docs[/\/d\/(\w+)\//.exec(pm.link.get(b + ',' + M('Form Reservasi (Doc)')))[1]];
+  const bacaForm = (b) => Object.fromEntries(dokumenDi(b).isi.split('\n').map((t) => t.split(/: (.*)/).slice(0, 2)));
   class Gumpal { constructor(isi, jenis) { this.isi = isi; this.jenis = jenis; } setName(n) { this.nama = n; return this; } getName() { return this.nama; } getContentType() { return this.jenis; } }
   const konteks = {
     console: { log: (...a) => dunia.log.push(a.join(' ')), error: (...a) => dunia.log.push('ERR ' + a.join(' ')) },
@@ -243,11 +259,24 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => k in props ? props[k] : null, setProperty: (k, v) => { if (String(v).length > 9000) throw new Error('properti terlalu besar'); props[k] = String(v); }, deleteProperty: (k) => { delete props[k]; } }) },
     FormApp: { create: (j, t) => new Formulir(j, t), openById: (id) => { if (!forms[id]) throw new Error('form tidak ditemukan'); return forms[id]; },
       createTextValidation: () => ({ setHelpText(t) { this.bantuan = t; return this; }, requireTextMatchesPattern(p) { this.pola = p; return this; }, requireNumberBetween(a, b) { this.batas = [a, b]; return this; }, build() { return { pola: this.pola, batas: this.batas, bantuan: this.bantuan }; } }) },
-    DriveApp: { createFolder: (n) => { const f = { id: 'FOLDER' + (Object.keys(folders).length + 1), nama: n, berkas: [], pelihat: [], undangan: 0,
-        getOwner: () => orang(editor[0]), getEditors: () => [], getViewers() { return this.pelihat.map(orang); }, addViewer(e) { if (dunia.gagalBagikan) throw new Error('tidak boleh dibagikan'); this.undangan++; if (!this.pelihat.includes(e)) this.pelihat.push(e); return this; }, getId() { return this.id; }, getUrl() { return 'https://drive/' + this.id; }, isTrashed: () => false,
+    DocumentApp: { openById: (id) => {
+      if (!docs[id]) throw new Error('dokumen tidak ditemukan');
+      if (dunia.gagalDoc > 0) { dunia.gagalDoc--; throw new Error('Service Documents failed (tiruan)'); }
+      let isi = docs[id].isi, tertutup = false;
+      const badan = { replaceText(pola, ganti) {
+        if (tertutup) throw new Error('dokumen sudah ditutup');
+        if (typeof pola !== 'string' || typeof ganti !== 'string') throw new Error('replaceText hanya menerima teks');
+        if (/[\\$\n]/.test(ganti)) throw new Error('arti $, garis miring terbalik, dan ganti baris di teks pengganti tidak dijelaskan Google');
+        isi = isi.replace(new RegExp(pola, 'g'), () => ganti); return badan;
+      } };
+      return { getBody: () => badan, saveAndClose: () => { docs[id].isi = isi; tertutup = true; } };   // tanpa ini perubahannya belum tersimpan
+    } },
+    DriveApp: { createFolder: (n) => { const f = { id: 'FOLDER' + (Object.keys(folders).length + 1), nama: n, berkas: [], pelihat: [], penyunting: [], undangan: 0,
+        getOwner: () => orang(editor[0]), getEditors() { return this.penyunting.map(orang); }, getViewers() { return this.pelihat.map(orang); }, addViewer(e) { if (dunia.gagalBagikan) throw new Error('tidak boleh dibagikan'); this.undangan++; if (!this.pelihat.includes(e)) this.pelihat.push(e); return this; },
+        addEditor(e) { if (dunia.gagalBagikan) throw new Error('tidak boleh dibagikan'); this.undangan++; this.pelihat = this.pelihat.filter((x) => x !== e); if (!this.penyunting.includes(e)) this.penyunting.push(e); return this; }, getId() { return this.id; }, getUrl() { return 'https://drive/' + this.id; }, isTrashed: () => false,
         createFile(g) { const b = { nama: g.getName(), isi: g.isi, getUrl: () => 'https://drive/file/' + encodeURIComponent(g.getName()) }; this.berkas.push(b); return b; },
         getFilesByName(n2) { const c = this.berkas.filter((x) => x.nama === n2); let i = 0; return { hasNext: () => i < c.length, next: () => c[i++] }; } }; folders[f.id] = f; return f; },
-      getFileById: (id) => { if (!forms[id]) throw new Error('tidak ditemukan'); return { isTrashed: () => !!forms[id].dibuang }; },
+      getFileById: (id) => { if (docs[id]) return docs[id]; if (!forms[id]) throw new Error('tidak ditemukan'); return { isTrashed: () => !!forms[id].dibuang }; },
       getFolderById: (id) => { if (!folders[id]) throw new Error('folder tidak ditemukan'); return folders[id]; } },
     ScriptApp: { getOAuthToken: () => 'TOKEN', getProjectTriggers: () => pemicu.slice(), deleteTrigger: (t) => { pemicu.splice(pemicu.indexOf(t), 1); },
       newTrigger: (fn) => ({ forForm: (f) => ({ onFormSubmit: () => ({ create: () => pemicu.push({ fn, jenis: 'form', sumber: f.getId ? f.getId() : f, getHandlerFunction: () => fn }) }) }), forSpreadsheet: (s) => ({ onEdit: () => ({ create: () => pemicu.push({ fn, jenis: 'edit', sumber: s.getId ? s.getId() : s, getHandlerFunction: () => fn }) }) }) }) },
@@ -260,7 +289,6 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
         const gid = +/[?&]gid=(\d+)/.exec(url)[1]; const l = buku.lembar.find((x) => x.id === gid);
         const cetak = { tab: l.nama, kode: l.baca(8, 4), nama: l.baca(8, 2), ...{
           'Invoice DP': () => ({ total: l.baca(30, 5) }), 'Nota DP': () => ({ total: l.baca(24, 6), dp: l.baca(25, 6) }),
-          'Form Reservasi': () => ({ unit: l.baca(8, 5) }),
         }[l.nama]() };
         dunia.pdf.push(cetak); return jawab(200, '', new Gumpal(cetak, 'application/pdf'));
       }
@@ -278,6 +306,6 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const edit = (lembar, b, k, nb = 1, nk = 1) => konteks.ktvSaatSheetDiubah({ range: lembar.getRange(b, k, nb, nk), source: buku });
   const isiPm = (b, o) => Object.entries(o).forEach(([n, v]) => pm.tulis(b, M(n), v));
   const centang = (b, n) => { pm.tulis(b, M(n), true); edit(pm, b, M(n)); };
-  return { g: konteks, dunia, buku, rs, pm, mt, inv, nota, fr, fi, F, pb, R, M, isi, im, booking, forms, form: () => forms[Object.keys(forms).pop()], kirim, pemicu, folders, props, edit, isiPm, centang, tgl, keTeks, HR, HM };
+  return { g: konteks, dunia, buku, rs, pm, mt, inv, nota, fi, F, pb, R, M, isi, im, booking, forms, form: () => forms[Object.keys(forms).pop()], kirim, pemicu, folders, props, docs, dokumenDi, bacaForm, edit, isiPm, centang, tgl, keTeks, HR, HM };
 }
 module.exports = { buat, tgl, keTeks };

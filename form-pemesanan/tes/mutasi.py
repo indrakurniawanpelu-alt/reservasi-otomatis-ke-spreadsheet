@@ -61,13 +61,12 @@ M=[
 ("maintenance tanpa tanggal mulai menghalangi","adalahTanggal_(mulai[i]) && hari_(k, mulai[i]) < hari_(k, p.co)","(!adalahTanggal_(mulai[i]) || hari_(k, mulai[i]) < hari_(k, p.co))"),
 ("pasang tidak cek tab maintenance","  kolom_(tab_(ss, KTV.TAB.MAINTENANCE), KOLOM_MAINTENANCE);\n",""),
 ("pasang tidak cek tab freestay","  kolom_(tab_(ss, KTV.TAB.FREESTAY), KOLOM_FREESTAY);\n",""),
-("pasang tidak cek tab form","KTV.TAB.NOTA, KTV.TAB.FORM, KTV.TAB.UNIT]","KTV.TAB.NOTA, KTV.TAB.UNIT]"),
-("folder tidak dibagikan",".forEach((e) => folder.addViewer(e));",";"),
+("folder tidak dibagikan",".forEach((e) => (bolehEdit ? folder.addEditor(e) : folder.addViewer(e)));",";"),
 ("undangan dikirim berulang","e && sudah.indexOf(e) < 0","e"),
 ("gagal berbagi menghentikan pasang","    console.error(err.stack || err);\n    return false;","    throw err;"),
 ("gagal berbagi didiamkan","if (!dibagikan) console.log","if (false) console.log"),
 ("pertanyaan ditambah berulang",".filter((n) => !(n in idButir))",""),
-("form tercampur di folder invoice","namaTab === KTV.TAB.FORM)","false)"),
+("form tercampur di folder invoice","const folder = folder_(k.simpan, true);","const folder = folder_(k.simpan, false);"),
 ("nomor polisi tidak ke Reservasi"," kendaraan: String(p.kendaraan),",""),
 ("sisa hak diabaikan","if (hak.sisa < perlu) throw","if (false) throw"),
 ("hak habis tepat ditolak","hak.sisa < perlu","hak.sisa <= perlu"),
@@ -94,6 +93,41 @@ M=[
 ("baris berisi ID dianggap kosong","'co', 'id'].every","'co'].every"),
 ("ID berspasi tidak dirapikan","['nama', 'investor', 'id'].forEach","['nama', 'investor'].forEach"),
 ("nama tamu OTA dibiarkan kosong","if (!p.nama) k.sh","if (false) k.sh"),
+("folder form tidak bisa diedit FO","bagikanFolder_(ss, folderForm, true)","bagikanFolder_(ss, folderForm, false)"),
+("folder invoice ikut bisa diedit","bagikanFolder_(ss, folder, false)","bagikanFolder_(ss, folder, true)"),
+("yang tadinya cuma bisa membuka tidak dinaikkan","bolehEdit ? [] : folder.getViewers()","folder.getViewers()"),
+("judul kolom lama tidak diganti","  gantiJudulLama_(tab_(ss, KTV.TAB.PERMINTAAN));\n",""),
+("judul kolom diganti padahal skrip lama masih jalan","  const simpan = PropertiesService.getScriptProperties();\n  const selLink","  gantiJudulLama_(tab_(ss, KTV.TAB.PERMINTAAN));\n  const simpan = PropertiesService.getScriptProperties();\n  const selLink"),
+("templat disalin berulang","if (!templat || templat.isTrashed()) {","if (true) {"),
+("templat di tempat sampah tetap dipakai","!templat || templat.isTrashed()","!templat"),
+("ID templat tidak disimpan","    k.simpan.setProperty('TEMPLAT_ID', templat.getId());\n",""),
+("templat baru diperiksa setelah form pemesanan dibuat","const templat = templatForm_(k, folderForm);","const templat = { getUrl: () => templatForm_(k, folderForm).getUrl() };"),
+("link templat tidak ditulis","  k.sh.getRange(KTV.BARIS_JUDUL - 1, k.kol.formDoc).setRichTextValue(teksTautan_('Ubah templat form', templat.getUrl()));\n",""),
+("templatnya sendiri yang terisi","const berkas = templat.makeCopy(namaBaru_(folder, judul, ''), folder);","const berkas = templat;"),
+("dokumen tidak disimpan","    dok.saveAndClose();\n",""),
+("form setengah jadi dibiarkan","    berkas.setTrashed(true);   // jangan sampai form setengah jadi ikut tercetak\n",""),
+("penyebab gagal tidak dicatat","    console.error(err.stack || err);\n    berkas.setTrashed","    berkas.setTrashed"),
+("tanda $ dari tamu lolos",".replace(/[\\\\$]/g, '')",""),
+("baris baru dari tamu lolos",".replace(/\\s+/g, ' ')));","));"),
+("early check-in tetap ditulis jam 14","angka('earlyLate') > 0 ? 'jam sesuai persetujuan' : ''","''"),
+("booking batal tidak disebut","if (status === 'BATAL') return","if (false) return"),
+("tanpa tagihan ditulis belum dibayar","if (!(total > 0)) return","if (false) return"),
+("OTA ditulis belum dibayar","if (kanal === 'OTA') return","if (false) return"),
+("lunas tidak disebut","if (status === 'LUNAS') return","if (false) return"),
+("yang sudah dibayar diabaikan","return dibayar > 0 ?","return false ?"),
+("investor tidak disebut","v('jenis') === JENIS.FREESTAY ? 'Investor' : v('sumber')","v('sumber')"),
+("jumlah kasur diabaikan","Number(p.kasur) > 0 ? p.kasur + ' kasur' : ",""),
+("extra bed di Reservasi diabaikan","angka('kasur') > 0 ? 'Ada' : 'Tidak ada'","'Tidak ada'"),
+("satu tambahan tertinggal","'breakfast', 'addOn'];","'breakfast'];"),
+("nomor polisi permintaan menang","tulisan('kendaraan') || isian('kendaraan')","isian('kendaraan') || tulisan('kendaraan')"),
+("nomor polisi permintaan diabaikan","tulisan('kendaraan') || isian('kendaraan') || '-'","tulisan('kendaraan') || '-'"),
+("jam dan nomor dibaca mentah","String(tampil[kr[n] - 1]).trim()","String(nilai[kr[n] - 1]).trim()"),
+("tanggal rusak lolos ke form","if (!adalahTanggal_(v('ci')) || !adalahTanggal_(v('co'))) throw","if (false) throw"),
+("nama hari meleset","HARI[new Date(Date.UTC(tahun, bulan - 1, tgl)).getUTCDay()]","HARI[new Date(Date.UTC(tahun, bulan, tgl)).getUTCDay()]"),
+("tanggal tanda tangan salah","tanggal_ttd: tanggalPanjang_(k, v('ci'))","tanggal_ttd: tanggalPanjang_(k, v('co'))"),
+("kolom khusus form menghalangi DP","  const kr = kolom_(rs, KOLOM_RESERVASI);\n\n  let id","  const kr = kolomBooking_(rs);\n\n  let id"),
+("pasang tidak cek kolom khusus form","  kolomBooking_(tab_(ss, KTV.TAB.RESERVASI));\n","  kolom_(tab_(ss, KTV.TAB.RESERVASI), KOLOM_RESERVASI);\n"),
+("ID tidak ada di Reservasi lolos","if (!baris) throw new Error(p.id + ' tidak ada di Reservasi');",""),
 ]
 dicoba=[m for m in M if m[1] in src]
 hilang=[m[0] for m in M if m[1] not in src]
@@ -102,8 +136,13 @@ def tidak_ketahuan(tugas):
     nomor,(nama,a,b)=tugas
     rusak=Path(sementara)/f'{nomor}.gs'
     rusak.write_text(src.replace(a,b),encoding='utf-8')
-    r=subprocess.run(['node','--test','--test-reporter=tap',str(DI/'uji.js')],capture_output=True,text=True,env={**os.environ,'KODE':str(rusak)})
-    return [l for l in r.stdout.splitlines() if l.startswith('# fail')][0].split()[-1]=='0'
+    with subprocess.Popen(['node','--test-reporter=tap',str(DI/'uji.js')],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,env={**os.environ,'KODE':str(rusak)}) as p:
+        for baris in p.stdout:
+            if baris.startswith('not ok'):   # satu tes gagal sudah cukup, sisanya tidak perlu dijalankan
+                p.kill()
+                return False
+    assert p.returncode==0,f'{nama}: uji.js berhenti dengan kode {p.returncode}'
+    return True
 
 with tempfile.TemporaryDirectory() as sementara, ThreadPoolExecutor(os.cpu_count()) as kerja:
     lolos=[m[0] for m,ya in zip(dicoba,kerja.map(tidak_ketahuan,enumerate(dicoba))) if ya]
