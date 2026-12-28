@@ -9,7 +9,7 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 4. Front office mencentang **Buat Form**. Hasilnya Google Doc dua halaman yang sudah terisi dan masih bisa diedit, lalu dicetak bolak-balik sebelum tamu datang. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
 5. Saat check-in, KTP di-scan di printer langsung ke halaman belakang itu, lalu tamu tanda tangan.
 
-**Status:** masih uji coba. Alur dari form sampai nota sudah dicoba di Google sungguhan pada 27 Desember 2026, di salinan spreadsheet, dan berhasil. Buat Form pernah dicoba waktu hasilnya masih PDF. Versi Google Doc-nya dan Catat Freestay baru lulus tes otomatis, belum dicoba di Google sungguhan. Spreadsheet yang dipakai sehari-hari belum disambungkan.
+**Status:** alur dari form sampai nota sudah dicoba di Google sungguhan pada 27 Desember 2026, di salinan spreadsheet, dan berhasil. Tab-tabnya sudah dipindahkan ke spreadsheet yang dipakai sehari-hari pada 28 Desember 2026, tinggal skripnya yang disambungkan ke sana. Buat Form pernah dicoba waktu hasilnya masih PDF. Versi Google Doc-nya dan Catat Freestay baru lulus tes otomatis, belum dicoba di Google sungguhan.
 
 **KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 
@@ -37,6 +37,8 @@ Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagia
 `ktvPasang` menyalin contoh kosong itu satu kali ke folder form reservasi. Salinannya jadi templat yang dipakai seterusnya, dan aturan menginap diubah di sana. Link-nya tertulis tepat di atas kolom Form Reservasi (Doc). Tulisan seperti `{{nama}}` di templat diganti data tamu, jadi jangan diubah.
 
 Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri.
+
+Untuk berpindah ke spreadsheet lain, misalnya dari salinan uji coba ke yang dipakai sehari-hari, salin tab Permintaan Masuk, Invoice DP, dan Nota DP ke sana dengan nama yang persis sama, lalu kosongkan baris tamunya. Tulis link form yang sudah dibagikan di sel I3, ganti ID spreadsheet di kode, lalu jalankan `ktvPasang` di proyek yang sama. Form dan link-nya tetap, dan jawaban lama tidak ditarik lagi.
 
 Untuk memindahkannya ke akun Google lain, jalankan `ktvLepas` dulu di proyek yang lama, lalu pasang dari awal di akun yang baru. Akun itu harus bisa mengedit spreadsheet-nya dan membuka contoh kosong form reservasi. Form dan link-nya baru, sedangkan data di spreadsheet tetap. `ktvPasang` menolak dijalankan selama skrip lama masih aktif, supaya satu centang tidak diproses dua kali.
 

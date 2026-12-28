@@ -14,6 +14,7 @@ M=[
 ("pemilik spreadsheet diundang dua kali"," && semua.indexOf(e) === i",""),
 ("tulisan Form sedang ditutup dianggap link","tertulis.startsWith('https://forms.gle/')","tertulis"),
 ("mark selalu maju","      if (!gagal) {\n","      if (true) {\n"),
+("jawaban lama ditarik lagi","Number(k.simpan.getProperty('SUDAH_SAMPAI') || 0)","0"),
 ("jawaban pemicu diabaikan","daftar.push(dariPemicu);",";"),
 ("tidak cek sudah tercatat","if (tercatat.indexOf(r.getId()) < 0) ","" ),
 ("tidak bersihkan Permintaan","    kosongkan_(k.sh, tertulis);\n",""),

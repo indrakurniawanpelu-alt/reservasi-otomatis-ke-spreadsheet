@@ -16,7 +16,7 @@
  */
 
 const KTV = {
-  // File UJI COBA. Ganti dengan ID file Reservasi asli hanya kalau sudah siap dipakai.
+  // File Reservasi yang dipakai. Setelah ID ini diganti, ktvPasang harus dijalankan sekali lagi.
   ID_SHEET: 'ISI_ID_SPREADSHEET',
   // Contoh kosong form reservasi. Cukup disalin sekali saat pemasangan; yang dipakai dan boleh diubah adalah salinannya.
   ID_TEMPLAT: 'ISI_ID_TEMPLAT',

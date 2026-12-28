@@ -32,7 +32,6 @@ if berkas_skrip.exists():
 kode = (FORM / 'Kode.gs').read_text(encoding='utf-8')
 for tanda in (TANDA, 'ISI_ID_TEMPLAT'):
     assert kode.count(tanda) == 1, f'{tanda} harus ada tepat satu kali di Kode.gs'
-baris_id = next(i for i, baris in enumerate(kode.splitlines(), 1) if TANDA in baris)
 kode = kode.replace(TANDA, id_sheet).replace('ISI_ID_TEMPLAT', id_templat)
 
 logo = Image.open(FORM.parent / 'website' / 'img' / 'logo-emas.png').convert('RGBA')
@@ -50,7 +49,6 @@ isi = {
     'FORM_BELAKANG': data_uri((DI / 'contoh-form-belakang.png').read_bytes()),
     'LINK_SKRIP': link_skrip,
     'ID_SHEET': id_sheet,
-    'BARIS_ID': str(baris_id),
     'KODE': html.escape(kode, quote=False),
 }
 halaman = (DI / 'templat.html').read_text(encoding='utf-8')

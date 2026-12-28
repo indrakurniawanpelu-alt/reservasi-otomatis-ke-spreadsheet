@@ -78,6 +78,17 @@ test('pasang di akun lain setelah skrip lama dilepas: form, link, dan pemicunya 
   assert.equal(d.pm.baca(3, 9), 'https://forms.gle/FORM2'); assert.equal(d.forms.FORM1.isAcceptingResponses(), false); assert.equal(d.forms.FORM2.isAcceptingResponses(), true);
   assert.equal(d.pemicu.length, 2); assert.equal(d.im(5, 'Nama Tamu'), nama); assert.equal(d.im(6, 'Nama Tamu'), '');
 });
+// Proyek skripnya sama, spreadsheet-nya diganti: dari file uji coba ke file yang dipakai sehari-hari
+test('pindah ke spreadsheet lain: link form tetap, pemicunya ikut pindah, jawaban lama tidak tertarik lagi', () => {
+  const d = siap(); kirim(d, {}); assert.equal(d.im(5, 'No. Permintaan'), 'P-2612-001');
+  const asli = baru(); d.buku.lembar = asli.buku.lembar; d.buku.getId = () => 'FILE ASLI';
+  asli.pm.tulis(3, 9, d.pm.baca(3, 9)); d.g.ktvPasang();
+  assert.equal(asli.pm.baca(3, 9), 'https://forms.gle/FORM1'); assert.equal(asli.pm.baca(3, asli.M('Form Reservasi (Doc)')), 'Ubah templat form');
+  assert.deepEqual(d.pemicu.map((p) => p.sumber).sort(), ['FILE ASLI', 'FORM1']); assert.equal(Object.keys(d.forms).length, 1); assert.equal(Object.keys(d.folders).length, 2);
+  kirim(d, { 'Nama lengkap': 'Sari Ningrum' });
+  assert.deepEqual([5, 6].map((b) => asli.im(b, 'Nama Tamu')), ['Sari Ningrum', '']); assert.equal(asli.im(5, 'No. Permintaan'), 'P-2612-002', 'nomor di file uji coba tidak dipakai lagi');
+  assert.deepEqual([5, 6].map((b) => d.im(b, 'Nama Tamu')), ['Rina Wijaya', '']);
+});
 test('pasang: pemilik spreadsheet yang bukan pemasang juga bisa membuka kedua folder, diundang sekali saja', () => {
   for (const ikutEditor of [false, true]) {   // Google bisa memasukkan pemilik ke daftar editor, bisa juga tidak
     const d = baru(), bos = { getEmail: () => 'bos@contoh.id' }, editor = d.buku.getEditors();
