@@ -6,9 +6,8 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 2. Front office memilih unit, mengisi tarif, lalu mencentang **Buat Invoice**. PDF invoice DP jadi.
 3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi, ukurannya setengah A4.
    Untuk kamar dari hak freestay investor, front office memilih nama investornya lalu mencentang **Catat Freestay**. Booking tercatat atas nama tamu yang menginap, dan hak investornya terpotong.
-4. Front office mencentang **Buat Form**. Hasilnya Google Doc dua halaman yang sudah terisi dan masih bisa diedit, lalu dicetak bolak-balik sebelum tamu datang. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
-   Form yang sudah dibuat dicari lewat kotak kuning di baris paling atas tab Permintaan Masuk: ketik ID booking atau nama tamu, lalu klik **Buka form**.
-5. Saat check-in, KTP di-scan di printer langsung ke halaman belakang itu, lalu tamu tanda tangan.
+4. Front office mencentang **Buat Form**. Hasilnya Google Doc dua halaman yang sudah terisi dan masih bisa diedit. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
+5. Saat tamu check-in, front office mengetik ID booking atau nama tamu di kotak kuning paling atas tab Permintaan Masuk, mengklik **Buka form**, lalu mencetaknya bolak-balik. KTP di-scan di printer langsung ke halaman belakangnya, lalu tamu tanda tangan.
 
 **Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Booking pertama lewat form sudah lengkap sampai nota DP dan form reservasi dua halaman. Yang belum dicoba di Google sungguhan: Catat Freestay, Buat Form untuk booking yang ID-nya diketik front office, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba.
 
