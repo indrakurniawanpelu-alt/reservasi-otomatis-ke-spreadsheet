@@ -6,11 +6,11 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 2. Front office memilih unit, mengisi tarif, lalu mencentang **Buat Invoice**. PDF invoice DP jadi.
 3. Setelah DP masuk, front office mengisi DP lalu mencentang **DP Diterima**. Booking tercatat di tab Reservasi dan PDF nota DP jadi, ukurannya setengah A4.
    Untuk kamar dari hak freestay investor, front office memilih nama investornya lalu mencentang **Catat Freestay**. Booking tercatat atas nama tamu yang menginap, dan hak investornya terpotong.
-   Tamu Booking.com dan OTA lain tidak pakai invoice dan nota DP. Bookingnya dicatat di tab Reservasi seperti biasa, lalu front office mengetik ID Booking-nya di baris tamu itu.
+   Untuk tamu Booking.com dan OTA lain, front office memilih nama OTA-nya lalu mencentang **Catat OTA**. Booking tercatat tanpa invoice, DP, dan nota. Kalau bookingnya sudah diketik di tab Reservasi, barisnya disambungkan ke booking itu. Pelunasannya tetap diisi front office di tab Reservasi.
 4. Front office mencentang **Buat Form**. Hasilnya Google Doc dua halaman yang sudah terisi dan masih bisa diedit. Halaman depan berisi data tamu. Halaman belakang berisi tempat kosong untuk KTP, aturan menginap, dan tempat tanda tangan.
 5. Saat tamu check-in, front office membuka tab FO Hari Ini, mengklik **Buka form** di baris tamunya, lalu mencetaknya bolak-balik. Form tamu lain bisa dicari dari ID booking atau nama tamu di kotak kuning paling atas tab Permintaan Masuk. KTP di-scan di printer langsung ke halaman belakangnya, lalu tamu tanda tangan.
 
-**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Satu booking percobaan di sana sudah lengkap sampai nota DP dan form reservasi dua halaman. Yang belum dicoba di Google sungguhan: Catat Freestay, Buat Form untuk booking yang ID-nya diketik front office, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba.
+**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Satu booking percobaan di sana sudah lengkap sampai nota DP dan form reservasi dua halaman. Yang belum dicoba di Google sungguhan: Catat Freestay, Catat OTA, Buat Form untuk booking yang ID-nya diketik front office, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba.
 
 **KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 
@@ -38,7 +38,7 @@ Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagia
 
 `ktvPasang` menyalin contoh kosong itu satu kali ke folder form reservasi. Salinannya jadi templat yang dipakai seterusnya, dan aturan menginap diubah di sana. Link-nya tertulis tepat di atas kolom Form Reservasi (Doc). Tulisan seperti `{{nama}}` di templat diganti data tamu, jadi jangan diubah.
 
-Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri.
+Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri. Kalau kode barunya memakai kolom baru, tambahkan dulu kolomnya di spreadsheet. Catat OTA membutuhkan dua kolom di tab Permintaan Masuk: Nama OTA berisi daftar pilihan, dan Catat OTA berisi kotak centang.
 
 Untuk berpindah ke spreadsheet lain, misalnya dari salinan uji coba ke yang dipakai sehari-hari, salin tab Permintaan Masuk, Invoice DP, dan Nota DP ke sana dengan nama yang persis sama, lalu kosongkan baris tamunya. Tulis link form yang sudah dibagikan di sel I3, ganti ID spreadsheet di kode, lalu jalankan `ktvPasang` di proyek yang sama. Form dan link-nya tetap, dan jawaban lama tidak ditarik lagi. Kotak Cari ID booking ikut tersalin, tetapi angka gid di rumusnya perlu diganti. Kolom Form Reservasi di tab FO Hari Ini dipasang sendiri. Rumus keduanya ada di `form-pemesanan/rumus-cari.md`.
 

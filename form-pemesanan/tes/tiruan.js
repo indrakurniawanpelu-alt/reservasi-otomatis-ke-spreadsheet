@@ -107,6 +107,8 @@ class Rentang {
   setRichTextValue(r) { this.l.tulis(this.b, this.k, r.teks); this.l.link.set(this.l.kunci(this.b, this.k), r.url); return this; }
 }
 
+const OTA = ['Booking.com', 'Traveloka', 'Tiket.com', 'Agoda', 'Airbnb', 'Expedia', 'OTA Lainnya'];   // pilihan di kolom Nama OTA, semuanya masuk kelompok OTA di Reservasi
+
 function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = true, izinPublikBerhasil = true, contohTerbuka = true, editor = ['pemilik@contoh.id', 'fo@contoh.id'] } = {}) {
   const dunia = { log: [], pdf: [], kunciAktif: 0, waktu: new Date(sekarang), gagalPdf: 0, ambil: [] };
   const orang = (e) => ({ getEmail: () => e });
@@ -152,7 +154,7 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const akunPemilik = (unit, th) => { for (let b = 5; b <= 99; b++) if (fi.baca(b, 1) !== '' && String(fi.baca(b, 4)).toUpperCase() === String(unit).toUpperCase() && fi.baca(b, 5) === th) return fi.baca(b, 1); return 'Tidak ada hak ' + th; };
   const investor = (b) => isi(b, 'Jenis Stay') === 'Investor Freestay', batal = (b) => ['Cancelled', 'No-show'].includes(isi(b, 'Status Booking'));
   const rumus = {
-    'ID Akun Hak Freestay': (b) => !adaId(b) ? '' : !investor(b) ? '-' : isi(b, 'Check-in') === '' ? '' : akunPemilik(isi(b, 'Unit'), tahun(isi(b, 'Check-in'))), 'Kelompok Kanal': (b) => { const s = isi(b, 'Sumber Booking'); return !s ? '' : ['Agoda', 'Traveloka', 'Booking.com', 'Tiket.com', 'Airbnb', 'Expedia', 'OTA Lainnya'].includes(s) ? 'OTA' : 'Direct'; },
+    'ID Akun Hak Freestay': (b) => !adaId(b) ? '' : !investor(b) ? '-' : isi(b, 'Check-in') === '' ? '' : akunPemilik(isi(b, 'Unit'), tahun(isi(b, 'Check-in'))), 'Kelompok Kanal': (b) => { const s = isi(b, 'Sumber Booking'); return !s ? '' : OTA.includes(s) ? 'OTA' : s === 'OTS' ? 'OTS' : ['WhatsApp', 'Telepon', 'Website', 'Instagram', 'Google Business', 'Marketing'].includes(s) ? 'Direct' : s === 'Corporate/Agent' ? 'Corporate' : 'Other'; },
     'Malam': (b) => isi(b, 'Check-in') && isi(b, 'Check-out') ? Math.max(0, (isi(b, 'Check-out') - isi(b, 'Check-in')) / 864e5) : '',
     'Pendapatan Kamar': (b) => adaId(b) ? (isi(b, 'Jenis Stay') === 'Reguler Berbayar' ? Math.max(0, (+isi(b, 'Tarif Kamar / Malam')) * (+isi(b, 'Malam')) - (+isi(b, 'Diskon Kamar'))) : 0) : '',
     'Total Add-on': (b) => adaId(b) ? ['Upgrade Kamar', 'Charge', 'Early CI / Late CO', 'Pelampung / Dekorasi', 'Extra Bed', 'Breakfast', 'Add-on Lain'].reduce((s, n) => s + (+isi(b, n)), 0) : '',
@@ -175,18 +177,18 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const booking = (b, o) => { Object.entries(o).forEach(([n, v]) => rs.sel.set(rs.kunci(b, R(n)), v)); };
 
   // Permintaan Masuk
-  const HM = ['No. Permintaan', 'Nama Tamu', 'Status', 'No. WhatsApp', 'Check-in', 'Check-out', 'Malam', 'Tipe Dipesan', 'Pax', 'Extra Bed (kasur)', 'Jam Tiba', 'Catatan Tamu', 'No. Kendaraan', 'Tamu Lain', 'Unit Kosong (otomatis)', 'Unit', 'Tarif Kamar / Malam', 'Total Tagihan', 'DP Diminta', 'Buat Invoice', 'Invoice (PDF)', 'DP Masuk', 'Metode DP', 'Tanggal DP', 'DP Diterima', 'Investor (freestay)', 'Catat Freestay', 'ID Booking', 'Nota DP (PDF)', 'Buat Form', 'Form Reservasi (Doc)', 'Waktu Masuk', 'ID Jawaban Form'];
+  const HM = ['No. Permintaan', 'Nama Tamu', 'Status', 'No. WhatsApp', 'Check-in', 'Check-out', 'Malam', 'Tipe Dipesan', 'Pax', 'Extra Bed (kasur)', 'Jam Tiba', 'Catatan Tamu', 'No. Kendaraan', 'Tamu Lain', 'Unit Kosong (otomatis)', 'Unit', 'Tarif Kamar / Malam', 'Total Tagihan', 'DP Diminta', 'Buat Invoice', 'Invoice (PDF)', 'DP Masuk', 'Metode DP', 'Tanggal DP', 'DP Diterima', 'Investor (freestay)', 'Catat Freestay', 'Nama OTA', 'Catat OTA', 'ID Booking', 'Nota DP (PDF)', 'Buat Form', 'Form Reservasi (Doc)', 'Waktu Masuk', 'ID Jawaban Form'];
   const pm = tambah('Permintaan Masuk', 3, 504, HM.length); judul(pm, HM);
   const M = (n) => HM.indexOf(n) + 1; const im = (b, n) => pm.baca(b, M(n));
   if (arguments[0]?.judulLama) pm.sel.set('4,' + M('Form Reservasi (Doc)'), 'Form Reservasi (PDF)');   // spreadsheet dari masa form reservasi masih berupa PDF
   pm.sel.set('3,2', 200000); pm.sel.set('3,4', 0.5); pm.sel.set('3,6', 0);
-  pm.kotak = new Set(['Buat Invoice', 'DP Diterima', 'Catat Freestay', 'Buat Form'].map(M));
+  pm.kotak = new Set(['Buat Invoice', 'DP Diterima', 'Catat Freestay', 'Catat OTA', 'Buat Form'].map(M));
   ['No. Permintaan', 'Nama Tamu', 'Status', 'No. WhatsApp', 'Jam Tiba', 'Catatan Tamu', 'ID Booking', 'ID Jawaban Form'].forEach((n) => { pm.format[M(n)] = '@'; });
-  pm.daftar[M('Tipe Dipesan')] = strict['Tipe Dipesan']; pm.daftar[M('Unit')] = units; pm.daftar[M('Metode DP')] = ['Transfer', 'QRIS', 'Cash', 'Debit/Kredit', 'Lainnya'];
+  pm.daftar[M('Tipe Dipesan')] = strict['Tipe Dipesan']; pm.daftar[M('Unit')] = units; pm.daftar[M('Metode DP')] = ['Transfer', 'QRIS', 'Cash', 'Debit/Kredit', 'Lainnya']; pm.daftar[M('Nama OTA')] = OTA;
   pm.rumus[M('Malam')] = { hitung: (b) => im(b, 'Check-in') instanceof Date && im(b, 'Check-out') instanceof Date ? (im(b, 'Check-out') - im(b, 'Check-in')) / 864e5 : '' };
   pm.rumus[M('Unit Kosong (otomatis)')] = { hitung: () => '' };
   pm.rumus[M('Total Tagihan')] = { hitung: (b) => im(b, 'Malam') === '' || im(b, 'Tarif Kamar / Malam') === '' ? '' : im(b, 'Malam') * (im(b, 'Tarif Kamar / Malam') + (+im(b, 'Extra Bed (kasur)')) * pm.baca(3, 2)) };
-  pm.rumus[M('DP Diminta')] = { hitung: (b) => im(b, 'Total Tagihan') === '' ? '' : Math.round(im(b, 'Total Tagihan') * pm.baca(3, 4)) };
+  pm.rumus[M('DP Diminta')] = { hitung: (b) => im(b, 'Total Tagihan') === '' || im(b, 'Nama OTA') !== '' ? '' : Math.round(im(b, 'Total Tagihan') * pm.baca(3, 4)) };
 
   // Templat
   const cari = (l, kol, v) => { for (let b = 5; b <= l.baris; b++) if (l.baca(b, kol) === v && v !== '') return b; return 0; };
@@ -308,4 +310,4 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const centang = (b, n) => { pm.tulis(b, M(n), true); edit(pm, b, M(n)); };
   return { g: konteks, dunia, buku, rs, pm, mt, inv, nota, fi, F, pb, R, M, isi, im, booking, forms, form: () => forms[Object.keys(forms).pop()], kirim, pemicu, folders, props, docs, dokumenDi, bacaForm, edit, isiPm, centang, tgl, keTeks, HR, HM };
 }
-module.exports = { buat, tgl, keTeks };
+module.exports = { buat, tgl, keTeks, OTA };

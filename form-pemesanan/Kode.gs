@@ -9,8 +9,9 @@
  *   2. FO centang "Buat Invoice"    -> PDF invoice DP
  *   3. FO centang "DP Diterima"     -> booking tercatat di tab Reservasi, PDF nota DP dibuat
  *      atau "Catat Freestay"        -> tamu investor: booking tercatat, hak investor terpotong
- *   4. FO centang "Buat Form"       -> Google Dokumen form reservasi dua halaman, sudah terisi dan masih bisa diedit,
- *      dicetak sebelum tamu datang. Saat check-in KTP di-scan di printer ke halaman belakangnya, lalu tamu tanda tangan.
+ *      atau "Catat OTA"             -> tamu Booking.com dan OTA lain: booking tercatat, tanpa invoice, DP, dan nota
+ *   4. FO centang "Buat Form"       -> Google Dokumen form reservasi dua halaman, sudah terisi dan masih bisa diedit.
+ *      Dicetak saat tamu check-in, KTP di-scan di printer ke halaman belakangnya, lalu tamu tanda tangan.
  *
  * Skrip ini hanya membuka satu spreadsheet, yaitu yang ID-nya tertulis di ID_SHEET.
  */
@@ -41,18 +42,18 @@ const KOLOM_PERMINTAAN = {
   tipe: 'Tipe Dipesan', pax: 'Pax', kasur: 'Extra Bed (kasur)', tiba: 'Jam Tiba', catatan: 'Catatan Tamu',
   kendaraan: 'No. Kendaraan', tamuLain: 'Tamu Lain', unit: 'Unit', tarif: 'Tarif Kamar / Malam', total: 'Total Tagihan', diminta: 'DP Diminta', buat: 'Buat Invoice', invoice: 'Invoice (PDF)',
   dp: 'DP Masuk', metode: 'Metode DP', tglDp: 'Tanggal DP', terima: 'DP Diterima',
-  investor: 'Investor (freestay)', freestay: 'Catat Freestay', id: 'ID Booking', nota: 'Nota DP (PDF)', form: 'Buat Form', formDoc: 'Form Reservasi (Doc)',
+  investor: 'Investor (freestay)', freestay: 'Catat Freestay', namaOta: 'Nama OTA', ota: 'Catat OTA', id: 'ID Booking', nota: 'Nota DP (PDF)', form: 'Buat Form', formDoc: 'Form Reservasi (Doc)',
   waktu: 'Waktu Masuk', jawaban: 'ID Jawaban Form',
 };
 const KOLOM_RESERVASI = {
-  id: 'ID Booking', tglBooking: 'Tanggal Booking', nama: 'Nama Tamu / Investor', jenis: 'Jenis Stay', akun: 'ID Akun Hak Freestay', sumber: 'Sumber Booking',
+  id: 'ID Booking', tglBooking: 'Tanggal Booking', nama: 'Nama Tamu / Investor', jenis: 'Jenis Stay', akun: 'ID Akun Hak Freestay', sumber: 'Sumber Booking', kanal: 'Kelompok Kanal',
   tipe: 'Tipe Dipesan', unit: 'Unit', ci: 'Check-in', co: 'Check-out', pax: 'Pax', status: 'Status Booking', tarif: 'Tarif Kamar / Malam',
   kasur: 'Extra Bed', total: 'Total Tagihan', dp: 'DP', metode: 'Metode DP', tglDp: 'Tanggal DP', aktif: 'Flag Okupansi',
   hp: 'No. HP (opsional)', kendaraan: 'No. Kendaraan (opsional)', catatan: 'Catatan', tiba: 'Jam Tiba (perkiraan)',
   cekBentrok: 'Cek Bentrok Unit', cekId: 'Cek ID Booking', cekTipe: 'Cek Tipe Unit (otomatis)',
 };
 const KOLOM_FORM = {   // kolom Reservasi yang hanya dibaca untuk mengisi form reservasi
-  kanal: 'Kelompok Kanal', bayar: 'Total Pembayaran', sisa: 'Sisa Tagihan', statusBayar: 'Status Pembayaran',
+  bayar: 'Total Pembayaran', sisa: 'Sisa Tagihan', statusBayar: 'Status Pembayaran',
   upgrade: 'Upgrade Kamar', charge: 'Charge', earlyLate: 'Early CI / Late CO', dekorasi: 'Pelampung / Dekorasi', breakfast: 'Breakfast', addOn: 'Add-on Lain',
 };
 const TAMBAHAN = ['upgrade', 'charge', 'earlyLate', 'dekorasi', 'breakfast', 'addOn'];   // extra bed punya kotak sendiri di form
@@ -61,7 +62,7 @@ const KOLOM_FREESTAY = { id: 'ID Akun Hak', nama: 'Nama Investor', unit: 'Unit /
 const KOLOM_TEKS = ['no', 'nama', 'hp', 'tiba', 'catatan', 'kendaraan', 'tamuLain', 'jawaban'];   // disimpan sebagai teks, nol di depan tidak hilang
 const TERCATAT = 'DP diterima, tercatat di Reservasi';
 const JENIS = { BERBAYAR: 'Reguler Berbayar', FREESTAY: 'Investor Freestay' };
-const KERJA = { buat: buatInvoice_, terima: terimaDp_, freestay: catatFreestay_, form: buatFormReservasi_ };   // kotak centang, dikerjakan sesuai urutan ini
+const KERJA = { buat: buatInvoice_, terima: terimaDp_, freestay: catatFreestay_, ota: catatOta_, form: buatFormReservasi_ };   // kotak centang, dikerjakan sesuai urutan ini
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const BULAN_PANJANG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -310,11 +311,11 @@ function terimaDp_(k, no) {
 
 /** Baris booking permintaan ini di Reservasi. Kalau belum tercatat, diperiksa lalu ditulis dulu. */
 function catatBooking_(k, p, jenis) {
-  const freestay = jenis === 'freestay';
+  const freestay = jenis === 'freestay', ota = jenis === 'ota';
   const rs = tab_(k.ss, KTV.TAB.RESERVASI);
   const kr = kolom_(rs, KOLOM_RESERVASI);
 
-  let id = String(p.id || bookingDariPermintaan_(rs, kr, p.no));
+  let id = String(p.id || bookingDariPermintaan_(rs, kr, p.no) || (ota ? bookingYangSama_(k, rs, kr, p) : ''));
   if (!id) {
     periksa_(k, p, jenis);
     id = simpanBooking_(k, rs, kr, p, freestay ? pilihHak_(k, p) : null);
@@ -323,6 +324,7 @@ function catatBooking_(k, p, jenis) {
   if (!baris) throw new Error(id + ' tidak ada di Reservasi. Kalau bookingnya memang dihapus, kosongkan ID Booking di baris ini lalu centang lagi.');
   const tercatat = rs.getRange(baris, kr.jenis).getValue();
   if ((tercatat === JENIS.FREESTAY) !== freestay) throw new Error(id + ' sudah tercatat sebagai ' + tercatat);
+  if ((rs.getRange(baris, kr.kanal).getValue() === 'OTA') !== ota) throw new Error(id + ' sudah tercatat dengan sumber ' + (rs.getRange(baris, kr.sumber).getValue() || 'kosong'));
 
   k.sh.getRange(cariBaris_(k.sh, k.kol.no, p.no), k.kol.id).setValue(id);
   SpreadsheetApp.flush();
@@ -346,9 +348,10 @@ function simpanBooking_(k, rs, kr, p, hak) {
     hp: String(p.hp), kendaraan: String(p.kendaraan), tiba: String(p.tiba),
     catatan: rapikan_('Form ' + p.no + '. ' + (hak ? 'Freestay ' + hak.nama + (hak.unit ? ' (' + hak.unit + ')' : '') + '. ' : '') + p.catatan, 600),
   };
-  Object.assign(isi, hak
-    ? { jenis: JENIS.FREESTAY, sumber: 'Lainnya', tarif: 0 }
-    : { jenis: JENIS.BERBAYAR, sumber: 'WhatsApp', tarif: p.tarif, dp: p.dp, metode: p.metode, tglDp: p.tglDp }, { id: id });
+  if (hak) Object.assign(isi, { jenis: JENIS.FREESTAY, sumber: 'Lainnya', tarif: 0 });
+  else if (p.namaOta) Object.assign(isi, { jenis: JENIS.BERBAYAR, sumber: p.namaOta, tarif: p.tarif });   // Pelunasan diisi FO, seperti tamu OTA selama ini
+  else Object.assign(isi, { jenis: JENIS.BERBAYAR, sumber: 'WhatsApp', tarif: p.tarif, dp: p.dp, metode: p.metode, tglDp: p.tglDp });
+  isi.id = id;
   Object.keys(isi).forEach((n) => {
     if (rumus[kr[n] - 1]) throw new Error('kolom ' + KOLOM_RESERVASI[n] + ' di Reservasi berisi rumus, jadi tidak saya timpa');
   });
@@ -363,6 +366,7 @@ function simpanBooking_(k, rs, kr, p, hak) {
     if (ambil('cekBentrok') !== 'AMAN') throw new Error(p.unit + ' bentrok menurut Reservasi (' + ambil('cekBentrok') + ')');
     if (ambil('cekId') !== 'OK') throw new Error('ID ' + id + ' ganda di Reservasi');
     if (ambil('cekTipe') !== 'OK') throw new Error('tipe unit di Reservasi: ' + ambil('cekTipe'));
+    if (p.namaOta && ambil('kanal') !== 'OTA') throw new Error(p.namaOta + ' bukan OTA menurut Reservasi');
     if (Math.abs(Number(ambil('total')) - total) > 0.5) throw new Error('total di Reservasi (' + rupiah_(ambil('total')) + ') beda dengan hitungan di sini (' + rupiah_(total) + ')');
     // Rumus akun menunjuk pemilik unit. Kalau itu bukan akun investornya, ID akunnya ditulis langsung, sesuai aturan di tab Panduan.
     if (hak && hak.id && ambil('akun') !== hak.id) {
@@ -385,6 +389,20 @@ function bookingDariPermintaan_(rs, kr, no) {
   for (let i = 0; i < catatan.length; i++) {
     if (catatan[i].indexOf(awalan) === 0 && !/^\d/.test(catatan[i].slice(awalan.length))) return String(rs.getRange(KTV.BARIS_JUDUL + 1 + i, kr.id).getValue());
   }
+  return '';
+}
+
+/** Booking OTA yang sudah diketik FO di Reservasi: nama tamu, tanggal, dan unitnya sama, dan belum dipakai baris lain di Permintaan Masuk. */
+function bookingYangSama_(k, rs, kr, p) {
+  const ringkas = (v) => rapikan_(v, 100).toLowerCase();
+  const samaHari = (a, b) => adalahTanggal_(a) && adalahTanggal_(b) && hari_(k, a) === hari_(k, b);
+  const [id, nama, unit, ci, co, aktif] = ['id', 'nama', 'unit', 'ci', 'co', 'aktif'].map((n) => nilaiKolom_(rs, kr[n]));
+  const terpakai = nilaiKolom_(k.sh, k.kol.id).map(String);
+  const sama = id.map((v, i) => i).filter((i) => Number(aktif[i]) === 1 && ringkas(nama[i]) === ringkas(p.nama)
+    && samaHari(ci[i], p.ci) && samaHari(co[i], p.co) && terpakai.indexOf(String(id[i])) < 0);
+  const ketemu = sama.filter((i) => unit[i] === p.unit)[0];
+  if (ketemu !== undefined) return String(id[ketemu]);
+  if (sama.length) throw new Error('tamu ini sudah tercatat di Reservasi, unit ' + sama.map((i) => (unit[i] || 'belum diisi') + ' (' + id[i] + ')').join(', ') + '. Samakan unitnya, lalu centang lagi');
   return '';
 }
 
@@ -430,13 +448,22 @@ function pilihHak_(k, p) {
 }
 
 
+// ===== 3c. Catat OTA -> Reservasi, tanpa invoice, DP, dan nota =====
+
+/** Kalau bookingnya sudah diketik FO di Reservasi, baris tamunya disambungkan ke booking itu. */
+function catatOta_(k, no) {
+  const { rs, kr, baris } = catatBooking_(k, permintaan_(k, no), 'ota');
+  return { status: 'Tamu ' + rs.getRange(baris, kr.sumber).getValue() + ', tercatat di Reservasi' };
+}
+
+
 // ===== 4. Buat Form: depan data tamu, belakang ruang kosong untuk KTP, aturan menginap, dan tanda tangan =====
 
 function buatFormReservasi_(k, no) {
   const p = permintaan_(k, no);
-  if (!p.id) throw new Error('booking belum tercatat. Centang dulu DP Diterima atau Catat Freestay. Tamu OTA: isi ID Booking dari tab ' + KTV.TAB.RESERVASI);
+  if (!p.id) throw new Error('booking belum tercatat. Centang dulu DP Diterima, Catat Freestay, atau Catat OTA. Kalau bookingnya sudah ada di tab ' + KTV.TAB.RESERVASI + ', ketik ID Booking-nya di baris ini');
   const isi = isiForm_(k, p);
-  if (!p.nama) k.sh.getRange(cariBaris_(k.sh, k.kol.no, no), k.kol.nama).setValue(isi.nama);   // baris tamu OTA awalnya cuma berisi ID Booking
+  if (!p.nama) k.sh.getRange(cariBaris_(k.sh, k.kol.no, no), k.kol.nama).setValue(isi.nama);   // baris yang diketik FO bisa cuma berisi ID Booking
 
   const folder = folder_(k.simpan, true);
   tautan_(k, no, k.kol.formDoc, 'Buka form', isiTemplat_(templatForm_(k, folder), folder, 'Form Reservasi ' + p.id + ' ' + isi.nama, isi));
@@ -461,13 +488,13 @@ function isiForm_(k, p) {
     nama: String(v('nama')).trim(), kode: p.id, unit: v('unit'),
     check_in: tanggalPanjang_(k, v('ci')), jam_masuk: jamKhusus || 'mulai 14.00',
     check_out: tanggalPanjang_(k, v('co')), jam_keluar: jamKhusus || 'paling lambat 12.00',
-    malam: Math.round((v('co').getTime() - v('ci').getTime()) / 864e5) + ' malam', jam_tiba: tulisan('tiba') || '-',
+    malam: Math.round((v('co').getTime() - v('ci').getTime()) / 864e5) + ' malam', jam_tiba: tulisan('tiba') || isian('tiba') || '-',
     tipe: v('tipe'), jumlah_tamu: v('pax') === '' ? '-' : v('pax') + ' orang',
     extra_bed: Number(p.kasur) > 0 ? p.kasur + ' kasur' : angka('kasur') > 0 ? 'Ada' : 'Tidak ada',
     tambahan: TAMBAHAN.filter((n) => angka(n) > 0).map((n) => KOLOM_FORM[n]).join(', ') || 'Tidak ada',
     sumber: v('jenis') === JENIS.FREESTAY ? 'Investor' : v('sumber'), pembayaran: pembayaran, sisa: sisa,
     permintaan: isian('catatan') || '-',
-    telepon: tulisan('hp'), nomor_polisi: tulisan('kendaraan') || isian('kendaraan') || '-', tamu_lain: isian('tamuLain') || '-',
+    telepon: tulisan('hp') || isian('hp'), nomor_polisi: tulisan('kendaraan') || isian('kendaraan') || '-', tamu_lain: isian('tamuLain') || '-',
     tanggal_ttd: tanggalPanjang_(k, v('ci')),
   };
 }
@@ -520,8 +547,9 @@ function isiTemplat_(templat, folder, judul, isi) {
 // ===== Pemeriksaan =====
 
 function periksa_(k, p, jenis) {
-  const denganDp = jenis === 'terima', freestay = jenis === 'freestay';
-  if (p.investor && !freestay) throw new Error('kolom ' + KOLOM_PERMINTAAN.investor + ' terisi. Untuk freestay centang Catat Freestay. Kalau tamunya membayar ke villa, kosongkan kolom itu');
+  const denganDp = jenis === 'terima', freestay = jenis === 'freestay', ota = jenis === 'ota';
+  if (p.investor && !freestay) throw new Error('kolom ' + KOLOM_PERMINTAAN.investor + ' terisi. Untuk freestay centang Catat Freestay. Kalau bukan freestay, kosongkan kolom itu');
+  if (p.namaOta && !ota) throw new Error('kolom ' + KOLOM_PERMINTAAN.namaOta + ' terisi. Untuk tamu OTA centang Catat OTA. Kalau bukan tamu OTA, kosongkan kolom itu');
   const kurang = [];
   const wajib = (ada, n) => { if (!ada) kurang.push(KOLOM_PERMINTAAN[n]); };
   wajib(p.nama, 'nama');
@@ -533,6 +561,7 @@ function periksa_(k, p, jenis) {
   wajib(p.unit, 'unit');
   if (freestay) wajib(p.investor, 'investor');
   else wajib(typeof p.tarif === 'number' && p.tarif > 0, 'tarif');
+  if (ota) wajib(p.namaOta, 'namaOta');
   if (denganDp) {
     wajib(typeof p.dp === 'number' && p.dp > 0, 'dp');
     wajib(p.metode, 'metode');
@@ -540,14 +569,16 @@ function periksa_(k, p, jenis) {
   }
   if (kurang.length) throw new Error('isi dulu dengan benar: ' + kurang.join(', '));
   if (freestay && [p.tarif, p.dp].some((v) => Number(v) !== 0)) throw new Error('kamar freestay tidak ditagih, jadi kosongkan ' + KOLOM_PERMINTAAN.tarif + ' dan ' + KOLOM_PERMINTAAN.dp);
+  if (ota && Number(p.dp) !== 0) throw new Error('tamu OTA dicatat tanpa DP, jadi kosongkan ' + KOLOM_PERMINTAAN.dp);
 
-  const salah = masalahTanggal_(k, p.ci, p.co, !denganDp);
+  const salah = masalahTanggal_(k, p.ci, p.co, !denganDp && !ota);
   if (salah) throw new Error(salah);
+  if (ota && hari_(k, p.co) < hari_(k, new Date())) throw new Error('tanggal check-out sudah lewat');   // yang sudah datang masih boleh
 
   const tipe = tipeUnit_(k, p.unit);
   if (tipe !== p.tipe) throw new Error(p.unit + ' bertipe ' + (tipe || 'tidak dikenal') + ', tamu memesan ' + p.tipe);
   const lain = bentrok_(k, p);
-  if (lain) throw new Error(p.unit + ' sudah terisi (' + lain + ')');
+  if (lain) throw new Error(p.unit + ' sudah terisi (' + lain + ')' + (ota ? '. Kalau itu tamu yang sama, ketik ID-nya di kolom ' + KOLOM_PERMINTAAN.id + ', lalu centang lagi' : ''));
   if (sedangMaintenance_(k, p)) throw new Error(p.unit + ' sedang maintenance di tanggal itu');
   if (!freestay && !(p.total > 0)) throw new Error('Total Tagihan belum terhitung');
   if (denganDp && p.dp > p.total) throw new Error('DP Masuk melebihi Total Tagihan');

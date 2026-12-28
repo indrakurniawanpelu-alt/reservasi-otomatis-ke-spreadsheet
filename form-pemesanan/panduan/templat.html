@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Form pemesanan KTV</title>
-<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman di Google Doc yang masih bisa diedit, dan baris reservasi dibuat otomatis. Berisi sembilan belas langkah bernomor untuk membuat invoice dan nota, mencatat freestay investor, membuat form tamu Booking.com dan OTA lain tanpa DP, membuka form tamu dari tab FO Hari Ini saat check-in, mencetaknya di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, dan memasang kode baru, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
+<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman di Google Doc yang masih bisa diedit, dan baris reservasi dibuat otomatis. Berisi dua puluh langkah bernomor untuk membuat invoice dan nota, mencatat freestay investor, mencatat tamu Booking.com dan OTA lain tanpa DP, membuka form tamu dari tab FO Hari Ini saat check-in, mencetaknya di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, dan memasang kode baru, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
@@ -138,6 +138,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <img src="{{LOGO}}" width="1410" height="265" alt="Kebon Tuwuh Villa by Ayodhya">
 <h1>Form pemesanan KTV</h1>
 <p class="besar">Sudah tersambung ke file Reservasi asli. Mulai dari <a href="#babak-link">link form untuk tamu</a>, lalu ikuti gambarnya dari nomor 1.</p>
+<p class="ket">Ada kode baru untuk centang Catat OTA. Tempel dulu satu kali, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 17 sampai 20</a>.</p>
 <p class="ket">Yang dilingkari merah itu yang diisi atau diklik. Tabnya ada di <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit">file Reservasi</a> yang dipakai sehari-hari.</p>
 <nav class="pintas" aria-label="Bagian halaman"><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-ota">Booking.com</a><a href="#babak-form">Form reservasi</a><a href="#cari">Cari form</a><a href="#pesan">Arti pesan Cek</a><a href="#sambung">Kode baru</a></nav>
 </div></header>
@@ -190,7 +191,7 @@ ol.gambar>li,.coba{counter-reset:h}
 
 <li><div class="suruh"><b>Centang DP Diterima, tunggu, lalu klik Buka nota</b><p>Kode booking terisi sendiri. Notanya setengah kertas A4, tinggal dipotong di garis putus-putus.</p></div>
 <div class="layar" role="img" aria-label="Centang kotak DP Diterima. Setelah kode booking dan tulisan Buka nota muncul, klik Buka nota.">
-<div class="lembar"><i></i><i>Y</i><i>AB</i><i>AC</i>
+<div class="lembar"><i></i><i>Y</i><i>AD</i><i>AE</i>
 <i>4</i><b>DP Diterima</b><b>ID Booking</b><b>Nota DP (PDF)</b>
 <i>6</i><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span>KTV-2612-027</span><span class="ring taut">Buka nota</span>
 <em style="grid-column:2">↑ centang dulu</em><em class="oto">terisi sendiri</em><em>↑ tunggu, lalu klik</em></div></div></li>
@@ -216,7 +217,7 @@ ol.gambar>li,.coba{counter-reset:h}
 
 <li><div class="suruh"><b>Centang Catat Freestay, tunggu sampai ID Booking terisi</b><p>Bookingnya masuk tab Reservasi dan hak investornya terpotong. Sisa haknya tertulis di kolom Status.</p></div>
 <div class="layar" role="img" aria-label="Centang kotak Catat Freestay. Setelah itu ID Booking terisi sendiri.">
-<div class="lembar"><i></i><i>Z</i><i>AA</i><i>AB</i>
+<div class="lembar"><i></i><i>Z</i><i>AA</i><i>AD</i>
 <i>4</i><b>Investor (freestay)</b><b>Catat Freestay</b><b>ID Booking</b>
 <i>7</i><span class="isian">Bagus Prakoso</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span>KTV-2701-002</span>
 <em style="grid-column:3">↑ centang</em><em class="oto">terisi sendiri</em></div></div></li>
@@ -224,24 +225,31 @@ ol.gambar>li,.coba{counter-reset:h}
 </div>
 <div class="babak" id="babak-ota">
 <h2>Tamu Booking.com dan OTA lain</h2>
-<p class="catat">Tidak pakai invoice dan nota DP, jadi Buat Invoice dan DP Diterima dibiarkan kosong. Bookingnya dicatat dulu di tab Reservasi seperti biasa. Kalau nomor HP-nya mau ikut tercetak di form, isi juga kolom No. HP di sana.</p>
+<p class="catat">Tidak pakai invoice dan nota DP, jadi Buat Invoice dan DP Diterima dibiarkan kosong. Kalau tamunya tidak mengisi form pemesanan, ketik dulu datanya di baris kosong: Nama Tamu, No. WhatsApp, Check-in, Check-out, Tipe Dipesan, dan Pax.</p>
 <ol class="gambar">
-<li><div class="suruh"><b>Ketik ID Booking di baris tamunya, lalu centang Buat Form</b><p>ID-nya ada di kolom A tab Reservasi. Kalau tamunya tidak mengisi form pemesanan, pakai baris kosong di bawah.</p></div>
-<div class="layar" role="img" aria-label="Baris tamu di tab Permintaan Masuk. Ketik ID Booking dari tab Reservasi di kolom ID Booking, lalu centang kotak Buat Form di baris yang sama.">
-<div class="lembar"><i></i><i>B</i><i>AB</i><i>AD</i>
-<i>4</i><b>Nama Tamu</b><b>ID Booking</b><b>Buat Form</b>
-<i>8</i><span>Tio Mahendra</span><span class="ring">KTV-2612-034</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span>
-<em style="grid-column:3">↑ ketik ID</em><em>↑ lalu centang</em></div></div></li>
+<li><div class="suruh"><b>Pilih Unit, ketik tarifnya, lalu pilih Nama OTA</b><p>Tarif per malam, angkanya saja. Nama OTA ada di sebelah kanan, setelah Catat Freestay.</p></div>
+<div class="layar" role="img" aria-label="Baris tamu di tab Permintaan Masuk. Pilih unit di kolom Unit, ketik tarif per malam, lalu pilih Booking.com di kolom Nama OTA.">
+<div class="lembar"><i></i><i>P</i><i>Q</i><i>AB</i>
+<i>4</i><b>Unit</b><b>Tarif Kamar / Malam</b><b>Nama OTA</b>
+<i>8</i><span class="isian ring">B9 ▾</span><span class="isian ring">650000</span><span class="isian ring">Booking.com ▾</span>
+<em style="grid-column:2">↑ pilih</em><em>↑ ketik</em><em>↑ pilih</em></div></div></li>
+
+<li><div class="suruh"><b>Centang Catat OTA, tunggu sampai ID Booking terisi</b><p>Bookingnya masuk sendiri ke tab Reservasi. Kalau sudah pernah diketik di sana, barisnya disambungkan ke booking itu, jadi tidak tercatat dua kali. Pelunasan tetap diisi di tab Reservasi.</p></div>
+<div class="layar" role="img" aria-label="Centang kotak Catat OTA. Setelah itu ID Booking terisi sendiri.">
+<div class="lembar"><i></i><i>AB</i><i>AC</i><i>AD</i>
+<i>4</i><b>Nama OTA</b><b>Catat OTA</b><b>ID Booking</b>
+<i>8</i><span class="isian">Booking.com</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span>KTV-2612-034</span>
+<em style="grid-column:3">↑ centang</em><em class="oto">terisi sendiri</em></div></div></li>
 </ol>
 </div>
 <div class="babak" id="babak-form">
 <h2>Form reservasi untuk check-in</h2>
-<p class="catat">Tamu tidak perlu mengirim foto KTP. KTP-nya di-scan di printer saat check-in, langsung ke halaman belakang form. Form ini untuk semua tamu yang ID Booking-nya sudah terisi. Tamu yang dicatat langsung di tab Reservasi, caranya sama seperti <a href="#babak-ota">tamu Booking.com</a>.</p>
+<p class="catat">Tamu tidak perlu mengirim foto KTP. KTP-nya di-scan di printer saat check-in, langsung ke halaman belakang form. Form ini untuk semua tamu yang ID Booking-nya sudah terisi. Untuk tamu yang hanya dicatat di tab Reservasi, ketik ID Booking-nya di baris kosong, lalu centang Buat Form.</p>
 <ol class="gambar">
 <li><div class="suruh"><b>Centang Buat Form, tunggu, lalu klik Buka form</b><p>Yang terbuka Google Doc dua halaman. Isinya sudah terisi dan masih bisa diubah. Kalau centangnya lepas sendiri, geser ke kiri dan baca kolom Status.</p></div>
 <div class="urut">
 <div class="layar" role="img" aria-label="Centang kotak Buat Form. Setelah tulisan Buka form muncul di sebelahnya, klik tulisan itu."><strong class="sub">Centang kotaknya, tunggu, lalu klik Buka form</strong>
-<div class="lembar"><i></i><i>AC</i><i>AD</i><i>AE</i>
+<div class="lembar"><i></i><i>AE</i><i>AF</i><i>AG</i>
 <i>4</i><b>Nota DP (PDF)</b><b>Buat Form</b><b>Form Reservasi (Doc)</b>
 <i>6</i><span class="taut">Buka nota</span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span><span class="ring taut">Buka form</span>
 <em style="grid-column:3">↑ centang dulu</em><em>↑ tunggu, lalu klik</em></div></div>
@@ -260,7 +268,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <em style="grid-column:2">↑ klik ini</em></div>
 <div class="tab"><em>buka tab ini →</em><span class="ring">FO Hari Ini</span><span>Permintaan Masuk</span></div></div>
 <div class="layar" role="img" aria-label="Kalau tulisannya Belum dibuat, klik tulisan itu, lalu klik link yang muncul. Tab Permintaan Masuk terbuka di kotak ID Booking yang kosong. Ketik ID Booking tamunya di situ, lalu centang Buat Form di baris yang sama. Tunggu sampai muncul Buka form."><strong class="sub"><span>Tulisannya <u class="belum">Belum dibuat</u>? Klik juga, lalu isi dua kotak ini</span></strong>
-<div class="lembar"><i></i><i>AB</i><i>AC</i><i>AD</i>
+<div class="lembar"><i></i><i>AD</i><i>AE</i><i>AF</i>
 <i>4</i><b>ID Booking</b><b>Nota DP (PDF)</b><b>Buat Form</b>
 <i>8</i><span class="ring">KTV-2612-034</span><span></span><span class="isian ring"><u class="cek" style="text-decoration:none">✓</u></span>
 <em style="grid-column:2">↑ ketik ID</em><em style="grid-column:4">↑ lalu centang</em></div>
@@ -334,7 +342,8 @@ ol.gambar>li,.coba{counter-reset:h}
 <h2>Yang masih perlu dicoba</h2>
 <p>Form, invoice, nota DP, pencatatan ke tab Reservasi, dan form reservasi sudah berhasil dipakai di file asli pada 28 Desember 2026. Yang ini belum.</p>
 <ol class="langkah">
-<li>Buat satu form untuk booking yang dicatat langsung di tab Reservasi: di baris kosong tab Permintaan Masuk, ketik ID Booking-nya di kolom AB, lalu centang Buat Form.</li>
+<li>Catat OTA. Waktu pertama kali dipakai untuk tamu Booking.com, lihat tab Reservasi: bookingnya harus ada satu baris saja.</li>
+<li>Buat satu form untuk booking yang dicatat langsung di tab Reservasi: di baris kosong tab Permintaan Masuk, ketik ID Booking-nya di kolom AD, lalu centang Buat Form.</li>
 <li>Cetak satu form bolak-balik. Harus tetap dua halaman.</li>
 <li>Scan satu kartu apa saja ke halaman belakangnya. Hasilnya harus pas di bagian yang kosong.</li>
 <li>Cetak satu nota. Potongannya harus pas setengah kertas.</li>
@@ -366,7 +375,10 @@ ol.gambar>li,.coba{counter-reset:h}
 <tr><td>B5 juga ditawarkan di P-…</td><td>Invoice unit yang sama sudah terbit untuk tamu lain yang belum DP.</td><td>Invoice tetap jadi. Unitnya untuk tamu yang DP lebih dulu.</td></tr>
 <tr><td>DP di bawah yang diminta</td><td>Booking sudah tercatat, tapi DP lebih kecil dari invoice.</td><td>Kalau salah ketik, betulkan DP di tab Reservasi, lepas centang DP Diterima, lalu centang lagi. Nota dibuat ulang.</td></tr>
 <tr><td>nota belum jadi</td><td>Booking sudah tercatat, hanya PDF-nya yang gagal.</td><td>Centang lagi DP Diterima. Booking tidak akan ganda.</td></tr>
-<tr><td>booking belum tercatat</td><td>Buat Form dicentang sebelum ID Booking terisi.</td><td>Centang dulu DP Diterima atau Catat Freestay. Untuk tamu OTA, ketik ID Booking-nya.</td></tr>
+<tr><td>booking belum tercatat</td><td>Buat Form dicentang sebelum ID Booking terisi.</td><td>Centang dulu DP Diterima, Catat Freestay, atau Catat OTA.</td></tr>
+<tr><td>kolom Nama OTA terisi</td><td>Baris itu ditandai sebagai tamu OTA.</td><td>Centang Catat OTA. Kalau bukan tamu OTA, kosongkan Nama OTA.</td></tr>
+<tr><td>tamu ini sudah tercatat di Reservasi, unit …</td><td>Booking tamu itu sudah diketik di tab Reservasi, tapi unitnya beda.</td><td>Samakan unitnya, lalu centang lagi. Kalau tamunya memesan dua villa, ketik dulu ID yang disebut di baris villa yang satunya.</td></tr>
+<tr><td>sudah tercatat dengan sumber …</td><td>Centangnya tidak cocok dengan Sumber Booking di tab Reservasi.</td><td>Kalau sumbernya salah, betulkan di tab Reservasi, lalu centang lagi. Kalau sudah benar, centang itu tidak dipakai untuk tamu ini.</td></tr>
 <tr><td>form belum bisa dibuat</td><td>Google Doc sedang gangguan. Form yang setengah jadi sudah dibuang.</td><td>Tunggu sebentar, lalu centang lagi Buat Form.</td></tr>
 <tr><td>sisa hak … tinggal</td><td>Hak freestay investornya tidak cukup untuk jumlah malam itu.</td><td>Kurangi malamnya, atau catat sebagai tamu yang membayar.</td></tr>
 <tr><td>beberapa akun hak</td><td>Investor itu punya lebih dari satu unit di tab Freestay Investor.</td><td>Ganti isi kolom Investor dengan salah satu ID yang disebut.</td></tr>
@@ -379,8 +391,8 @@ ol.gambar>li,.coba{counter-reset:h}
 <ul>
 <li>Harga extra bed, persentase DP, dan jatuh tempo ada di baris 3 tab Permintaan Masuk. Isinya sekarang Rp200.000 per malam, 50%, dan jatuh tempo di hari yang sama, sesuai invoice kalian.</li>
 <li>Kalimat pertanyaan form boleh diubah langsung di Google Form. Jangan menghapus pertanyaannya.</li>
-<li>Aturan menginap diubah di templatnya: klik <b>Ubah templat form</b> di tab Permintaan Masuk, kotak AE3. Berlaku untuk form yang dibuat setelah itu. Tulisan dalam kurung seperti &#123;&#123;nama&#125;&#125; biarkan saja, karena data tamu masuk di situ.</li>
-<li>Kalau nanti ada kode baru, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 16 sampai 19</a>. Link form tetap sama.</li>
+<li>Aturan menginap diubah di templatnya: klik <b>Ubah templat form</b> di tab Permintaan Masuk, kotak AG3. Berlaku untuk form yang dibuat setelah itu. Tulisan dalam kurung seperti &#123;&#123;nama&#125;&#125; biarkan saja, karena data tamu masuk di situ.</li>
+<li>Kalau nanti ada kode baru, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 17 sampai 20</a>. Link form tetap sama.</li>
 <li>Untuk berhenti, pilih fungsi <b>ktvLepas</b> lalu klik Jalankan. Form tertutup, data yang sudah masuk tetap ada.</li>
 </ul>
 </div></section>
@@ -401,7 +413,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <section class="band krem" id="sambung"><div class="isi">
 <div class="babak" id="babak-sambung">
 <h2>Kalau ada kode baru</h2>
-<p class="catat">Sekarang belum perlu. Ini hanya dipakai kalau Claude memberi kode baru. Pakai akun Kebon Tuwuh Villa.</p>
+<p class="catat">Sekarang perlu satu kali, untuk centang Catat OTA yang ditambahkan 28 Desember 2026. Pakai akun Kebon Tuwuh Villa.</p>
 <ol class="gambar">
 <li><div class="suruh"><b>Klik tombol ini</b><p>Tulisannya harus berubah jadi <b style="display:inline;font-size:inherit">Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
 <div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas" data-isi="isi-kode">Salin kode</button></span></div></li>

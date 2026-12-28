@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('path');
-const { buat, tgl, keTeks } = require('./tiruan.js');
+const { buat, tgl, keTeks, OTA } = require('./tiruan.js');
 const kodeGs = process.env.KODE || path.join(__dirname, '..', 'Kode.gs');
 const baru = (o = {}) => buat({ kodeGs, ...o });
 const siap = (o = {}) => { const d = baru(o); d.g.ktvPasang(); return d; };
@@ -446,6 +446,96 @@ test('freestay gagal setelah ID akun ditulis: Reservasi kembali bersih dan rumus
   assert.match(freestay(d, 5, { Unit: 'B5' }), /^Cek: gangguan/); assert.equal(sekali, 1); assert.equal(d.rs.sel.size, awal); assert.notEqual(d.rs.teksRumus(5, kolomAkun(d)), ''); bersih(d); assert.match(freestay(d, 5, { Unit: 'B5' }), /sisa hak 10 malam/);
 });
 
+// ---------- CATAT OTA ----------
+const ota = (d, b, o = {}) => { lengkapi(d, b, { 'Nama OTA': 'Booking.com', ...o }); d.centang(b, 'Catat OTA'); return teksStatus(d, b); };
+const TERCATAT_OTA = 'Tamu Booking.com, tercatat di Reservasi';
+// Booking yang sudah diketik FO di Reservasi begitu pesanannya masuk dari OTA
+const diReservasi = (d, b, o = {}) => terisi(d, b, { 'ID Booking': 'KTV-2612-036', 'Nama Tamu / Investor': 'Rina Wijaya', 'Check-in': tgl('2026-12-31'), 'Check-out': tgl('2027-01-02'), 'Jenis Stay': 'Reguler Berbayar', 'Sumber Booking': 'Booking.com', ...o });
+test('Catat OTA: booking tercatat lengkap di Reservasi, tanpa invoice, DP, dan nota', () => {
+  const d = siap(); kirim(d, { 'Nomor polisi kendaraan': 'AB 1234 XY' }); const status = ota(d, 5); const v = (n) => d.isi(5, n);
+  assert.equal(v('ID Booking'), 'KTV-2612-001'); assert.equal(keTeks(v('Tanggal Booking')), '2026-12-26'); assert.equal(v('Nama Tamu / Investor'), 'Rina Wijaya'); assert.equal(v('Jenis Stay'), 'Reguler Berbayar'); assert.equal(v('Sumber Booking'), 'Booking.com');
+  assert.equal(v('Tipe Dipesan'), 'Mezzanine'); assert.equal(v('Unit'), 'B5'); assert.equal(keTeks(v('Check-in')), '2026-12-31'); assert.equal(keTeks(v('Check-out')), '2027-01-02'); assert.equal(v('Pax'), 6); assert.equal(v('Status Booking'), 'Confirmed');
+  assert.equal(v('Tarif Kamar / Malam'), 2000000); assert.equal(v('Extra Bed'), 800000); assert.equal(v('Total Tagihan'), 4800000); assert.deepEqual(['DP', 'Metode DP', 'Tanggal DP', 'Pelunasan'].map(v), ['', '', '', '']); assert.equal(v('Status Pembayaran'), 'CEK OTA');
+  assert.equal(v('No. HP (opsional)'), '081234567890'); assert.equal(v('No. Kendaraan (opsional)'), 'AB 1234 XY'); assert.equal(v('Jam Tiba (perkiraan)'), '31 Des 15.00'); assert.equal(v('Catatan'), 'Form P-2612-001. Minta lantai bawah');
+  assert.equal(status, TERCATAT_OTA); assert.equal(d.im(5, 'Catat OTA'), true); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-001'); assert.equal(d.im(5, 'DP Diminta'), ''); assert.equal(d.dunia.pdf.length, 0, 'tidak ada invoice atau nota'); bersih(d);
+});
+test('Catat OTA di baris yang diketik FO: tamunya tidak perlu mengisi form', () => {
+  const d = siap(); d.isiPm(5, { 'Nama Tamu': 'Tio Mahendra', 'No. WhatsApp': '081200000000', 'Check-in': tgl('2026-12-26'), 'Check-out': tgl('2026-12-27'), 'Tipe Dipesan': 'Non-mezzanine', Pax: 3 });
+  assert.equal(ota(d, 5, { Unit: 'B9', 'Tarif Kamar / Malam': 650000, 'Nama OTA': 'Traveloka' }), 'Tamu Traveloka, tercatat di Reservasi');
+  assert.deepEqual(['ID Booking', 'Nama Tamu / Investor', 'Sumber Booking', 'Unit', 'Total Tagihan', 'No. HP (opsional)'].map((n) => d.isi(5, n)), ['KTV-2612-001', 'Tio Mahendra', 'Traveloka', 'B9', 650000, '081200000000']);
+  assert.equal(d.im(5, 'No. Permintaan'), 'P-2612-001'); bersih(d);
+});
+test('semua pilihan di kolom Nama OTA diterima', () => {
+  const d = siap(); OTA.forEach((nama, i) => { kirim(d, { 'Nama lengkap': 'Tamu ' + (i + 1) }); assert.equal(ota(d, 5 + i, { Unit: d.HM && ['A1', 'A2', 'A3', 'A3a', 'A5', 'A7', 'A8'][i], 'Nama OTA': nama }), `Tamu ${nama}, tercatat di Reservasi`); });
+  assert.deepEqual(barisReservasi(d).map((b) => d.isi(b, 'Kelompok Kanal')), OTA.map(() => 'OTA'));
+});
+for (const [n, o, pola] of [['Nama OTA kosong', { 'Nama OTA': '' }, /isi dulu.*Nama OTA/], ['tarif kosong', { 'Tarif Kamar / Malam': '' }, /isi dulu.*Tarif/], ['unit kosong', { Unit: '' }, /isi dulu.*Unit/], ['nama tamu kosong', { 'Nama Tamu': '' }, /isi dulu.*Nama Tamu/], ['check-in kosong', { 'Check-in': '' }, /isi dulu.*Check-in/], ['DP terisi', { 'DP Masuk': 500000 }, /kosongkan DP Masuk/], ['investor terisi', { 'Investor (freestay)': 'Bagus Prakoso' }, /Investor \(freestay\).*Catat Freestay/], ['unit beda tipe', { Unit: 'B1' }, /B1.*Non-mezzanine/], ['tamunya sudah pulang', { 'Check-in': tgl('2026-12-24'), 'Check-out': tgl('2026-12-25') }, /check-out sudah lewat/], ['check-out sebelum check-in', { 'Check-out': tgl('2026-12-30') }, /setelah check-in/]]) {
+  test('Catat OTA ditolak: ' + n, () => { const d = siap(); terisi(d, 5, { Unit: 'A1' }); kirim(d); assert.match(ota(d, 5, o), /^Cek: /); assert.match(teksStatus(d, 5), pola); assert.equal(d.im(5, 'Catat OTA'), false); assert.equal(d.im(5, 'ID Booking'), ''); assert.deepEqual(barisReservasi(d), [5]); assert.doesNotMatch(d.dunia.log.join('\n'), /Bagus|Rina/); bersih(d); });
+}
+test('tamu OTA yang baru dicatat setelah datang tetap bisa, selama belum lewat hari check-out', () => { const d = siap(); kirim(d); assert.equal(ota(d, 5, { 'Check-in': tgl('2026-12-25'), 'Check-out': tgl('2026-12-26') }), TERCATAT_OTA); assert.equal(keTeks(d.isi(5, 'Check-in')), '2026-12-25'); });
+test('Catat OTA ditolak kalau unit sudah terisi tamu lain atau sedang maintenance', () => {
+  const d = siap(); terisi(d, 5); kirim(d); assert.match(ota(d, 5), /B5 sudah terisi \(KTV-2612-013\)/); assert.deepEqual(barisReservasi(d), [5]);
+  const e = siap(); rusak(e, 5, 'B5', '2027-01-01'); kirim(e); assert.match(ota(e, 5), /B5 sedang maintenance/); assert.deepEqual(barisReservasi(e), []);
+});
+test('Catat OTA dicentang ulang atau sempat terputus: tidak ada booking kedua', () => {
+  const d = siap(); kirim(d); ota(d, 5); assert.equal(ota(d, 5), TERCATAT_OTA); d.isiPm(5, { 'ID Booking': '', Status: '' }); assert.equal(ota(d, 5), TERCATAT_OTA);
+  assert.equal(barisReservasi(d).length, 1); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-001'); bersih(d);
+});
+test('booking OTA yang sudah diketik di Reservasi: disambungkan ke baris tamunya, tidak dicatat dua kali', () => {
+  const d = siap(); diReservasi(d, 5, { 'Nama Tamu / Investor': ' rina  wijaya', 'Status Booking': 'Checked-in' }); const awal = new Map(d.rs.sel); kirim(d);
+  assert.equal(ota(d, 5), TERCATAT_OTA); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-036'); assert.deepEqual([...d.rs.sel], [...awal], 'Reservasi tidak berubah');
+  d.centang(5, 'Buat Form'); assert.equal(d.bacaForm(5).kode, 'KTV-2612-036'); bersih(d);
+});
+test('tamu OTA yang sudah check-out, hari ini atau kemarin, tetap tersambung ke bookingnya', () => {
+  for (const co of ['2026-12-26', '2026-12-25']) {
+    const tanggal = { 'Check-in': tgl('2026-12-24'), 'Check-out': tgl(co) }, d = siap(); diReservasi(d, 5, { ...tanggal, 'Status Booking': 'Checked-out' }); const awal = new Map(d.rs.sel); kirim(d);
+    assert.equal(ota(d, 5, tanggal), TERCATAT_OTA); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-036'); assert.deepEqual([...d.rs.sel], [...awal], 'Reservasi tidak berubah'); bersih(d);
+  }
+});
+test('booking OTA yang sudah ada di Reservasi cukup dicentang, tanpa memilih Nama OTA dan tarif', () => {
+  const d = siap(); diReservasi(d, 5, { 'Sumber Booking': 'Traveloka' }); kirim(d); assert.equal(ota(d, 5, { 'Nama OTA': '', 'Tarif Kamar / Malam': '' }), 'Tamu Traveloka, tercatat di Reservasi'); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-036'); assert.deepEqual(barisReservasi(d), [5]);
+});
+test('tanggal belum diisi: yang diminta tanggalnya, walaupun tamu itu sudah ada di Reservasi', () => {
+  for (const n of ['Check-in', 'Check-out']) { const d = siap(); diReservasi(d, 5); kirim(d); assert.equal(ota(d, 5, { [n]: '' }), 'Cek: isi dulu dengan benar: ' + n); }
+});
+test('unitnya terisi atas nama yang ditulis beda: diberi tahu cara menyambungkannya', () => {
+  const d = siap(); diReservasi(d, 5, { 'Nama Tamu / Investor': 'Rina W.' }); kirim(d);
+  assert.match(ota(d, 5), /^Cek: B5 sudah terisi \(KTV-2612-036\)\. Kalau itu tamu yang sama, ketik ID-nya di kolom ID Booking, lalu centang lagi$/);
+  d.isiPm(5, { 'ID Booking': 'KTV-2612-036' }); assert.equal(ota(d, 5), TERCATAT_OTA); assert.deepEqual(barisReservasi(d), [5]);
+});
+test('tamu OTA sudah tercatat di unit lain: ditolak dan disebut unitnya, supaya tidak ada dua booking', () => {
+  const d = siap(); diReservasi(d, 5, { Unit: 'A1' }); kirim(d); assert.match(ota(d, 5), /^Cek: tamu ini sudah tercatat di Reservasi, unit A1 \(KTV-2612-036\)/); assert.deepEqual(barisReservasi(d), [5]); assert.equal(d.im(5, 'ID Booking'), '');
+  assert.equal(ota(d, 5, { Unit: 'A1' }), TERCATAT_OTA); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-036');
+  const e = siap(); diReservasi(e, 5, { Unit: '' }); kirim(e); assert.match(ota(e, 5), /unit belum diisi \(KTV-2612-036\)/);
+});
+test('booking lama dengan nama atau tanggal lain, atau yang batal, tidak dianggap booking yang sama', () => {
+  for (const o of [{ 'Nama Tamu / Investor': 'Rina', Unit: 'A1' }, { 'Check-in': tgl('2026-12-30'), Unit: 'A1' }, { 'Check-out': tgl('2027-01-03'), Unit: 'A1' }, { 'Check-in': '31 Des', Unit: 'A1' }, { 'Status Booking': 'Cancelled' }]) {
+    const d = siap(); diReservasi(d, 5, o); kirim(d); assert.equal(ota(d, 5), TERCATAT_OTA); assert.equal(d.im(5, 'ID Booking'), 'KTV-2612-037'); assert.deepEqual(barisReservasi(d), [5, 6]);
+  }
+});
+test('satu tamu OTA dengan dua villa: masing-masing punya booking sendiri', () => {
+  const d = siap(); kirim(d); kirim(d); ota(d, 5); assert.equal(ota(d, 6, { Unit: 'B6' }), TERCATAT_OTA); assert.deepEqual([5, 6].map((b) => [d.im(b, 'ID Booking'), d.isi(b, 'Unit')]), [['KTV-2612-001', 'B5'], ['KTV-2612-002', 'B6']]);
+  const e = siap(); diReservasi(e, 5, { Unit: 'B6' }); diReservasi(e, 6, { 'ID Booking': 'KTV-2612-037' }); kirim(e); kirim(e); ota(e, 5); ota(e, 6, { Unit: 'B6' }); assert.deepEqual([5, 6].map((b) => e.im(b, 'ID Booking')), ['KTV-2612-037', 'KTV-2612-036']); assert.deepEqual(barisReservasi(e), [5, 6]);
+});
+test('Buat Invoice, DP Diterima, dan Catat Freestay menolak baris OTA dan menunjuk Catat OTA', () => {
+  for (const kotak of ['Buat Invoice', 'DP Diterima', 'Catat Freestay']) { const d = siap(); kirim(d); lengkapi(d, 5, { 'Nama OTA': 'Agoda' }); bayar(d, 5); d.centang(5, kotak); assert.match(teksStatus(d, 5), /^Cek: .*Nama OTA.*Catat OTA/); assert.equal(d.im(5, kotak), false); assert.equal(d.dunia.pdf.length, 0); assert.deepEqual(barisReservasi(d), []); }
+});
+test('DP Diterima tidak menyambung sendiri ke booking yang diketik FO, karena DP-nya belum tentu tercatat di sana', () => {
+  const d = siap(); diReservasi(d, 5, { 'Sumber Booking': 'WhatsApp' }); kirim(d); lengkapi(d, 5); bayar(d, 5); d.centang(5, 'DP Diterima'); assert.equal(teksStatus(d, 5), 'Cek: B5 sudah terisi (KTV-2612-036)'); assert.equal(d.im(5, 'ID Booking'), '');
+});
+test('booking lewat WhatsApp tidak bisa dicatat ulang sebagai OTA, dan tamu OTA tidak dibuatkan nota DP', () => {
+  const d = sampaiInvoice(); bayar(d, 5); d.centang(5, 'DP Diterima'); assert.match(ota(d, 5), /^Cek: KTV-2612-001 sudah tercatat dengan sumber WhatsApp/); assert.equal(d.im(5, 'Catat OTA'), false); assert.equal(barisReservasi(d).length, 1);
+  const e = siap(); diReservasi(e, 5); e.isiPm(5, { 'ID Booking': 'KTV-2612-036' }); e.centang(5, 'DP Diterima'); assert.match(teksStatus(e, 5), /^Cek: KTV-2612-036 sudah tercatat dengan sumber Booking\.com/); assert.equal(e.dunia.pdf.length, 0);
+  const f = siap(); diReservasi(f, 5, { 'Sumber Booking': '' }); kirim(f); assert.match(ota(f, 5), /^Cek: KTV-2612-036 sudah tercatat dengan sumber kosong/); assert.equal(f.im(5, 'ID Booking'), '');
+});
+test('nama OTA yang tidak dikenal Reservasi: dibatalkan, Reservasi kembali bersih', () => {
+  const d = siap(); delete d.pm.daftar[d.M('Nama OTA')]; kirim(d); const awal = d.rs.sel.size; assert.match(ota(d, 5, { 'Nama OTA': 'Telepon' }), /^Cek: Telepon bukan OTA menurut Reservasi/); assert.equal(d.rs.sel.size, awal); assert.equal(d.im(5, 'ID Booking'), ''); bersih(d);
+});
+test('Catat OTA dan Buat Form dicentang bersamaan: booking dicatat dulu, baru formnya dibuat', () => {
+  const d = siap(); kirim(d); lengkapi(d, 5, { 'Nama OTA': 'Booking.com', 'Catat OTA': true, 'Buat Form': true }); d.edit(d.pm, 5, d.M('Catat OTA'), 1, d.M('Buat Form') - d.M('Catat OTA') + 1); const isi = d.bacaForm(5);
+  assert.equal(teksStatus(d, 5), 'Form reservasi siap'); assert.deepEqual([isi.nama, isi.kode, isi.unit, isi.sumber, isi.pembayaran, isi.telepon], ['Rina Wijaya', 'KTV-2612-001', 'B5', 'Booking.com', 'Lewat OTA', '081234567890']);
+});
+
 // ---------- BUAT FORM ----------
 const sampaiDp = (o = {}, f = {}) => { const d = sampaiInvoice(o, f); bayar(d, 5); d.centang(5, 'DP Diterima'); return d; };
 test('KTP cukup di-scan di printer saat check-in: tidak ada pertanyaan, folder, log, atau status yang meminta KTP', () => {
@@ -469,7 +559,7 @@ test('Buat Form untuk freestay memakai nama tamu yang menginap', () => {
   const d = siap(); kirim(d, januari()); freestay(d, 5); d.centang(5, 'Buat Form'); const isi = d.bacaForm(5);
   assert.deepEqual([isi.nama, isi.kode, isi.unit, isi.sumber, isi.pembayaran], ['Rina Wijaya', 'KTV-2612-001', 'A1', 'Investor', 'Tidak ada tagihan']); assert.equal(d.dunia.pdf.length, 0);
 });
-test('Buat Form sebelum booking tercatat: ditolak dan diberi tahu urutannya', () => { const d = sampaiInvoice(); d.centang(5, 'Buat Form'); assert.match(teksStatus(d, 5), /^Cek: .*DP Diterima.*Catat Freestay/); assert.equal(d.im(5, 'Buat Form'), false); assert.deepEqual(formJadi(d), []); });
+test('Buat Form sebelum booking tercatat: ditolak dan diberi tahu urutannya', () => { const d = sampaiInvoice(); d.centang(5, 'Buat Form'); assert.match(teksStatus(d, 5), /^Cek: .*DP Diterima.*Catat Freestay.*Catat OTA.*ID Booking/); assert.equal(d.im(5, 'Buat Form'), false); assert.deepEqual(formJadi(d), []); });
 
 // Booking yang sudah ada di Reservasi, misalnya tamu OTA: cukup ID Booking di Permintaan Masuk
 const formDari = (booking = {}, permintaan = {}) => { const d = siap(); terisi(d, 5, booking); d.isiPm(5, { 'ID Booking': 'KTV-2612-013', ...permintaan }); d.centang(5, 'Buat Form'); return d; };
@@ -491,6 +581,8 @@ for (const [nama, booking, permintaan, harus] of [
   ['batal', { ...berbayar, DP: 500000, 'Status Booking': 'Cancelled' }, {}, { pembayaran: 'BATAL', sisa: '' }],
   ['nomor polisi di Reservasi didahulukan', { 'No. Kendaraan (opsional)': 'AB 1 X' }, { 'No. Kendaraan': 'B 2 Y' }, { nomor_polisi: 'AB 1 X' }],
   ['nomor polisi dari permintaan', {}, { 'No. Kendaraan': 'B 2 Y' }, { nomor_polisi: 'B 2 Y' }],
+  ['nomor HP dan jam tiba yang kosong di Reservasi diambil dari permintaan', {}, { 'No. WhatsApp': '081234567890', 'Jam Tiba': '31 Des 15.00' }, { telepon: '081234567890', jam_tiba: '31 Des 15.00' }],
+  ['nomor HP dan jam tiba di Reservasi didahulukan', { 'No. HP (opsional)': '081200000000', 'Jam Tiba (perkiraan)': '16.00' }, { 'No. WhatsApp': '081234567890', 'Jam Tiba': '31 Des 15.00' }, { telepon: '081200000000', jam_tiba: '16.00' }],
   ['tamu lain dan permintaan khusus', {}, { 'Tamu Lain': 'Sari Ningrum', 'Catatan Tamu': 'Kamar tenang' }, { tamu_lain: 'Sari Ningrum', permintaan: 'Kamar tenang' }],
   ['tanda $, garis miring terbalik, dan baris baru tidak merusak pengisian', {}, { 'Catatan Tamu': 'Harga $1\\2\nlantai bawah' }, { permintaan: 'Harga 12 lantai bawah' }],
 ]) test('isi form: ' + nama, () => { const isi = formDari(booking, permintaan).bacaForm(5); assert.deepEqual(Object.fromEntries(Object.keys(harus).map((n) => [n, isi[n]])), harus); });
