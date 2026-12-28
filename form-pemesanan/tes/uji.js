@@ -66,6 +66,25 @@ test('lepas: pemicu milik skrip ini hilang, form ditutup, pemicu lain dibiarkan;
   d.g.ktvPasang();
   assert.equal(Object.keys(d.forms).length, 1); assert.equal(d.form().isAcceptingResponses(), true); assert.equal(d.pemicu.length, 3);
 });
+// Skrip yang dipasang di akun lain tidak mengenal simpanan dan pemicu akun lama, tapi spreadsheet-nya sama
+const akunLain = (d) => { Object.keys(d.props).forEach((n) => delete d.props[n]); d.pemicu.length = 0; d.dunia.log.length = 0; return d; };
+test('pasang di akun lain ditolak selama skrip lama masih aktif, supaya centang tidak diproses dua kali', () => {
+  const d = akunLain(siap()); const folder = Object.keys(d.folders).length;
+  assert.throws(() => d.g.ktvPasang(), /skrip yang lama.*ktvLepas/i);
+  assert.equal(Object.keys(d.forms).length, 1); assert.equal(Object.keys(d.folders).length, folder); assert.equal(d.pemicu.length, 0); assert.equal(d.pm.baca(3, 9), 'https://forms.gle/FORM1');
+});
+test('pasang di akun lain setelah skrip lama dilepas: form, link, dan pemicunya baru, baris tamu tetap ada', () => {
+  const d = siap(); kirim(d, {}); const nama = d.im(5, 'Nama Tamu'); assert.ok(nama); d.g.ktvLepas(); akunLain(d).g.ktvPasang();
+  assert.equal(d.pm.baca(3, 9), 'https://forms.gle/FORM2'); assert.equal(d.forms.FORM1.isAcceptingResponses(), false); assert.equal(d.forms.FORM2.isAcceptingResponses(), true);
+  assert.equal(d.pemicu.length, 2); assert.equal(d.im(5, 'Nama Tamu'), nama); assert.equal(d.im(6, 'Nama Tamu'), '');
+});
+test('pasang: pemilik spreadsheet yang bukan pemasang juga bisa membuka folder PDF, diundang sekali saja', () => {
+  for (const ikutEditor of [false, true]) {   // Google bisa memasukkan pemilik ke daftar editor, bisa juga tidak
+    const d = baru(), bos = { getEmail: () => 'bos@contoh.id' }, editor = d.buku.getEditors();
+    d.buku.getOwner = () => bos; if (ikutEditor) d.buku.getEditors = () => [...editor, bos]; d.g.ktvPasang();
+    Object.values(d.folders).forEach((x) => { assert.deepEqual([...x.pelihat].sort(), ['bos@contoh.id', 'fo@contoh.id']); assert.equal(x.undangan, 2); });
+  }
+});
 test('form yang sudah dihapus dibuatkan lagi, bukan gagal', () => {
   const d = siap(); delete d.forms.FORM1; d.forms.LAMA = {}; d.g.ktvPasang();
   assert.equal(d.pm.baca(3, 9), 'https://forms.gle/FORM2');

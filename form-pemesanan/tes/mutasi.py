@@ -6,8 +6,12 @@ from pathlib import Path
 DI=Path(__file__).resolve().parent
 src=(DI.parent/'Kode.gs').read_text(encoding='utf-8')
 M=[
-("link form selalu dibuat baru","formLama && tertulis.startsWith('https://forms.gle/')","false"),
-("link form lama dipakai untuk form baru","formLama && tertulis.startsWith","tertulis.startsWith"),
+("link form selalu dibuat baru","formLama && adaLink","false"),
+("link form lama dipakai untuk form baru","formLama && adaLink","adaLink"),
+("dua skrip boleh jalan bersamaan","adaLink && !simpan.getProperty('FORM_ID')","false"),
+("pasang ulang ikut ditolak","adaLink && !simpan.getProperty('FORM_ID')","adaLink"),
+("pemilik spreadsheet tidak dibagikan","[ss.getOwner()].concat(ss.getEditors())","ss.getEditors()"),
+("pemilik spreadsheet diundang dua kali"," && semua.indexOf(e) === i",""),
 ("tulisan Form sedang ditutup dianggap link","tertulis.startsWith('https://forms.gle/')","tertulis"),
 ("mark selalu maju","      if (!gagal) {\n","      if (true) {\n"),
 ("jawaban pemicu diabaikan","daftar.push(dariPemicu);",";"),

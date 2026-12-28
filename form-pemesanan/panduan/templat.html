@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Form pemesanan KTV</title>
-<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman, dan baris reservasi dibuat otomatis. Berisi dua puluh langkah bernomor untuk memperbarui skrip, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
+<meta name="claude:search" content="Panduan bergambar untuk front office villa: tamu mengisi Google Form, FO mencentang kotak di Google Sheets, lalu invoice, nota DP setengah A4, form reservasi dua halaman, dan baris reservasi dibuat otomatis. Berisi tujuh belas langkah bernomor untuk memindahkan skrip ke akun villa, membuat invoice dan nota, mencatat freestay investor, dan mencetak form check-in di printer Brother DCP-T430W dengan tempat kosong untuk scan KTP, ditambah arti pesan kesalahan dan tombol salin kode Apps Script. Tampilan hijau tua, krem, dan emas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
@@ -75,7 +75,7 @@ kbd{font:600 14px/1 Montserrat,"Segoe UI",Arial,sans-serif;display:inline-block;
 .centang{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .centang i.kotak{flex:none;width:20px;height:20px;border-radius:4px;background:#1a73e8;color:#fff;font:700 14px/20px Arial,sans-serif;text-align:center}
 .orang{width:30px;height:30px;border-radius:50%;background:#2f4323;color:#fff4de;display:grid;place-items:center;font-weight:600}
-.log{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 18px;font-size:14px;color:#5f6368}
+.log{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px 18px;font-size:14px;color:#5f6368}
 .log b{color:#0b5a22;font-size:16px}
 .salinbesar{padding:14px 0 14px 14px}.salinbesar .ring::after{border-radius:16px}
 .catat{font-size:15px;color:var(--soft);margin:0 0 26px}
@@ -100,6 +100,9 @@ ol.gambar>li,.coba{counter-reset:h}
 .sub::before{counter-increment:h;content:counter(n) counter(h,lower-alpha);padding:6px 10px;border-radius:16px;background:#2f4323;color:#fff4de;font:700 14px/1 Montserrat,"Segoe UI",Arial,sans-serif}
 .coba{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-bottom:clamp(40px,5vw,60px)}
 .coba .layar{align-content:start}.coba .sub::before{content:counter(h,upper-alpha)}
+.pas{display:inline-flex;align-items:center;gap:22px}.pas.turun{flex-direction:column;gap:16px}
+.pilih{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:20px 24px;width:max-content;max-width:100%;margin:-4px auto 0;padding:16px 20px;border:1px solid #dadce0;border-radius:6px;color:#3c4043}
+.pilih>span:not(.ring){grid-column:1/3}
 .layar .ket2{color:#5f6368;margin:0}
 .lembar{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));font:15px/1.35 Arial,sans-serif;padding-right:4px}
 .lembar>i,.lembar>b,.lembar>span{display:grid;place-items:center;text-align:center;border:1px solid #cfd3d8;margin:0 -1px -1px 0;padding:10px 4px}
@@ -126,36 +129,66 @@ ol.gambar>li,.coba{counter-reset:h}
 <g id="turun"><path d="M34 60v74" stroke="#d93025" stroke-width="5"/><path d="M22 130h24l-12 20z" fill="#d93025"/></g>
 <g id="kaca"><rect x="1" y="1" width="319" height="248" rx="14" fill="#eceef1" stroke="#c4c7cc"/><path d="M22 10h15L22 25z" fill="#3c4043"/><path d="M22 32h276v200H22z" fill="#dbe6ea" stroke="#8d979c"/>
 <rect x="32" y="42" width="50" height="80" rx="5" fill="#e7e0d0"/><path d="M37 42h7v80h-7a5 5 0 0 1-5-5V47a5 5 0 0 1 5-5z" fill="#7a5e36"/><rect x="32" y="42" width="50" height="80" rx="5" fill="none" stroke="#d93025" stroke-width="3"/></g>
+<path id="simpan" d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7zM19 19H5V5h11.2L19 7.8zM12 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 6h9v4H6z"/><path id="jalan" d="M8 5v14l11-7z"/>
 <path id="pena" d="M0 0v20M13 0 0 11l13 9M19 0h15M26.500 0v20M41 20V0h7a5.500 5.500 0 0 1 0 11h-7" fill="none" stroke="#1a56c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </defs></svg>
 <header class="band kepala"><div class="isi">
 <img src="{{LOGO}}" width="1410" height="265" alt="Kebon Tuwuh Villa by Ayodhya">
 <h1>Form pemesanan KTV</h1>
-<p class="besar">Skripnya sudah terpasang, jadi langsung mulai dari <a href="#babak-link">link form</a>. Nota setengah A4, form reservasi dua halaman, dan freestay investor tinggal dicoba.</p>
+<p class="besar">Pindahkan dulu ke akun Kebon Tuwuh Villa, ikuti <a href="#pindah" data-ke="pindah">gambar nomor 1 sampai 4</a>. Setelah itu isi formnya, lalu lanjut dari nomor 5.</p>
 <p class="ket">Yang dilingkari merah itu yang diisi atau diklik. Masih uji coba di <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit">file salinan</a>. File Reservasi yang dipakai sekarang tidak disentuh.</p>
-<nav class="pintas" aria-label="Bagian halaman"><a href="#perbarui">Perbarui skrip</a><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#pesan">Arti pesan Cek</a><a href="#kode">Kode</a></nav>
+<nav class="pintas" aria-label="Bagian halaman"><a href="#pindah">Pindah akun</a><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#pesan">Arti pesan Cek</a><a href="#kode">Kode</a></nav>
 </div></header>
 
-<section class="band krem" id="perbarui"><div class="isi">
-<div class="babak" id="babak-perbarui">
-<h2>Perbarui skrip</h2>
-<p class="catat">Nomor 1 sampai 4 sudah dikerjakan pada 28 Desember 2026, jadi lewati saja. Dipakai lagi kalau nanti skripnya perlu diperbarui.</p>
+<section class="band krem" id="pindah"><div class="isi">
+<div class="babak" id="babak-pindah">
+<h2>Pindah ke akun Kebon Tuwuh Villa</h2>
+<p class="catat">Nomor 1 pakai akun pribadimu, nomor 2 sampai 4 pakai akun villa. Urutannya jangan dibalik. Data yang sudah masuk tidak hilang.</p>
 <ol class="gambar">
-<li><div class="suruh"><b>Klik tombol ini</b><p>Tulisannya harus berubah jadi <b style="display:inline;font-size:inherit">Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
-<div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas" data-isi="isi-kode">Salin kode</button></span></div></li>
+<li><div class="suruh"><b>Tutup dulu <a href="{{LINK_SKRIP}}">skrip yang lama</a></b><p>Buka pakai akun yang dulu dipakai memasang. Kalau tidak bisa dibuka, klik foto profil di kanan atas, lalu ganti akun.</p></div>
+<div class="urut">
+<div class="layar" role="img" aria-label="Klik tulisan ktvPasang di sebelah kanan Debug. Di daftar yang terbuka, pilih ktvLepas."><strong class="sub">Klik tulisan ktvPasang, lalu pilih ktvLepas</strong>
+<div class="brs alat" style="align-items:start"><svg viewBox="0 0 24 24"><use href="#simpan"/></svg><span>Jalankan</span><span>Debug</span><span class="pas turun"><span class="ring">ktvPasang ▾</span><em>↑ klik di sini dulu</em></span></div>
+<div class="pilih"><span>ktvPasang</span><span class="ring">ktvLepas</span><em>← lalu pilih ini</em><span>ktvSaatFormDikirim</span></div></div>
+<div class="layar" role="img" aria-label="Klik Jalankan, lalu tunggu sampai muncul tulisan Skrip dilepas dan form ditutup."><strong class="sub">Klik Jalankan, tunggu sampai muncul tulisan Skrip dilepas</strong>
+<div class="brs alat"><svg viewBox="0 0 24 24"><use href="#simpan"/></svg><span class="ring" style="margin-inline:10px"><svg viewBox="0 0 24 24"><use href="#jalan"/></svg>Jalankan</span><span>Debug</span><span class="cocok">ktvLepas ▾</span></div>
+<div class="log"><span>Info</span><span style="padding:6px 0 6px 13px"><b class="ring" style="color:#0b5a22">Skrip dilepas dan form ditutup.</b></span></div></div>
+</div></li>
 
-<li><div class="suruh"><b>Buka <a href="{{LINK_SKRIP}}">skrip yang kemarin</a>, klik di kotak kode, lalu tempel dan simpan</b><p>Pakai akun yang dulu dipakai memasang, bukan akun villa. Kalau skripnya tidak bisa dibuka, klik foto profil di kanan atas lalu ganti akun.</p></div>
-<div class="layar" role="img" aria-label="Halaman skrip. Klik di dalam kotak kode, lalu tekan Ctrl A, Ctrl V, dan Ctrl S.">
-<div class="brs"><span class="ring isikode">* FORM PEMESANAN KEBON TUWUH VILLA</span><em>← klik di sini dulu</em></div>
-<div class="tuts"><span><kbd>Ctrl</kbd> + <kbd>A</kbd> pilih semua</span><span><kbd>Ctrl</kbd> + <kbd>V</kbd> tempel</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> simpan</span></div></div></li>
+<li><div class="suruh"><b>Tempel kodenya di akun villa</b><p>Mulai dari sini semuanya pakai akun Kebon Tuwuh Villa.</p></div>
+<div class="urut">
+<div class="layar"><strong class="sub">Klik tombol ini</strong><div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas" data-isi="isi-kode">Salin kode</button></span></div>
+<p class="ket2">Tulisannya harus berubah jadi <b>Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
+<div class="layar"><strong class="sub"><span>Buka <a href="https://script.google.com/home">script.google.com</a>, cek foto profil di kanan atas</span></strong>
+<div class="brs" role="img" aria-label="Halaman Apps Script. Foto profil di kanan atas harus akun Kebon Tuwuh Villa."><span>Apps Script</span><span class="ring kanan" style="margin-right:13px"><i class="orang" style="font-style:normal">K</i><span class="akun">Kebon Tuwuh Villa</span></span></div>
+<p class="ket2">Harus akun villa. Kalau akun lain, klik fotonya lalu pilih akun villa.</p></div>
+<div class="layar" role="img" aria-label="Klik tombol Project baru di kiri atas."><strong class="sub">Klik Project baru di kiri atas</strong><div class="brs"><span class="ring">+ Project baru</span></div></div>
+<div class="layar" role="img" aria-label="Klik di dalam kotak kode, lalu tekan Ctrl A, Ctrl V, dan Ctrl S."><strong class="sub">Klik di kotak kode, lalu tempel dan simpan</strong>
+<div class="brs"><span class="ring isikode">function myFunction() {</span><em>← klik di sini dulu</em></div>
+<div class="tuts"><span><kbd>Ctrl</kbd> + <kbd>A</kbd> pilih semua</span><span><kbd>Ctrl</kbd> + <kbd>V</kbd> tempel</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> simpan</span></div></div>
+</div></li>
 
-<li><div class="suruh"><b>Klik Jalankan</b><p>Tulisan yang diberi warna hijau harus ktvPasang. Kalau bukan, klik tulisannya lalu pilih ktvPasang.</p></div>
-<div class="layar" role="img" aria-label="Baris tombol di atas kotak kode. Klik Jalankan, di sebelah kiri Debug.">
-<div class="brs alat"><svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7zM19 19H5V5h11.2L19 7.8zM12 12a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 6h9v4H6z"/></svg><span class="ring" style="margin-inline:10px"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Jalankan</span><span>Debug</span><span class="cocok">ktvPasang ▾</span><span>Log eksekusi</span></div>
-<div class="isikode"><span>1</span>/**
-<span>2</span> * FORM PEMESANAN KEBON TUWUH VILLA</div></div></li>
+<li><div class="suruh"><b>Jalankan, lalu beri izin</b><p>Izinnya hanya diminta sekali. Peringatan dari Google muncul karena skripnya buatan sendiri dan tidak didaftarkan ke Google. Skripnya berjalan di akun kalian sendiri.</p></div>
+<div class="urut">
+<div class="layar" role="img" aria-label="Klik Jalankan, di sebelah kiri Debug. Tulisan hijau di sebelah kanannya harus ktvPasang."><strong class="sub">Klik Jalankan</strong>
+<div class="brs alat"><svg viewBox="0 0 24 24"><use href="#simpan"/></svg><span class="ring" style="margin-inline:10px"><svg viewBox="0 0 24 24"><use href="#jalan"/></svg>Jalankan</span><span>Debug</span><span class="cocok">ktvPasang ▾</span></div>
+<p class="ket2">Yang hijau harus ktvPasang. Kalau tertulis Tidak ada fungsi, tekan Ctrl+S lagi.</p></div>
+<div class="layar" role="img" aria-label="Klik Tinjau izin, lalu pilih akun Kebon Tuwuh Villa."><strong class="sub">Klik Tinjau izin, lalu pilih akun villa</strong>
+<div class="brs"><span>Otorisasi diperlukan</span><span class="pas" style="margin-left:14px"><span class="ring">Tinjau izin</span><em>← klik ini dulu</em></span></div>
+<div class="brs"><span>Pilih akun</span><span class="pas" style="margin-left:14px"><span class="ring"><i class="orang" style="font-style:normal">K</i><span class="akun">Kebon Tuwuh Villa</span></span><em>← lalu ini</em></span></div>
+<p class="ket2">Kalau jendela akunnya tidak muncul, klik ikon pop-up di ujung kanan kolom alamat, lalu izinkan.</p></div>
+<div class="layar" role="img" aria-label="Halaman peringatan Google. Klik tulisan kecil Lanjutan di kiri bawah, lalu klik tulisan yang berakhiran tidak aman."><strong class="sub">Klik Lanjutan, lalu tulisan yang berakhiran (tidak aman)</strong>
+<p class="ket2">Google belum memverifikasi aplikasi ini</p>
+<div class="brs"><span class="ring">Lanjutan</span><em>← klik ini dulu</em><span class="btn kanan">Kembali ke keamanan</span></div>
+<div class="brs"><span class="ring">Buka Project tak berjudul (tidak aman)</span><em>← lalu ini</em></div></div>
+<div class="layar" role="img" aria-label="Daftar izin dengan kotak centang. Centang Pilih semua, lalu klik Lanjutkan di bagian paling bawah."><strong class="sub">Centang Pilih semua, lalu klik Lanjutkan</strong>
+<div class="brs"><span class="ring"><i class="kotak" style="font:700 14px/20px Arial,sans-serif;width:20px;height:20px;border-radius:4px;background:#1a73e8;color:#fff;text-align:center">✓</i>Pilih semua</span><em>← centang ini dulu</em></div>
+<div class="centang"><i class="g" style="flex:0 1 74%"></i><i class="kotak">✓</i></div>
+<div class="centang"><i class="g" style="flex:0 1 62%"></i><i class="kotak">✓</i></div>
+<div class="brs"><span class="btn">Batal</span><span class="ring" style="margin-inline:14px">Lanjutkan</span><em>← lalu ini, di paling bawah</em></div></div>
+</div></li>
 
-<li><div class="suruh"><b>Tunggu sampai muncul tulisan SIAP. Selesai.</b><p>Kalau Google meminta izin, ikuti <a href="#izin-google" data-ke="izin-google">gambar nomor 18 sampai 20</a>. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
+<li><div class="suruh"><b>Tunggu sampai muncul tulisan SIAP. Selesai.</b><p>Link form yang baru ada di sebelahnya dan di <a href="#babak-link">kotak I3</a>. Link yang lama sudah tertutup, jangan dipakai lagi. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
 <div class="layar" role="img" aria-label="Log eksekusi di bagian bawah halaman, dengan tulisan SIAP dan link form untuk tamu.">
 <strong>Log eksekusi</strong>
 <div class="log"><span>Pemberitahuan</span><span>Eksekusi dimulai</span><span>Info</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:6px 0 6px 13px"><b class="ring" style="color:#0b5a22">SIAP</b><span>Link form untuk tamu: …</span></span><span>Pemberitahuan</span><span>Eksekusi selesai</span></div></div></li>
@@ -358,38 +391,13 @@ ol.gambar>li,.coba{counter-reset:h}
 <li>Harga extra bed, persentase DP, dan jatuh tempo ada di baris 3 tab Permintaan Masuk. Isinya sekarang Rp200.000 per malam, 50%, dan jatuh tempo di hari yang sama, sesuai invoice kalian.</li>
 <li>Kalimat pertanyaan form boleh diubah langsung di Google Form. Jangan menghapus pertanyaannya.</li>
 <li>Aturan menginap di halaman belakang diketik di tab Form Reservasi. Kalimatnya boleh diubah langsung di sana.</li>
+<li>Kalau nanti ada kode baru, buka project yang sama di akun villa, tempel kodenya, lalu jalankan ktvPasang. Link form tetap sama.</li>
 <li>Untuk berhenti, pilih fungsi <b>ktvLepas</b> lalu klik Jalankan. Form tertutup, data yang sudah masuk tetap ada.</li>
 <li>Untuk pindah ke file Reservasi asli, akses link file itu sebaiknya ditutup dulu, karena siapa saja yang punya linknya bisa melihat nama dan nomor HP tamu. Setelah itu empat tab barunya dipindahkan, ID_SHEET di baris {{BARIS_ID}} kode diganti, lalu ktvPasang dijalankan sekali lagi.</li>
 </ul>
 </div></section>
 
-<section class="band" id="izin-google"><div class="isi">
-<h2>Kalau Google meminta izin</h2>
-<p class="catat">Biasanya hanya muncul saat pertama memasang. Untuk memasang di akun lain, ikuti nomor 1 sampai 4, tapi di nomor 2 buka <a href="https://script.new">script.new</a>.</p>
-<ol class="gambar">
-<li><div class="suruh"><b>Klik Tinjau izin, lalu pilih akunnya</b><p>Pilih akun yang sama dengan nomor 2. Kalau jendela akunnya tidak muncul, Chrome mungkin memblokirnya. Klik ikon pop-up di ujung kanan kolom alamat, lalu izinkan.</p></div>
-<div class="sebelah" role="img" aria-label="Kotak permintaan izin dengan tombol Tinjau izin, lalu daftar akun Google. Pilih akun yang sama dengan nomor 2.">
-<div class="layar"><strong>Otorisasi diperlukan</strong><i class="g" style="width:95%"></i><i class="g" style="width:60%"></i><div class="brs" style="justify-content:flex-end;padding-right:12px"><span class="ring">Tinjau izin</span></div></div>
-<div class="layar"><strong>Pilih akun</strong><div class="brs"><span class="ring"><i class="orang" style="font-style:normal">A</i>Akun yang sama</span></div><i class="g" style="width:55%"></i></div></div></li>
-
-<li><div class="suruh"><b>Klik Lanjutan, lalu klik tulisan yang berakhiran (tidak aman)</b><p>Peringatan ini muncul karena skripnya buatan sendiri dan tidak didaftarkan ke Google. Skripnya berjalan di akun kalian sendiri.</p></div>
-<div class="layar" role="img" aria-label="Halaman peringatan Google. Klik tulisan kecil Lanjutan di kiri bawah, lalu klik tulisan yang berakhiran tidak aman.">
-<strong>Google belum memverifikasi aplikasi ini</strong><i class="g" style="width:94%"></i><i class="g" style="width:72%"></i>
-<div class="brs"><span class="ring">Lanjutan</span><em>← klik ini dulu</em><span class="btn kanan">Kembali ke keamanan</span></div>
-<i class="g" style="width:86%"></i>
-<div class="brs"><span class="ring">Buka Project tanpa judul (tidak aman)</span><em>← lalu ini</em></div></div></li>
-
-<li><div class="suruh"><b>Centang Pilih semua, lalu klik Lanjutkan</b><p>Tombol Lanjutkan ada di paling bawah, jadi gulir dulu.</p></div>
-<div class="layar" role="img" aria-label="Daftar izin dengan kotak centang. Centang Pilih semua, lalu klik Lanjutkan di bagian bawah.">
-<div class="brs"><span class="ring"><i class="kotak" style="font:700 14px/20px Arial,sans-serif;width:20px;height:20px;border-radius:4px;background:#1a73e8;color:#fff;text-align:center">✓</i>Pilih semua</span><em>← centang ini dulu</em></div>
-<div class="centang"><i class="g" style="flex:0 1 74%"></i><i class="kotak">✓</i></div>
-<div class="centang"><i class="g" style="flex:0 1 62%"></i><i class="kotak">✓</i></div>
-<div class="centang"><i class="g" style="flex:0 1 69%"></i><i class="kotak">✓</i></div>
-<div class="brs"><span class="btn">Batal</span><span class="ring" style="margin-inline:14px">Lanjutkan</span><em>← lalu ini</em></div></div></li>
-</ol>
-</div></section>
-
-<section class="band krem" id="izin"><div class="isi">
+<section class="band" id="izin"><div class="isi">
 <h2>Izin yang diminta</h2>
 <p>Izin dari Google ini luas: secara teknis skrip bisa membuka file lain di akun itu. Kodenya sendiri hanya membuka satu spreadsheet, form buatannya, dan dua folder PDF.</p>
 <table class="stack"><thead><tr><th>Izin</th><th>Dipakai untuk</th></tr></thead><tbody>
@@ -401,7 +409,7 @@ ol.gambar>li,.coba{counter-reset:h}
 </tbody></table>
 </div></section>
 
-<section class="band" id="kode"><div class="isi">
+<section class="band krem" id="kode"><div class="isi">
 <h2>Kode</h2>
 <div class="kode"><button type="button" class="salin" id="salin-bawah" data-isi="isi-kode">Salin kode</button><p>Salin seluruhnya. Tidak ada yang perlu diganti untuk uji coba.</p></div>
 <pre tabindex="0" aria-label="Kode Apps Script"><code id="isi-kode">{{KODE}}</code></pre>

@@ -34,6 +34,8 @@ Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagia
 
 Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri.
 
+Untuk memindahkannya ke akun Google lain, jalankan `ktvLepas` dulu di proyek yang lama, lalu pasang dari awal di akun yang baru. Akun itu harus bisa mengedit spreadsheet-nya. Form dan link-nya baru, sedangkan data di spreadsheet tetap. `ktvPasang` menolak dijalankan selama skrip lama masih aktif, supaya satu centang tidak diproses dua kali.
+
 ## Mengubah dan menguji
 
 ```sh

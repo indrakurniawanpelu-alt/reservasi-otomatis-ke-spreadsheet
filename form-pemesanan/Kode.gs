@@ -68,6 +68,11 @@ function ktvPasang() {
   [KTV.TAB.INVOICE, KTV.TAB.NOTA, KTV.TAB.FORM, KTV.TAB.UNIT].forEach((nama) => tab_(ss, nama));
 
   const simpan = PropertiesService.getScriptProperties();
+  const selLink = tab_(ss, KTV.TAB.PERMINTAAN).getRange(KTV.SEL_LINK_FORM), tertulis = String(selLink.getValue());
+  const adaLink = tertulis.startsWith('https://forms.gle/');
+  if (adaLink && !simpan.getProperty('FORM_ID')) {   // dua skrip di satu spreadsheet membuat setiap centang diproses dua kali
+    throw new Error('Skrip yang lama masih aktif. Buka skrip yang lama, jalankan ktvLepas, lalu jalankan ktvPasang lagi di sini.');
+  }
   const formLama = bukaForm_(simpan), form = formLama || buatForm_(simpan);
   tambahPertanyaan_(form, simpan);
   form.setPublished(true);
@@ -81,8 +86,7 @@ function ktvPasang() {
   ScriptApp.newTrigger('ktvSaatSheetDiubah').forSpreadsheet(ss).onEdit().create();
 
   // Google memberi link pendek baru setiap kali diminta, jadi link yang sudah tertulis dipakai terus
-  const selLink = tab_(ss, KTV.TAB.PERMINTAAN).getRange(KTV.SEL_LINK_FORM), tertulis = String(selLink.getValue());
-  const link = formLama && tertulis.startsWith('https://forms.gle/') ? tertulis : form.shortenFormUrl(form.getPublishedUrl());
+  const link = formLama && adaLink ? tertulis : form.shortenFormUrl(form.getPublishedUrl());
   selLink.setValue(link);
 
   console.log('SIAP. Link form untuk tamu: ' + link);
@@ -549,7 +553,7 @@ function bagikanFolder_(ss, folder) {
   const email = (u) => (u ? u.getEmail() : '');
   try {
     const sudah = [folder.getOwner()].concat(folder.getEditors(), folder.getViewers()).map(email);
-    ss.getEditors().map(email).filter((e) => e && sudah.indexOf(e) < 0).forEach((e) => folder.addViewer(e));
+    [ss.getOwner()].concat(ss.getEditors()).map(email).filter((e, i, semua) => e && sudah.indexOf(e) < 0 && semua.indexOf(e) === i).forEach((e) => folder.addViewer(e));
     return true;
   } catch (err) {
     console.error(err.stack || err);

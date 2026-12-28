@@ -107,7 +107,7 @@ class Rentang {
 function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = true, izinPublikBerhasil = true, editor = ['pemilik@contoh.id', 'fo@contoh.id'] } = {}) {
   const dunia = { log: [], pdf: [], kunciAktif: 0, waktu: new Date(sekarang), gagalPdf: 0, ambil: [] };
   const orang = (e) => ({ getEmail: () => e });
-  const buku = { id: 'FILE', getEditors: () => editor.map(orang), lembar: [], getId: () => 'FILE', getSpreadsheetTimeZone: () => 'Asia/Jakarta', getName: () => 'Uji', getUrl: () => 'https://contoh/sheet',
+  const buku = { id: 'FILE', getEditors: () => editor.map(orang), getOwner: () => orang(editor[0]), lembar: [], getId: () => 'FILE', getSpreadsheetTimeZone: () => 'Asia/Jakarta', getName: () => 'Uji', getUrl: () => 'https://contoh/sheet',
     getSheetByName(n) { return this.lembar.find((l) => l.nama === n) || null; } };
   const tambah = (nama, id, b, k) => { const l = new Lembar(buku, nama, id, b, k); buku.lembar.push(l); return l; };
   const judul = (l, arr) => arr.forEach((t, i) => l.sel.set(l.kunci(4, i + 1), t));
