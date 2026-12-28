@@ -107,6 +107,7 @@ ol.gambar>li,.coba{counter-reset:h}
 .lembar>i{background:#f1f3f4;color:#5f6368;font-style:normal;font-size:13px;padding:3px}
 .lembar>b{background:#274e13;color:#fff;font-weight:700}
 .lembar .isian{background:#fff2cc}
+.lembar .pita{background:#274e13;color:#fff}
 .lembar .ring{color:#202124;font-weight:700;z-index:1}
 .lembar .ring::after{inset:-3px;border-radius:9px}
 .lembar .taut{color:#1155cc;text-decoration:underline}
@@ -133,54 +134,15 @@ ol.gambar>li,.coba{counter-reset:h}
 <header class="band kepala"><div class="isi">
 <img src="{{LOGO}}" width="1410" height="265" alt="Kebon Tuwuh Villa by Ayodhya">
 <h1>Form pemesanan KTV</h1>
-<p class="besar">Sambungkan dulu ke file Reservasi asli, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 1 sampai 4</a>. Setelah itu coba isi formnya satu kali, lalu lanjut dari nomor 5.</p>
+<p class="besar">Sudah tersambung ke file Reservasi asli. Mulai dari <a href="#babak-link">link form untuk tamu</a>, lalu ikuti gambarnya dari nomor 1.</p>
 <p class="ket">Yang dilingkari merah itu yang diisi atau diklik. Tabnya ada di <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit">file Reservasi</a> yang dipakai sehari-hari.</p>
-<nav class="pintas" aria-label="Bagian halaman"><a href="#sambung">Sambungkan</a><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#pesan">Arti pesan Cek</a><a href="#kode">Kode</a></nav>
+<nav class="pintas" aria-label="Bagian halaman"><a href="#babak-link">Link form</a><a href="#babak-invoice">Invoice</a><a href="#babak-nota">Nota DP</a><a href="#babak-freestay">Freestay</a><a href="#babak-form">Form reservasi</a><a href="#cari">Cari form</a><a href="#pesan">Arti pesan Cek</a><a href="#sambung">Kode baru</a></nav>
 </div></header>
-
-<section class="band krem" id="sambung"><div class="isi">
-<div class="babak" id="babak-sambung">
-<h2>Sambungkan ke file Reservasi asli</h2>
-<p class="catat">Cukup sekali, pakai akun Kebon Tuwuh Villa. Kalau nanti ada kode baru, langkahnya sama.</p>
-<ol class="gambar">
-<li><div class="suruh"><b>Klik tombol ini</b><p>Tulisannya harus berubah jadi <b style="display:inline;font-size:inherit">Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
-<div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas" data-isi="isi-kode">Salin kode</button></span></div></li>
-
-<li><div class="suruh"><b>Buka project yang sudah dipasang di akun villa</b><p>Jangan membuat project baru, dan cek isinya dulu sebelum menempel.</p></div>
-<div class="urut">
-<div class="layar"><strong class="sub"><span>Buka <a href="{{LINK_SKRIP}}">script.google.com</a>, cek foto profil di kanan atas</span></strong>
-<div class="brs" role="img" aria-label="Halaman Apps Script. Foto profil di kanan atas harus akun Kebon Tuwuh Villa."><span>Apps Script</span><span class="ring kanan" style="margin-right:13px"><i class="orang" style="font-style:normal">K</i><span class="akun">Kebon Tuwuh Villa</span></span></div>
-<p class="ket2">Harus akun villa. Kalau akun lain, klik fotonya lalu pilih akun villa.</p></div>
-<div class="layar" role="img" aria-label="Di daftar project, klik Project tak berjudul. Jangan klik Project baru."><strong class="sub">Klik Project tak berjudul</strong>
-<div class="brs"><span class="ring">Project tak berjudul</span><em>← klik ini</em></div>
-<div class="brs" style="padding-left:0"><span class="btn">+ Project baru</span><span style="color:#5f6368">jangan, itu untuk membuat yang baru</span></div></div>
-<div class="layar" role="img" aria-label="Lihat baris 2 di kotak kode. Harus tertulis FORM PEMESANAN KEBON TUWUH VILLA."><strong class="sub">Cek baris 2, harus tertulis seperti ini</strong>
-<div class="isikode"><span>1</span>/**
-<span>2</span> <mark class="cocok">* FORM PEMESANAN KEBON TUWUH VILLA</mark></div>
-<p class="ket2">Kalau tulisannya lain, itu project lain. Jangan diubah. Kembali, lalu buka project yang satunya.</p></div>
-</div></li>
-
-<li><div class="suruh"><b>Tempel kode yang baru, lalu simpan</b><p>Kode yang lama terganti semua. Data tamu tidak ikut berubah.</p></div>
-<div class="layar" role="img" aria-label="Klik di dalam kotak kode, lalu tekan Ctrl A, Ctrl V, dan Ctrl S.">
-<div class="brs"><span class="ring isikode">* FORM PEMESANAN KEBON TUWUH VILLA</span><em>← klik di sini dulu</em></div>
-<div class="tuts"><span><kbd>Ctrl</kbd> + <kbd>A</kbd> pilih semua</span><span><kbd>Ctrl</kbd> + <kbd>V</kbd> tempel</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> simpan</span></div></div></li>
-
-<li><div class="suruh"><b>Klik Jalankan, tunggu sampai muncul tulisan SIAP</b><p>Link form untuk tamu tetap sama. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
-<div class="urut">
-<div class="layar" role="img" aria-label="Klik Jalankan, di sebelah kiri Debug. Tulisan hijau di sebelah kanannya harus ktvPasang."><strong class="sub">Klik Jalankan</strong>
-<div class="brs alat"><svg viewBox="0 0 24 24"><use href="#simpan"/></svg><span class="ring" style="margin-inline:10px"><svg viewBox="0 0 24 24"><use href="#jalan"/></svg>Jalankan</span><span>Debug</span><span class="cocok">ktvPasang ▾</span></div>
-<p class="ket2">Yang hijau harus ktvPasang. Kalau bukan, klik tulisannya lalu pilih ktvPasang.</p></div>
-<div class="layar" role="img" aria-label="Log eksekusi di bagian bawah halaman, dengan tulisan SIAP dan link form untuk tamu."><strong class="sub">Tunggu tulisan SIAP di bagian bawah</strong>
-<div class="log"><span>Pemberitahuan</span><span>Eksekusi dimulai</span><span>Info</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:6px 0 6px 13px"><b class="ring" style="color:#0b5a22">SIAP</b><span>Link form untuk tamu: …</span></span><span>Pemberitahuan</span><span>Eksekusi selesai</span></div></div>
-</div></li>
-</ol>
-</div>
-</div></section>
 
 <section class="band" id="pakai"><div class="isi">
 <div class="babak" id="babak-link">
 <h2>Link form untuk tamu</h2>
-<p class="catat">Ada di tab Permintaan Masuk, <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit#gid=47537493&amp;range=I3">kotak I3</a>. Link ini yang dikirim ke tamu lewat WhatsApp. Coba isi sendiri dulu satu kali: barisnya harus muncul di tab yang sama. Setelah itu hapus barisnya. Jangan centang DP Diterima untuk percobaan, karena bookingnya langsung tercatat di tab Reservasi.</p>
+<p class="catat">Ada di tab Permintaan Masuk, <a href="https://docs.google.com/spreadsheets/d/{{ID_SHEET}}/edit#gid=47537493&amp;range=I3">kotak I3</a>. Link ini yang dikirim ke tamu lewat WhatsApp. Kalau mau mencoba sendiri, jangan centang DP Diterima, karena bookingnya langsung tercatat di tab Reservasi. Setelah mencoba, hapus barisnya.</p>
 <div class="layar" style="max-width:660px" role="img" aria-label="Tab Permintaan Masuk, baris 3. Link form ada di kotak I3, di sebelah tulisan Link form untuk tamu.">
 <div class="lembar"><i></i><i>H</i><i style="grid-column:3/5">I</i>
 <i>3</i><span>Link form untuk tamu</span><span class="ring taut" style="grid-column:3/5">https://forms.gle/…</span>
@@ -274,6 +236,19 @@ ol.gambar>li,.coba{counter-reset:h}
 <p class="ket2">Tersimpan sendiri, tidak ada tombol simpan. Yang berubah hanya form tamu ini.</p></div>
 </div></li>
 
+<li id="cari"><div class="suruh"><b>Mau mencetak? Cari form-nya dari ID booking</b><p>Tidak perlu mencari barisnya satu-satu. Nama tamu juga bisa. Kalau form-nya belum dibuat, cara membuatnya tertulis di sebelah kanan.</p></div>
+<div class="urut">
+<div class="layar" role="img" aria-label="Buka tab Permintaan Masuk. Di baris paling atas, ketik ID booking di kotak kuning D1, lalu tekan Enter. Cukup angka belakangnya."><strong class="sub">Ketik ID booking di kotak kuning paling atas, lalu Enter</strong>
+<div class="lembar"><i></i><i>C</i><i>D</i><i>E</i>
+<i>1</i><span class="pita">Cari ID booking</span><span class="isian ring">027</span><span class="pita"></span>
+<em style="grid-column:2/5">↑ cukup angka belakangnya</em></div>
+<div class="tab"><span>FO Hari Ini</span><span class="ring">Permintaan Masuk</span><em>← buka tab ini</em></div></div>
+<div class="layar" role="img" aria-label="Tulisan Buka form muncul di kotak E1, di sebelah kotak kuning. Klik tulisan itu. Di kotak F1 tertulis nama tamu, unit, dan tanggal check-in."><strong class="sub">Klik Buka form yang muncul di sebelahnya</strong>
+<div class="lembar" style="grid-template-columns:30px minmax(0,.7fr) minmax(0,1fr) minmax(0,1.7fr)"><i></i><i>D</i><i>E</i><i>F</i>
+<i>1</i><span class="isian">027</span><span class="ring taut">Buka form</span><span class="pita">KTV-2612-027 · Rina Wijaya · A3 · check-in 30 Des 2026</span>
+<em style="grid-column:3">↑ klik ini</em></div></div>
+</div></li>
+
 <li><div class="suruh"><b>Cetak bolak-balik sebelum tamu datang</b><p>Printer Brother DCP-T430W tidak bisa bolak-balik sendiri, jadi cetaknya dua kali. Bagian atas halaman belakang memang kosong, itu tempat KTP.</p></div>
 <div class="urut">
 <div class="layar" role="img" aria-label="Tekan Ctrl P. Di jendela cetak, bagian Halaman, pilih Hanya halaman ganjil. Itu halaman depan."><strong class="sub"><span>Cetak halaman depan dulu. Tekan <kbd>Ctrl</kbd> + <kbd>P</kbd>, lalu pilih ini:</span></strong><div class="brs"><span>Halaman</span><span class="ring">Hanya halaman ganjil ▾</span></div></div>
@@ -333,12 +308,12 @@ ol.gambar>li,.coba{counter-reset:h}
 <div class="dua">
 <div>
 <h2>Yang masih perlu dicoba</h2>
-<p>Form, invoice, nota DP, dan pencatatan ke tab Reservasi sudah berhasil dicoba di file salinan pada 27 Desember 2026. Yang ini belum.</p>
+<p>Form, invoice, nota DP, pencatatan ke tab Reservasi, dan form reservasi sudah berhasil dipakai di file asli pada 28 Desember 2026. Yang ini belum.</p>
 <ol class="langkah">
-<li>Buat satu form reservasi untuk booking yang sudah ada: di baris kosong tab Permintaan Masuk, ketik ID Booking-nya di kolom AB, lalu centang Buat Form. Ubah satu tulisannya, lalu cetak bolak-balik. Harus tetap dua halaman.</li>
+<li>Buat satu form untuk booking yang dicatat langsung di tab Reservasi: di baris kosong tab Permintaan Masuk, ketik ID Booking-nya di kolom AB, lalu centang Buat Form.</li>
+<li>Cetak satu form bolak-balik. Harus tetap dua halaman.</li>
 <li>Scan satu kartu apa saja ke halaman belakangnya. Hasilnya harus pas di bagian yang kosong.</li>
 <li>Cetak satu nota. Potongannya harus pas setengah kertas.</li>
-<li>Buka PDF dan form-nya dari akun pribadimu juga, bukan cuma dari akun villa.</li>
 <li>Catat Freestay. Waktu pertama kali dipakai untuk investor sungguhan, lihat tab Freestay Investor: sisa haknya harus berkurang sesuai lama menginapnya.</li>
 <li>Ulangi satu centang dari aplikasi Google Sheets di HP.</li>
 </ol>
@@ -381,7 +356,7 @@ ol.gambar>li,.coba{counter-reset:h}
 <li>Harga extra bed, persentase DP, dan jatuh tempo ada di baris 3 tab Permintaan Masuk. Isinya sekarang Rp200.000 per malam, 50%, dan jatuh tempo di hari yang sama, sesuai invoice kalian.</li>
 <li>Kalimat pertanyaan form boleh diubah langsung di Google Form. Jangan menghapus pertanyaannya.</li>
 <li>Aturan menginap diubah di templatnya: klik <b>Ubah templat form</b> di tab Permintaan Masuk, kotak AE3. Berlaku untuk form yang dibuat setelah itu. Tulisan dalam kurung seperti &#123;&#123;nama&#125;&#125; biarkan saja, karena data tamu masuk di situ.</li>
-<li>Kalau nanti ada kode baru, ulangi <a href="#sambung">gambar nomor 1 sampai 4</a>. Link form tetap sama.</li>
+<li>Kalau nanti ada kode baru, ikuti <a href="#sambung" data-ke="sambung">gambar nomor 15 sampai 18</a>. Link form tetap sama.</li>
 <li>Untuk berhenti, pilih fungsi <b>ktvLepas</b> lalu klik Jalankan. Form tertutup, data yang sudah masuk tetap ada.</li>
 </ul>
 </div></section>
@@ -399,7 +374,46 @@ ol.gambar>li,.coba{counter-reset:h}
 </tbody></table>
 </div></section>
 
-<section class="band krem" id="kode"><div class="isi">
+<section class="band krem" id="sambung"><div class="isi">
+<div class="babak" id="babak-sambung">
+<h2>Kalau ada kode baru</h2>
+<p class="catat">Sekarang belum perlu. Ini hanya dipakai kalau Claude memberi kode baru. Pakai akun Kebon Tuwuh Villa.</p>
+<ol class="gambar">
+<li><div class="suruh"><b>Klik tombol ini</b><p>Tulisannya harus berubah jadi <b style="display:inline;font-size:inherit">Kode tersalin</b>. Kalau berubah jadi Kode terpilih, tekan Ctrl+C di keyboard.</p></div>
+<div class="salinbesar"><span class="ring"><button type="button" class="salin" id="salin-atas" data-isi="isi-kode">Salin kode</button></span></div></li>
+
+<li><div class="suruh"><b>Buka project yang sudah dipasang di akun villa</b><p>Jangan membuat project baru, dan cek isinya dulu sebelum menempel.</p></div>
+<div class="urut">
+<div class="layar"><strong class="sub"><span>Buka <a href="{{LINK_SKRIP}}">script.google.com</a>, cek foto profil di kanan atas</span></strong>
+<div class="brs" role="img" aria-label="Halaman Apps Script. Foto profil di kanan atas harus akun Kebon Tuwuh Villa."><span>Apps Script</span><span class="ring kanan" style="margin-right:13px"><i class="orang" style="font-style:normal">K</i><span class="akun">Kebon Tuwuh Villa</span></span></div>
+<p class="ket2">Harus akun villa. Kalau akun lain, klik fotonya lalu pilih akun villa.</p></div>
+<div class="layar" role="img" aria-label="Di daftar project, klik Project tak berjudul. Jangan klik Project baru."><strong class="sub">Klik Project tak berjudul</strong>
+<div class="brs"><span class="ring">Project tak berjudul</span><em>← klik ini</em></div>
+<div class="brs" style="padding-left:0"><span class="btn">+ Project baru</span><span style="color:#5f6368">jangan, itu untuk membuat yang baru</span></div></div>
+<div class="layar" role="img" aria-label="Lihat baris 2 di kotak kode. Harus tertulis FORM PEMESANAN KEBON TUWUH VILLA."><strong class="sub">Cek baris 2, harus tertulis seperti ini</strong>
+<div class="isikode"><span>1</span>/**
+<span>2</span> <mark class="cocok">* FORM PEMESANAN KEBON TUWUH VILLA</mark></div>
+<p class="ket2">Kalau tulisannya lain, itu project lain. Jangan diubah. Kembali, lalu buka project yang satunya.</p></div>
+</div></li>
+
+<li><div class="suruh"><b>Tempel kode yang baru, lalu simpan</b><p>Kode yang lama terganti semua. Data tamu tidak ikut berubah.</p></div>
+<div class="layar" role="img" aria-label="Klik di dalam kotak kode, lalu tekan Ctrl A, Ctrl V, dan Ctrl S.">
+<div class="brs"><span class="ring isikode">* FORM PEMESANAN KEBON TUWUH VILLA</span><em>← klik di sini dulu</em></div>
+<div class="tuts"><span><kbd>Ctrl</kbd> + <kbd>A</kbd> pilih semua</span><span><kbd>Ctrl</kbd> + <kbd>V</kbd> tempel</span><span><kbd>Ctrl</kbd> + <kbd>S</kbd> simpan</span></div></div></li>
+
+<li><div class="suruh"><b>Klik Jalankan, tunggu sampai muncul tulisan SIAP</b><p>Link form untuk tamu tetap sama. Kalau ada tulisan merah atau PERLU DICEK, kirim fotonya ke chat Claude.</p></div>
+<div class="urut">
+<div class="layar" role="img" aria-label="Klik Jalankan, di sebelah kiri Debug. Tulisan hijau di sebelah kanannya harus ktvPasang."><strong class="sub">Klik Jalankan</strong>
+<div class="brs alat"><svg viewBox="0 0 24 24"><use href="#simpan"/></svg><span class="ring" style="margin-inline:10px"><svg viewBox="0 0 24 24"><use href="#jalan"/></svg>Jalankan</span><span>Debug</span><span class="cocok">ktvPasang ▾</span></div>
+<p class="ket2">Yang hijau harus ktvPasang. Kalau bukan, klik tulisannya lalu pilih ktvPasang.</p></div>
+<div class="layar" role="img" aria-label="Log eksekusi di bagian bawah halaman, dengan tulisan SIAP dan link form untuk tamu."><strong class="sub">Tunggu tulisan SIAP di bagian bawah</strong>
+<div class="log"><span>Pemberitahuan</span><span>Eksekusi dimulai</span><span>Info</span><span style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:6px 0 6px 13px"><b class="ring" style="color:#0b5a22">SIAP</b><span>Link form untuk tamu: …</span></span><span>Pemberitahuan</span><span>Eksekusi selesai</span></div></div>
+</div></li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" id="kode"><div class="isi">
 <h2>Kode</h2>
 <div class="kode"><button type="button" class="salin" id="salin-bawah" data-isi="isi-kode">Salin kode</button><p>Salin seluruhnya. Tidak ada yang perlu diganti.</p></div>
 <pre tabindex="0" aria-label="Kode Apps Script"><code id="isi-kode">{{KODE}}</code></pre>

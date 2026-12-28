@@ -528,3 +528,19 @@ test('DP Diterima dan Buat Form dicentang bersamaan: booking dicatat dulu, baru 
   const d = sampaiInvoice(); bayar(d, 5); d.isiPm(5, { 'DP Diterima': true, 'Buat Form': true }); d.edit(d.pm, 5, d.M('DP Diterima'), 1, d.M('Buat Form') - d.M('DP Diterima') + 1);
   assert.deepEqual(d.dunia.pdf.map((x) => x.tab), ['Invoice DP', 'Nota DP']); assert.equal(d.bacaForm(5).kode, 'KTV-2612-001'); assert.equal(teksStatus(d, 5), 'Form reservasi siap');
 });
+
+// ---------- KOTAK CARI ID BOOKING ----------
+test('kotak Cari ID booking: huruf kolom di rumusnya cocok dengan judul kolom kedua tab', () => {
+  const d = baru(); const huruf = (n) => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + (n - 1) % 26);
+  const kr = (n) => huruf(d.R(n)), km = (n) => huruf(d.M(n));
+  const [tombol, keterangan] = require('fs').readFileSync(path.join(__dirname, '..', 'rumus-cari.md'), 'utf8').match(/^=.*$/gm);
+  assert.deepEqual([...keterangan.matchAll(/;(r\w+);Reservasi!\$([A-Z]+)\$5:\$([A-Z]+)\$502/g)].map((m) => m.slice(1)),
+    [['rid', 'ID Booking'], ['rn', 'Nama Tamu / Investor'], ['ru', 'Unit'], ['rc', 'Check-in'], ['rs', 'Status Booking']].map(([v, n]) => [v, kr(n), kr(n)]));
+  const kolomPm = (r) => [...new Set([...r.matchAll(/(?<!Reservasi!)\$([A-Z]+)\$5:\$\1\$504/g)].map((m) => m[1]))].sort();
+  assert.deepEqual(kolomPm(keterangan), ['No. Permintaan', 'Nama Tamu', 'ID Booking', 'Form Reservasi (Doc)'].map(km).sort());
+  assert.deepEqual(kolomPm(tombol), ['ID Booking', 'Form Reservasi (Doc)'].map(km).sort());
+  assert.ok(keterangan.includes('Ketik ID-nya di kotak ' + km('ID Booking') + '"&'), 'kotak untuk mengetik ID');
+  assert.ok(keterangan.includes('Centang Buat Form di kotak ' + km('Buat Form') + '"&'), 'kotak centang Buat Form');
+  const pola = new RegExp(tombol.match(/"(kotak [^"]+)"/)[1]);
+  assert.deepEqual([km('ID Booking'), km('Buat Form')].map((k) => pola.exec('di kotak ' + k + '6')?.[1]), [km('ID Booking') + '6', km('Buat Form') + '6']);
+});
