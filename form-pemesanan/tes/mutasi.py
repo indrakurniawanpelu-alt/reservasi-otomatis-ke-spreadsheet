@@ -6,6 +6,15 @@ from pathlib import Path
 DI=Path(__file__).resolve().parent
 src=(DI.parent/'Kode.gs').read_text(encoding='utf-8')
 M=[
+("meja: tamu salah tidak dicegah","simpan.getProperty('MEJA_TAMU') !== cari","false"),
+("meja: isian tamu lama tidak dibuang","ISIAN_MEJA.concat('ket').forEach((n) => sel[n].clearContent());",""),
+("meja: gagal tidak dikembalikan","lama.forEach((x) => { if (x[1] === '') x[0].clearContent(); else x[0].setValue(x[1]); });",""),
+("meja: check-out dengan sisa","tanda === 'keluar' && sisaBaru > 0","false"),
+("meja: pelunasan ditimpa","if (baca('lunas') !== '') throw","if (false) throw"),
+("meja: pelunasan berlebih","if (lunas > sisa) throw","if (false) throw"),
+("meja: status diabaikan","tanda === 'masuk' && status !== 'Confirmed'","false"),
+("meja: check-in kepagian","hari_(k, baca('ci')) > hari_(k, new Date())","false"),
+("meja: HP jadi angka","if (n === 'hp') sel.setNumberFormat('@');",""),
 ("link form selalu dibuat baru","formLama && adaLink","false"),
 ("link form lama dipakai untuk form baru","formLama && adaLink","adaLink"),
 ("dua skrip boleh jalan bersamaan","adaLink && !simpan.getProperty('FORM_ID')","false"),

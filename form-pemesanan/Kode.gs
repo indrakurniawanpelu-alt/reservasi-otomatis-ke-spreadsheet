@@ -12,6 +12,7 @@
  *      atau "Catat OTA"             -> tamu Booking.com dan OTA lain: booking tercatat, tanpa invoice, DP, dan nota
  *   4. FO centang "Buat Form"       -> Google Dokumen form reservasi dua halaman, sudah terisi dan masih bisa diedit.
  *      Dicetak saat tamu check-in, KTP di-scan di printer ke halaman belakangnya, lalu tamu tanda tangan.
+ *   5. Tab Meja FO                 -> check-in dan check-out: jaminan, nomor HP, pelunasan, dan status masuk ke tab Reservasi
  *
  * Skrip ini hanya membuka satu spreadsheet, yaitu yang ID-nya tertulis di ID_SHEET.
  */
@@ -27,7 +28,7 @@ const KTV = {
   NAMA_TEMPLAT: 'Templat Form Reservasi (aturan menginap diubah di sini)',
   LINK_WA: 'https://wa.me/628179323999',
 
-  TAB: { PERMINTAAN: 'Permintaan Masuk', INVOICE: 'Invoice DP', NOTA: 'Nota DP', RESERVASI: 'Reservasi', FREESTAY: 'Freestay Investor', MAINTENANCE: 'Maintenance Unit', UNIT: 'Daftar Unit' },
+  TAB: { PERMINTAAN: 'Permintaan Masuk', INVOICE: 'Invoice DP', NOTA: 'Nota DP', RESERVASI: 'Reservasi', FREESTAY: 'Freestay Investor', MAINTENANCE: 'Maintenance Unit', UNIT: 'Daftar Unit', MEJA: 'Meja FO' },
   BARIS_JUDUL: 4,           // judul kolom ada di baris 4, data mulai baris 5
   SEL_HARGA_KASUR: 'B3',    // tab Permintaan Masuk: harga extra bed per malam
   SEL_LINK_FORM: 'I3',      // tab Permintaan Masuk: link form untuk tamu
@@ -63,6 +64,13 @@ const KOLOM_TEKS = ['no', 'nama', 'hp', 'tiba', 'catatan', 'kendaraan', 'tamuLai
 const TERCATAT = 'DP diterima, tercatat di Reservasi';
 const JENIS = { BERBAYAR: 'Reguler Berbayar', FREESTAY: 'Investor Freestay' };
 const KERJA = { buat: buatInvoice_, terima: terimaDp_, freestay: catatFreestay_, ota: catatOta_, form: buatFormReservasi_ };   // kotak centang, dikerjakan sesuai urutan ini
+// Tab Meja FO: tulisan di kolom A, isian di kolom B di sebelahnya. Barisnya boleh bergeser.
+const MEJA = { cari: 'Cari tamu', ket: 'Keterangan', hp: 'No. HP', jaminan: 'Jaminan', lunas: 'Pelunasan', metode: 'Metode Pelunasan', masuk: 'Check-in', keluar: 'Check-out', simpan: 'Simpan saja' };
+const ISIAN_MEJA = ['hp', 'jaminan', 'lunas', 'metode'], CENTANG_MEJA = ['masuk', 'keluar', 'simpan'];
+const KOLOM_MEJA = {   // kolom Reservasi yang dibaca dan diisi lewat tab Meja FO
+  id: 'ID Booking', nama: 'Nama Tamu / Investor', ci: 'Check-in', status: 'Status Booking', hp: 'No. HP (opsional)', jaminan: 'Keterangan Deposit',
+  lunas: 'Pelunasan', metode: 'Metode Pelunasan', tglLunas: 'Tanggal Pelunasan', sisa: 'Sisa Tagihan',
+};
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const BULAN_PANJANG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -144,6 +152,7 @@ function ktvSaatFormDikirim(e) {
 function ktvSaatSheetDiubah(e) {
   if (!e || !e.range) return;
   const r = e.range;
+  if (r.getSheet().getName() === KTV.TAB.MEJA) return mejaDiubah_(r);
   if (r.getSheet().getName() !== KTV.TAB.PERMINTAAN || r.getLastRow() <= KTV.BARIS_JUDUL) return;
 
   const k = konteks_();
@@ -885,6 +894,98 @@ function tautan_(k, no, kolom, teks, url) {
 
 function teksTautan_(teks, url) {
   return SpreadsheetApp.newRichTextValue().setText(teks).setLinkUrl(url).build();
+}
+
+
+// ===== Tab Meja FO =====
+
+function mejaDiubah_(r) {
+  if (r.getColumn() > 2 || r.getLastColumn() < 2) return;
+  const ss = SpreadsheetApp.openById(KTV.ID_SHEET), sh = tab_(ss, KTV.TAB.MEJA);
+  const label = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues().map((v) => String(v[0]).trim());
+  const sel = {};
+  Object.keys(MEJA).forEach((n) => {
+    const i = label.indexOf(MEJA[n]);
+    if (i < 0) throw new Error('tulisan ' + MEJA[n] + ' tidak ditemukan di kolom A tab ' + KTV.TAB.MEJA);
+    sel[n] = sh.getRange(i + 1, 2);
+  });
+  const kena = (n) => sel[n].getRow() >= r.getRow() && sel[n].getRow() <= r.getLastRow();
+  const simpan = PropertiesService.getScriptProperties();
+  const tanda = CENTANG_MEJA.filter((n) => kena(n) && sel[n].getValue() === true)[0];
+  if (!tanda && !kena('cari')) return;
+
+  try {
+    denganKunci_(() => {
+      const cari = String(sel.cari.getValue());
+      if (kena('cari')) {   // tamu lain dipilih: isian untuk tamu sebelumnya dibuang
+        simpan.setProperty('MEJA_TAMU', cari);
+        ISIAN_MEJA.concat('ket').forEach((n) => sel[n].clearContent());
+        CENTANG_MEJA.forEach((n) => sel[n].setValue(false));
+        return;
+      }
+      if (sel[tanda].getValue() !== true) return;
+      if (simpan.getProperty('MEJA_TAMU') !== cari) {   // tamu diganti sebelum centang ini sempat dikerjakan
+        simpan.setProperty('MEJA_TAMU', cari);
+        throw new Error('tamunya baru saja diganti. Periksa isiannya, lalu centang lagi');
+      }
+      const isi = {};
+      ISIAN_MEJA.forEach((n) => { isi[n] = sel[n].getValue(); });
+      const pesan = catatMeja_({ ss: ss, tz: ss.getSpreadsheetTimeZone() }, cari, isi, tanda);
+      ISIAN_MEJA.forEach((n) => sel[n].clearContent());
+      sel.ket.setValue(pesan);
+      sel[tanda].setValue(false);
+    });
+  } catch (err) {
+    console.error(err.stack || err);
+    sel.ket.setValue('Cek: ' + err.message);
+    if (tanda) sel[tanda].setValue(false);
+  }
+}
+
+/** Memindahkan isian Meja FO ke baris booking di tab Reservasi. Mengembalikan kalimat untuk FO. */
+function catatMeja_(k, cari, isi, tanda) {
+  const id = (/^KTV-\d{4}-\d+/.exec(cari.trim()) || [''])[0];
+  if (!id) throw new Error('pilih tamunya dari daftar yang muncul di kotak ' + MEJA.cari);
+  const rs = tab_(k.ss, KTV.TAB.RESERVASI), kr = kolom_(rs, KOLOM_MEJA), baris = cariBaris_(rs, kr.id, id);
+  if (!baris) throw new Error(id + ' tidak ada di tab ' + KTV.TAB.RESERVASI);
+  const baca = (n) => rs.getRange(baris, kr[n]).getValue();
+  const status = baca('status'), sisa = Number(baca('sisa')) || 0, lunas = isi.lunas, hp = nomorHp_(isi.hp);
+
+  if (tanda === 'masuk' && status !== 'Confirmed') throw new Error('booking ini statusnya ' + status + ', jadi tidak bisa check-in');
+  if (tanda === 'masuk' && hari_(k, baca('ci')) > hari_(k, new Date())) throw new Error('booking ini baru check-in ' + tanggalPanjang_(k, baca('ci')));
+  if (tanda === 'keluar' && status !== 'Checked-in') throw new Error('booking ini statusnya ' + status + ', jadi tidak bisa check-out');
+  if (tanda === 'simpan' && ISIAN_MEJA.every((n) => isi[n] === '')) throw new Error('belum ada yang diisi');
+  if (isi.hp !== '' && !/^\+?\d{8,15}$/.test(hp)) throw new Error('No. HP belum benar');
+  if (lunas === '' && isi.metode !== '') throw new Error('Pelunasan belum diisi');
+  if (lunas !== '') {
+    if (typeof lunas !== 'number' || lunas <= 0) throw new Error('Pelunasan harus angka');
+    if (isi.metode === '') throw new Error('Metode Pelunasan belum dipilih');
+    if (baca('lunas') !== '') throw new Error('Pelunasan booking ini sudah terisi ' + rupiah_(baca('lunas')) + '. Kalau perlu diubah, betulkan di tab ' + KTV.TAB.RESERVASI);
+    if (lunas > sisa) throw new Error('Pelunasan lebih besar dari sisa tagihan ' + rupiah_(sisa));
+  }
+  const sisaBaru = sisa - (Number(lunas) || 0);
+  if (tanda === 'keluar' && sisaBaru > 0) throw new Error('sisa tagihan masih ' + rupiah_(sisaBaru));
+
+  const baru = { hp: hp, jaminan: isi.jaminan, lunas: lunas, metode: isi.metode, tglLunas: lunas === '' ? '' : keTanggal_(k, new Date()), status: { masuk: 'Checked-in', keluar: 'Checked-out' }[tanda] || '' };
+  const lama = [];
+  try {
+    Object.keys(baru).filter((n) => baru[n] !== '').forEach((n) => {
+      const sel = rs.getRange(baris, kr[n]);
+      lama.push([sel, sel.getValue()]);
+      if (n === 'hp') sel.setNumberFormat('@');
+      sel.setValue(baru[n]);
+    });
+    SpreadsheetApp.flush();
+  } catch (err) {
+    lama.forEach((x) => { if (x[1] === '') x[0].clearContent(); else x[0].setValue(x[1]); });
+    throw err;
+  }
+
+  const jaminan = baca('jaminan'), siapa = ': ' + baca('nama') + ', ' + id;
+  if (tanda === 'simpan') return 'Tersimpan' + siapa;
+  if (tanda === 'keluar') return 'Check-out tercatat' + siapa + (jaminan === '' ? '' : '. Kembalikan jaminan: ' + jaminan);
+  const belum = [jaminan === '' ? 'jaminan' : '', baca('hp') === '' ? 'nomor HP' : ''].filter(String);
+  return 'Check-in tercatat' + siapa + (belum.length ? '. Belum ada: ' + belum.join(', ') : '') + (sisaBaru > 0 ? '. Sisa tagihan ' + rupiah_(sisaBaru) : '');
 }
 
 

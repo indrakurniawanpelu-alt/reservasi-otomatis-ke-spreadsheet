@@ -649,3 +649,67 @@ test('kolom Form Reservasi di FO Hari Ini: huruf kolom di rumusnya cocok dengan 
   assert.deepEqual(kolomPm(r), ['No. Permintaan', 'Nama Tamu', 'ID Booking', 'Form Reservasi (Doc)'].map(km).sort());
   assert.deepEqual([...r.matchAll(/&range=([A-Z]+)"&/g)].map((m) => m[1]), [km('ID Booking'), km('Buat Form')], 'kotak yang terbuka saat Belum dibuat diklik');
 });
+
+// ---------- MEJA FO ----------
+const tamuMeja = (o = {}, opsi = {}) => { const d = siap(opsi); d.booking(5, { 'ID Booking': 'KTV-2612-001', 'Nama Tamu / Investor': 'Rina Wijaya', 'Jenis Stay': 'Reguler Berbayar', 'Sumber Booking': 'WhatsApp', 'Tipe Dipesan': 'Mezzanine', Unit: 'A1', 'Check-in': tgl('2026-12-26'), 'Check-out': tgl('2026-12-27'), 'Status Booking': 'Confirmed', 'Tarif Kamar / Malam': 2000000, DP: 1000000, ...o }); return d; };
+const CARI = 'KTV-2612-001 · Rina Wijaya · A1';
+const MASUK = { 'Cari tamu': CARI, 'No. HP': '0812 3456 7890', Jaminan: 'KTP', Pelunasan: 1000000, 'Metode Pelunasan': 'Cash' };
+const kosongMeja = (d) => ['No. HP', 'Jaminan', 'Pelunasan', 'Metode Pelunasan'].every((n) => d.meja(n) === '');
+test('Meja FO, check-in: semua isian pindah ke Reservasi sekali centang', () => {
+  const d = tamuMeja(); d.isiMeja({ ...MASUK, 'Check-in': true });
+  assert.equal(d.isi(5, 'Status Booking'), 'Checked-in'); assert.equal(d.isi(5, 'No. HP (opsional)'), '081234567890'); assert.equal(d.isi(5, 'Keterangan Deposit'), 'KTP');
+  assert.equal(d.isi(5, 'Pelunasan'), 1000000); assert.equal(d.isi(5, 'Metode Pelunasan'), 'Cash'); assert.equal(keTeks(d.isi(5, 'Tanggal Pelunasan')), '2026-12-26'); assert.equal(d.isi(5, 'Status Pembayaran'), 'LUNAS');
+  assert.equal(d.meja('Keterangan'), 'Check-in tercatat: Rina Wijaya, KTV-2612-001'); assert.ok(kosongMeja(d)); assert.equal(d.meja('Check-in'), false); assert.equal(d.meja('Cari tamu'), CARI); bersih(d);
+});
+test('Meja FO, check-in tanpa jaminan dan pelunasan: tercatat, yang belum ada disebutkan', () => {
+  const d = tamuMeja(); d.isiMeja({ 'Cari tamu': CARI, 'Check-in': true });
+  assert.equal(d.isi(5, 'Status Booking'), 'Checked-in'); assert.equal(d.meja('Keterangan'), 'Check-in tercatat: Rina Wijaya, KTV-2612-001. Belum ada: jaminan, nomor HP. Sisa tagihan Rp1.000.000'); assert.equal(d.isi(5, 'Pelunasan'), ''); assert.equal(d.isi(5, 'Tanggal Pelunasan'), '');
+});
+test('Meja FO, check-out: status berubah, isian yang sudah ada tidak hilang', () => {
+  const d = tamuMeja({ 'Status Booking': 'Checked-in', 'Keterangan Deposit': 'SIM A', 'No. HP (opsional)': '0811' }); d.isiMeja({ 'Cari tamu': 'KTV-2612-001', Pelunasan: 1000000, 'Metode Pelunasan': 'QRIS', 'Check-out': true });
+  assert.equal(d.isi(5, 'Status Booking'), 'Checked-out'); assert.equal(d.isi(5, 'Keterangan Deposit'), 'SIM A'); assert.equal(d.isi(5, 'No. HP (opsional)'), '0811'); assert.equal(d.meja('Keterangan'), 'Check-out tercatat: Rina Wijaya, KTV-2612-001. Kembalikan jaminan: SIM A'); bersih(d);
+});
+test('Meja FO, simpan saja: status tidak berubah', () => {
+  const d = tamuMeja(); d.isiMeja({ 'Cari tamu': CARI, 'No. HP': '081234567890', 'Simpan saja': true });
+  assert.equal(d.isi(5, 'Status Booking'), 'Confirmed'); assert.equal(d.isi(5, 'No. HP (opsional)'), '081234567890'); assert.equal(d.meja('Keterangan'), 'Tersimpan: Rina Wijaya, KTV-2612-001'); assert.equal(d.meja('Simpan saja'), false);
+});
+for (const [n, booking, isian, tanda, pola] of [
+  ['tamu belum dipilih dari daftar', {}, { 'Cari tamu': 'Rina' }, 'Check-in', /pilih tamunya/],
+  ['ID tidak ada', {}, { 'Cari tamu': 'KTV-2612-999' }, 'Check-in', /tidak ada di tab Reservasi/],
+  ['sudah check-in', { 'Status Booking': 'Checked-in' }, {}, 'Check-in', /statusnya Checked-in/],
+  ['booking batal', { 'Status Booking': 'Cancelled' }, {}, 'Check-in', /statusnya Cancelled/],
+  ['belum tanggalnya', { 'Check-in': tgl('2026-12-27'), 'Check-out': tgl('2026-12-28') }, {}, 'Check-in', /baru check-in Minggu, 27 Desember 2026/],
+  ['check-out sebelum check-in', { DP: 2000000 }, {}, 'Check-out', /statusnya Confirmed/],
+  ['check-out masih ada sisa', { 'Status Booking': 'Checked-in' }, {}, 'Check-out', /sisa tagihan masih Rp1\.000\.000/],
+  ['check-out dibayar sebagian', { 'Status Booking': 'Checked-in' }, { Pelunasan: 400000, 'Metode Pelunasan': 'Cash' }, 'Check-out', /sisa tagihan masih Rp600\.000/],
+  ['pelunasan tanpa metode', {}, { Pelunasan: 1000000 }, 'Check-in', /Metode Pelunasan/],
+  ['metode tanpa pelunasan', {}, { 'Metode Pelunasan': 'Cash' }, 'Check-in', /Pelunasan belum diisi/],
+  ['pelunasan lebih dari sisa', {}, { Pelunasan: 10000000, 'Metode Pelunasan': 'Cash' }, 'Check-in', /lebih besar dari sisa tagihan/],
+  ['pelunasan bukan angka', {}, { Pelunasan: 'sejuta', 'Metode Pelunasan': 'Cash' }, 'Check-in', /harus angka/],
+  ['pelunasan sudah pernah tercatat', { Pelunasan: 500000 }, { Pelunasan: 500000, 'Metode Pelunasan': 'Cash' }, 'Check-in', /sudah terisi Rp500\.000/],
+  ['nomor HP salah', {}, { 'No. HP': '12' }, 'Check-in', /No\. HP/],
+  ['simpan tanpa isian', {}, {}, 'Simpan saja', /belum ada yang diisi/],
+]) test('Meja FO ditolak: ' + n, () => {
+  const d = tamuMeja(booking), awal = JSON.stringify([...d.rs.sel]); d.isiMeja({ 'Cari tamu': CARI, ...isian, [tanda]: true });
+  assert.match(d.meja('Keterangan'), /^Cek: /); assert.match(d.meja('Keterangan'), pola); assert.equal(d.meja(tanda), false); assert.equal(JSON.stringify([...d.rs.sel]), awal, 'Reservasi berubah');
+  Object.entries(isian).forEach(([x, v]) => assert.equal(d.meja(x), v, 'isian FO hilang'));
+});
+test('Meja FO, ganti tamu: isian tamu sebelumnya dikosongkan', () => {
+  const d = tamuMeja(); d.isiMeja(MASUK); d.isiMeja({ 'Cari tamu': 'KTV-2612-002 · Sari Ningrum · A2' }); assert.ok(kosongMeja(d)); assert.equal(d.meja('Keterangan'), ''); assert.equal(d.isi(5, 'Pelunasan'), '');
+});
+test('Meja FO, Google gagal di tengah: Reservasi kembali seperti semula, isian FO tetap ada', () => {
+  const d = tamuMeja({ 'Keterangan Deposit': 'SIM A' }), awal = JSON.stringify([...d.rs.sel].sort()); let sekali = true;
+  d.rs.gagalDi = (b, k) => sekali && k === d.R('Status Booking') && !(sekali = false); d.isiMeja({ ...MASUK, 'Check-in': true });
+  assert.match(d.meja('Keterangan'), /^Cek: gangguan/); assert.equal(JSON.stringify([...d.rs.sel].sort()), awal); assert.equal(d.meja('Pelunasan'), 1000000);
+});
+test('Meja FO, sedang antre: centang dilepas dan alasannya tertulis', () => {
+  const d = tamuMeja(); d.dunia.kunciMacet = true; d.isiMeja({ ...MASUK, 'Check-in': true }); assert.match(d.meja('Keterangan'), /^Cek: /); assert.equal(d.meja('Check-in'), false); assert.equal(d.isi(5, 'Status Booking'), 'Confirmed');
+});
+test('spreadsheet tanpa tab Meja FO: Permintaan Masuk tetap jalan', () => {
+  const d = siap({ tanpaMeja: true }); kirim(d); lengkapi(d, 5); d.centang(5, 'Buat Invoice'); assert.equal(d.dunia.pdf.length, 1);
+});
+test('Meja FO, tamu diganti sebelum centang selesai: isian tidak masuk ke tamu yang salah', () => {
+  const d = tamuMeja(); d.booking(6, { 'ID Booking': 'KTV-2612-002', 'Nama Tamu / Investor': 'Sari Ningrum', 'Jenis Stay': 'Reguler Berbayar', 'Tipe Dipesan': 'Mezzanine', Unit: 'A2', 'Check-in': tgl('2026-12-26'), 'Check-out': tgl('2026-12-27'), 'Status Booking': 'Confirmed', 'Tarif Kamar / Malam': 2000000 });
+  d.isiMeja(MASUK); d.mf.tulis(4, 2, 'KTV-2612-002 · Sari Ningrum · A2'); d.isiMeja({ 'Check-in': true });
+  assert.match(d.meja('Keterangan'), /^Cek: tamunya baru saja diganti/); assert.equal(d.isi(6, 'Pelunasan'), ''); assert.equal(d.isi(6, 'Status Booking'), 'Confirmed');
+});

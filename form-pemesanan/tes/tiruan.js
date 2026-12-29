@@ -110,6 +110,7 @@ class Rentang {
 const OTA = ['Booking.com', 'Traveloka', 'Tiket.com', 'Agoda', 'Airbnb', 'Expedia', 'OTA Lainnya'];   // pilihan di kolom Nama OTA, semuanya masuk kelompok OTA di Reservasi
 
 function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = true, izinPublikBerhasil = true, contohTerbuka = true, editor = ['pemilik@contoh.id', 'fo@contoh.id'] } = {}) {
+  const opsi = arguments[0] || {};
   const dunia = { log: [], pdf: [], kunciAktif: 0, waktu: new Date(sekarang), gagalPdf: 0, ambil: [] };
   const orang = (e) => ({ getEmail: () => e });
   const buku = { id: 'FILE', getEditors: () => editor.map(orang), getOwner: () => orang(editor[0]), lembar: [], getId: () => 'FILE', getSpreadsheetTimeZone: () => 'Asia/Jakarta', getName: () => 'Uji', getUrl: () => 'https://contoh/sheet',
@@ -172,7 +173,7 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   Object.entries(rumus).forEach(([n, f]) => { if (R(n)) rs.rumus[R(n)] = { hitung: f }; });
   rs.sel.set('3,1', 'ID booking berikutnya:');
   rs.rumus['3,2'] = { hitung: () => { const aw = 'KTV-' + formatTanggal(dunia.waktu, 'Asia/Jakarta', 'yyMM') + '-'; const m = Math.max(0, ...baris.map((b) => String(rs.baca(b, 1))).filter((s) => s.startsWith(aw)).map((s) => +s.slice(-3))); return aw + String(m + 1).padStart(3, '0'); } };
-  const strict = { 'Tipe Dipesan': ['Mezzanine', 'Non-mezzanine'], 'Unit': units, 'Metode DP': ['Transfer', 'QRIS', 'Cash', 'Debit/Kredit', 'OTA', 'Lainnya'] };
+  const strict = { 'Tipe Dipesan': ['Mezzanine', 'Non-mezzanine'], 'Unit': units, 'Metode DP': ['Transfer', 'QRIS', 'Cash', 'Debit/Kredit', 'OTA', 'Lainnya'], 'Metode Pelunasan': ['Transfer', 'QRIS', 'Cash', 'Debit/Kredit', 'OTA', 'Lainnya'], 'Keterangan Deposit': ['KTP', 'SIM A', 'SIM C', 'SIM BI', 'KTM', 'UANG 100RB', 'KARTU NIKAH', 'BPJS'] };
   Object.entries(strict).forEach(([n, v]) => { rs.daftar[R(n)] = v; });
   const booking = (b, o) => { Object.entries(o).forEach(([n, v]) => rs.sel.set(rs.kunci(b, R(n)), v)); };
 
@@ -189,6 +190,13 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   pm.rumus[M('Unit Kosong (otomatis)')] = { hitung: () => '' };
   pm.rumus[M('Total Tagihan')] = { hitung: (b) => im(b, 'Malam') === '' || im(b, 'Tarif Kamar / Malam') === '' ? '' : im(b, 'Malam') * (im(b, 'Tarif Kamar / Malam') + (+im(b, 'Extra Bed (kasur)')) * pm.baca(3, 2)) };
   pm.rumus[M('DP Diminta')] = { hitung: (b) => im(b, 'Total Tagihan') === '' || im(b, 'Nama OTA') !== '' ? '' : Math.round(im(b, 'Total Tagihan') * pm.baca(3, 4)) };
+
+  // Meja FO: label di kolom A, isian di kolom B
+  const mf = opsi.tanpaMeja ? null : tambah('Meja FO', 10, 40, 3), LABEL_MEJA = { 4: 'Cari tamu', 5: 'Keterangan', 18: 'No. HP', 19: 'Jaminan', 20: 'Pelunasan', 21: 'Metode Pelunasan', 23: 'Check-in', 24: 'Check-out', 25: 'Simpan saja' };
+  const barisMeja = (n) => +Object.keys(LABEL_MEJA).find((b) => LABEL_MEJA[b] === n);
+  if (mf) { Object.entries(LABEL_MEJA).forEach(([b, n]) => mf.sel.set(b + ',1', n)); mf.format[barisMeja('No. HP') + ',2'] = '@'; }
+  const meja = (n) => mf.baca(barisMeja(n), 2);
+  const isiMeja = (o) => Object.entries(o).forEach(([n, v]) => { mf.tulis(barisMeja(n), 2, v); if (typeof v === 'boolean' || n === 'Cari tamu') konteks.ktvSaatSheetDiubah({ range: mf.getRange(barisMeja(n), 2), source: buku }); });
 
   // Templat
   const cari = (l, kol, v) => { for (let b = 5; b <= l.baris; b++) if (l.baca(b, kol) === v && v !== '') return b; return 0; };
@@ -308,6 +316,6 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const edit = (lembar, b, k, nb = 1, nk = 1) => konteks.ktvSaatSheetDiubah({ range: lembar.getRange(b, k, nb, nk), source: buku });
   const isiPm = (b, o) => Object.entries(o).forEach(([n, v]) => pm.tulis(b, M(n), v));
   const centang = (b, n) => { pm.tulis(b, M(n), true); edit(pm, b, M(n)); };
-  return { g: konteks, dunia, buku, rs, pm, mt, inv, nota, fi, F, pb, R, M, isi, im, booking, forms, form: () => forms[Object.keys(forms).pop()], kirim, pemicu, folders, props, docs, dokumenDi, bacaForm, edit, isiPm, centang, tgl, keTeks, HR, HM };
+  return { mf, meja, isiMeja, g: konteks, dunia, buku, rs, pm, mt, inv, nota, fi, F, pb, R, M, isi, im, booking, forms, form: () => forms[Object.keys(forms).pop()], kirim, pemicu, folders, props, docs, dokumenDi, bacaForm, edit, isiPm, centang, tgl, keTeks, HR, HM };
 }
 module.exports = { buat, tgl, keTeks, OTA };
