@@ -65,10 +65,10 @@ const TERCATAT = 'DP diterima, tercatat di Reservasi';
 const JENIS = { BERBAYAR: 'Reguler Berbayar', FREESTAY: 'Investor Freestay' };
 const KERJA = { buat: buatInvoice_, terima: terimaDp_, freestay: catatFreestay_, ota: catatOta_, form: buatFormReservasi_ };   // kotak centang, dikerjakan sesuai urutan ini
 // Tab Meja FO: tulisan di kolom A, isian di kolom B di sebelahnya. Barisnya boleh bergeser.
-const MEJA = { cari: 'Cari tamu', ket: 'Keterangan', hp: 'No. HP', jaminan: 'Jaminan', lunas: 'Pelunasan', metode: 'Metode Pelunasan', masuk: 'Check-in', keluar: 'Check-out', simpan: 'Simpan saja' };
-const ISIAN_MEJA = ['hp', 'jaminan', 'lunas', 'metode'], CENTANG_MEJA = ['masuk', 'keluar', 'simpan'];
+const MEJA = { cari: 'Cari tamu', ket: 'Keterangan', hp: 'No. HP', jaminan: 'Jaminan', lunas: 'Pelunasan', metode: 'Metode Pelunasan', masuk: 'Check-in', keluar: 'Check-out', simpan: 'Simpan saja', form: 'Buat Form' };
+const ISIAN_MEJA = ['hp', 'jaminan', 'lunas', 'metode'], CENTANG_MEJA = ['masuk', 'keluar', 'simpan', 'form'];
 const KOLOM_MEJA = {   // kolom Reservasi yang dibaca dan diisi lewat tab Meja FO
-  id: 'ID Booking', nama: 'Nama Tamu / Investor', ci: 'Check-in', status: 'Status Booking', hp: 'No. HP (opsional)', jaminan: 'Keterangan Deposit',
+  id: 'ID Booking', nama: 'Nama Tamu / Investor', unit: 'Unit', ci: 'Check-in', status: 'Status Booking', hp: 'No. HP (opsional)', jaminan: 'Keterangan Deposit',
   lunas: 'Pelunasan', metode: 'Metode Pelunasan', tglLunas: 'Tanggal Pelunasan', sisa: 'Sisa Tagihan',
 };
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -93,6 +93,7 @@ function ktvPasang() {
   kolom_(tab_(ss, KTV.TAB.MAINTENANCE), KOLOM_MAINTENANCE);
   kolom_(tab_(ss, KTV.TAB.FREESTAY), KOLOM_FREESTAY);
   [KTV.TAB.INVOICE, KTV.TAB.NOTA, KTV.TAB.UNIT].forEach((nama) => tab_(ss, nama));
+  if (ss.getSheetByName(KTV.TAB.MEJA)) bacaMeja_(ss);
   const folder = folder_(simpan, false), folderForm = folder_(simpan, true);
   const templat = templatForm_(k, folderForm);
 
@@ -193,6 +194,7 @@ function kerjakan_(k, no, jenis) {
   }
   const baris = cariBaris_(k.sh, k.kol.no, no);   // dicari lagi, siapa tahu baris bergeser
   if (baris) laporkan_(k, baris, jenis, hasil);
+  return hasil;
 }
 
 function laporkan_(k, baris, jenis, hasil) {
@@ -242,8 +244,7 @@ function tulisPermintaan_(k, jawaban) {
   const malam = masalah ? 0 : Math.round((co.getTime() - ci.getTime()) / 864e5);
   if (malam > 30) masalah = 'menginap ' + malam + ' malam, pastikan tanggalnya benar';
   if (!masalah && !tipe) masalah = 'pilih Tipe Dipesan';
-  const awal = barisKosong_(k.sh, ['no', 'nama', 'ci', 'jawaban', 'id'].map((n) => k.kol[n]));
-  if (awal + jumlah - 1 > k.sh.getMaxRows()) throw new Error('Tab ' + KTV.TAB.PERMINTAAN + ' penuh. Kosongkan baris lama yang sudah selesai.');
+  const awal = barisPermintaan_(k, jumlah);
 
   const tertulis = [];
   try {
@@ -263,6 +264,13 @@ function tulisPermintaan_(k, jawaban) {
     kosongkan_(k.sh, tertulis);
     throw err;
   }
+}
+
+/** Baris kosong pertama di Permintaan Masuk yang cukup untuk sejumlah permintaan. */
+function barisPermintaan_(k, jumlah) {
+  const awal = barisKosong_(k.sh, ['no', 'nama', 'ci', 'jawaban', 'id'].map((n) => k.kol[n]));
+  if (awal + jumlah - 1 > k.sh.getMaxRows()) throw new Error('Tab ' + KTV.TAB.PERMINTAAN + ' penuh. Kosongkan baris lama yang sudah selesai');
+  return awal;
 }
 
 function bacaJawaban_(k, jawaban) {
@@ -547,7 +555,7 @@ function isiTemplat_(templat, folder, judul, isi) {
   } catch (err) {
     console.error(err.stack || err);
     berkas.setTrashed(true);   // jangan sampai form setengah jadi ikut tercetak
-    throw new Error('form belum bisa dibuat, centang lagi sebentar lagi');
+    throw new Error('form belum bisa dibuat. Coba centang Buat Form sebentar lagi');
   }
   return berkas.getUrl();
 }
@@ -899,39 +907,29 @@ function teksTautan_(teks, url) {
 
 // ===== Tab Meja FO =====
 
+/** Tab Meja FO: tamu dipilih di kotak Cari tamu, atau salah satu centangnya diklik. */
 function mejaDiubah_(r) {
   if (r.getColumn() > 2 || r.getLastColumn() < 2) return;
-  const ss = SpreadsheetApp.openById(KTV.ID_SHEET), sh = tab_(ss, KTV.TAB.MEJA);
-  const label = sh.getRange(1, 1, sh.getMaxRows(), 1).getValues().map((v) => String(v[0]).trim());
-  const sel = {};
-  Object.keys(MEJA).forEach((n) => {
-    const i = label.indexOf(MEJA[n]);
-    if (i < 0) throw new Error('tulisan ' + MEJA[n] + ' tidak ditemukan di kolom A tab ' + KTV.TAB.MEJA);
-    sel[n] = sh.getRange(i + 1, 2);
-  });
+  const ss = SpreadsheetApp.openById(KTV.ID_SHEET);
+  const [sel, isi] = bacaMeja_(ss);   // dibaca sekaligus sebelum antre, jadi isiannya pasti milik tamu yang tertulis saat itu
   const kena = (n) => sel[n].getRow() >= r.getRow() && sel[n].getRow() <= r.getLastRow();
-  const simpan = PropertiesService.getScriptProperties();
-  const tanda = CENTANG_MEJA.filter((n) => kena(n) && sel[n].getValue() === true)[0];
+  const tanda = CENTANG_MEJA.filter((n) => kena(n) && isi[n] === true)[0];
   if (!tanda && !kena('cari')) return;
 
   try {
+    if (kena('cari')) return tamuDipilih_(ss, sel, isi);
+    const id = idBooking_(isi.cari);
+    if (gantiTamu_(sel, isi, id)) throw new Error('tamunya baru saja diganti. Periksa isiannya, lalu centang lagi');
     denganKunci_(() => {
-      const cari = String(sel.cari.getValue());
-      if (kena('cari')) {   // tamu lain dipilih: isian untuk tamu sebelumnya dibuang
-        simpan.setProperty('MEJA_TAMU', cari);
-        ISIAN_MEJA.concat('ket').forEach((n) => sel[n].clearContent());
-        CENTANG_MEJA.forEach((n) => sel[n].setValue(false));
-        return;
+      if (sel[tanda].getValue() !== true) return;   // sudah dikerjakan oleh centang sebelumnya
+      let pesan = catatMeja_({ ss: ss, tz: ss.getSpreadsheetTimeZone() }, id, isi, tanda);
+      if (idBooking_(sel.cari.getValue()) === id) kosongkanIsian_(sel, isi);   // kalau tamunya sudah diganti, isian yang ada milik tamu berikutnya
+      if (tanda === 'masuk' || tanda === 'form') {
+        sel.ket.setValue(pesan + '. Form reservasi sedang dibuat, tunggu sebentar');
+        SpreadsheetApp.flush();
+        const hasil = formMeja_(id, tanda === 'form');
+        pesan = hasil.batal ? hasil.status + '. ' + pesan : pesan + '. ' + hasil.status + ', klik Buka form';
       }
-      if (sel[tanda].getValue() !== true) return;
-      if (simpan.getProperty('MEJA_TAMU') !== cari) {   // tamu diganti sebelum centang ini sempat dikerjakan
-        simpan.setProperty('MEJA_TAMU', cari);
-        throw new Error('tamunya baru saja diganti. Periksa isiannya, lalu centang lagi');
-      }
-      const isi = {};
-      ISIAN_MEJA.forEach((n) => { isi[n] = sel[n].getValue(); });
-      const pesan = catatMeja_({ ss: ss, tz: ss.getSpreadsheetTimeZone() }, cari, isi, tanda);
-      ISIAN_MEJA.forEach((n) => sel[n].clearContent());
       sel.ket.setValue(pesan);
       sel[tanda].setValue(false);
     });
@@ -942,9 +940,76 @@ function mejaDiubah_(r) {
   }
 }
 
-/** Memindahkan isian Meja FO ke baris booking di tab Reservasi. Mengembalikan kalimat untuk FO. */
-function catatMeja_(k, cari, isi, tanda) {
-  const id = (/^KTV-\d{4}-\d+/.exec(cari.trim()) || [''])[0];
+function bacaMeja_(ss) {
+  const sh = tab_(ss, KTV.TAB.MEJA), semua = sh.getRange(1, 1, sh.getMaxRows(), 2).getValues();
+  const sel = {}, isi = {};
+  Object.keys(MEJA).forEach((n) => {
+    const i = semua.findIndex((v) => String(v[0]).trim() === MEJA[n]);
+    if (i < 0) throw new Error('tulisan ' + MEJA[n] + ' tidak ditemukan di kolom A tab ' + KTV.TAB.MEJA);
+    sel[n] = sh.getRange(i + 1, 2);
+    isi[n] = semua[i][1];
+  });
+  return [sel, isi];
+}
+
+function tamuDipilih_(ss, sel, isi) {
+  const tamu = cariTamu_(ss, String(isi.cari).trim());
+  if (sel.cari.getValue() !== isi.cari) return;   // sudah diganti lagi, diurus skrip berikutnya
+  if (tamu.teks) sel.cari.setValue(tamu.teks);
+  const ganti = gantiTamu_(sel, isi, tamu.id), dibuang = ganti && ISIAN_MEJA.some((n) => isi[n] !== '');
+  if (tamu.masalah) sel.ket.setValue('Cek: ' + tamu.masalah);
+  else if (dibuang) sel.ket.setValue('Isian sebelumnya dikosongkan karena tamunya diganti');
+  else if (ganti && sel.ket.getValue() === isi.ket) sel.ket.clearContent();   // pesan yang baru saja ditulis centang lain dibiarkan
+}
+
+/** Mencatat siapa yang sedang dilayani. Isian yang tertinggal dari tamu sebelumnya dikosongkan, supaya tidak masuk ke tamu yang salah. */
+function gantiTamu_(sel, isi, id) {
+  const simpan = PropertiesService.getScriptProperties(), kini = id || '-';
+  if (simpan.getProperty('MEJA_TAMU') === kini) return false;
+  simpan.setProperty('MEJA_TAMU', kini);
+  kosongkanIsian_(sel, isi);
+  return true;
+}
+
+/** Yang dikosongkan hanya isian yang sudah terbaca. Yang diketik FO sesudahnya dibiarkan. */
+function kosongkanIsian_(sel, isi) {
+  ISIAN_MEJA.filter((n) => isi[n] !== '' && sel[n].getValue() === isi[n]).forEach((n) => sel[n].clearContent());
+}
+
+function idBooking_(teks) {
+  return (/^KTV-\d{4}-\d+/.exec(String(teks).trim()) || [''])[0];
+}
+
+/** Tamu dari kotak Cari tamu: pilihan dari daftar, atau ketikan FO. Aturannya sama dengan kotak Cari ID booking di Permintaan Masuk. */
+function cariTamu_(ss, tulisan) {
+  const tertulis = idBooking_(tulisan), q = tulisan.toLowerCase();
+  if (tertulis || !q) return { id: tertulis };
+  const rs = tab_(ss, KTV.TAB.RESERVASI), kr = kolom_(rs, KOLOM_MEJA);
+  const [id, nama, unit, status] = ['id', 'nama', 'unit', 'status'].map((n) => nilaiKolom_(rs, kr[n]));
+  const angka = /^\d{1,4}$/.test(q), teks = (i) => id[i] + ' · ' + nama[i] + ' · ' + unit[i];
+  const cocok = Object.keys(id).filter((i) => id[i] !== '' && (angka ? Number(String(id[i]).split('-').pop()) === Number(q) : (id[i] + ' ' + nama[i]).toLowerCase().includes(q)));
+  const jalan = cocok.filter((i) => status[i] === 'Confirmed' || status[i] === 'Checked-in'), pilih = jalan.length ? jalan : cocok;
+  if (pilih.length === 1) return { id: id[pilih[0]], teks: teks(pilih[0]) };
+  return { id: '', masalah: pilih.length ? pilih.length + ' booking cocok: ' + pilih.slice(0, 4).map(teks).join(', ') + '. Pilih dari daftar' : 'tidak ada booking yang cocok. Cek lagi ID atau namanya' };
+}
+
+/** Form reservasi dari tab Meja FO. Booking yang hanya dicatat di tab Reservasi dibuatkan barisnya di Permintaan Masuk. */
+function formMeja_(id, buatLagi) {
+  try {
+    const k = konteks_(), adaDi = cariBaris_(k.sh, k.kol.id, id);
+    if (adaDi && !buatLagi && k.sh.getRange(adaDi, k.kol.formDoc).getValue() !== '') return { status: 'Form reservasi sudah dibuat sebelumnya' };
+    const baris = adaDi || barisPermintaan_(k, 1);
+    if (!adaDi) k.sh.getRange(baris, k.kol.id).setNumberFormat('@').setValue(id);
+    k.sh.getRange(baris, k.kol.form).setValue(true);
+    const no = nomorDiBaris_(k, baris, 'form');
+    return no ? kerjakan_(k, no, 'form') : { status: k.sh.getRange(baris, k.kol.status).getValue(), batal: true };
+  } catch (err) {   // check-in-nya sudah tercatat, jadi tidak dibatalkan
+    console.error(err.stack || err);
+    return { status: 'Cek: ' + err.message, batal: true };
+  }
+}
+
+function catatMeja_(k, id, isi, tanda) {
   if (!id) throw new Error('pilih tamunya dari daftar yang muncul di kotak ' + MEJA.cari);
   const rs = tab_(k.ss, KTV.TAB.RESERVASI), kr = kolom_(rs, KOLOM_MEJA), baris = cariBaris_(rs, kr.id, id);
   if (!baris) throw new Error(id + ' tidak ada di tab ' + KTV.TAB.RESERVASI);
@@ -952,6 +1017,7 @@ function catatMeja_(k, cari, isi, tanda) {
   const status = baca('status'), sisa = Number(baca('sisa')) || 0, lunas = isi.lunas, hp = nomorHp_(isi.hp);
 
   if (tanda === 'masuk' && status !== 'Confirmed') throw new Error('booking ini statusnya ' + status + ', jadi tidak bisa check-in');
+  if (tanda === 'masuk' && !adalahTanggal_(baca('ci'))) throw new Error('tanggal check-in ' + id + ' di tab ' + KTV.TAB.RESERVASI + ' belum benar');
   if (tanda === 'masuk' && hari_(k, baca('ci')) > hari_(k, new Date())) throw new Error('booking ini baru check-in ' + tanggalPanjang_(k, baca('ci')));
   if (tanda === 'keluar' && status !== 'Checked-in') throw new Error('booking ini statusnya ' + status + ', jadi tidak bisa check-out');
   if (tanda === 'simpan' && ISIAN_MEJA.every((n) => isi[n] === '')) throw new Error('belum ada yang diisi');
@@ -960,7 +1026,7 @@ function catatMeja_(k, cari, isi, tanda) {
   if (lunas !== '') {
     if (typeof lunas !== 'number' || lunas <= 0) throw new Error('Pelunasan harus angka');
     if (isi.metode === '') throw new Error('Metode Pelunasan belum dipilih');
-    if (baca('lunas') !== '') throw new Error('Pelunasan booking ini sudah terisi ' + rupiah_(baca('lunas')) + '. Kalau perlu diubah, betulkan di tab ' + KTV.TAB.RESERVASI);
+    if (baca('lunas')) throw new Error('Pelunasan booking ini sudah terisi ' + rupiah_(baca('lunas')) + '. Kalau perlu diubah, betulkan di tab ' + KTV.TAB.RESERVASI);
     if (lunas > sisa) throw new Error('Pelunasan lebih besar dari sisa tagihan ' + rupiah_(sisa));
   }
   const sisaBaru = sisa - (Number(lunas) || 0);
@@ -981,6 +1047,7 @@ function catatMeja_(k, cari, isi, tanda) {
     throw err;
   }
 
+  if (tanda === 'form') return baca('nama') + ', ' + id;
   const jaminan = baca('jaminan'), siapa = ': ' + baca('nama') + ', ' + id;
   if (tanda === 'simpan') return 'Tersimpan' + siapa;
   if (tanda === 'keluar') return 'Check-out tercatat' + siapa + (jaminan === '' ? '' : '. Kembalikan jaminan: ' + jaminan);
