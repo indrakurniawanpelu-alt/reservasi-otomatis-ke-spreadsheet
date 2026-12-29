@@ -3,6 +3,8 @@ form-pemesanan/id-sheet.txt
 form-pemesanan/id-skrip.txt
 form-pemesanan/id-templat.txt
 form-pemesanan/panduan.html
+form-pemesanan/panduan-fo.html
+form-pemesanan/panduan-fo.pdf
 form-pemesanan/templat-form/*.docx
 
 .env

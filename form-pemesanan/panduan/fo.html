@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Panduan front office</title>
+<meta name="claude:search" content="Buku belajar bergambar untuk petugas front office villa, satu tamu dari pesan sampai pulang. Berisi urutan mencatat booking di Google Sheets untuk tamu yang membayar DP, tamu Booking.com, freestay investor, dan tamu tanpa DP, lalu check-in, mencetak form reservasi, scan KTP, check-out, arti pesan kesalahan, dan latihan tanya jawab. Tampilannya seperti halaman buku berwarna krem dan hijau tua, dan bisa dicetak ukuran A5.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>{{GAYA}}</style>
+<style>
+/* Buku ini selalu berwarna kertas, di layar maupun dicetak */
+:root:root:root{color-scheme:light;--bg:#2f4323}
+body{counter-reset:none}
+.buku{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;max-width:1240px;margin:auto;padding:20px max(16px,3vw) 56px}
+.hal{background:#fffdf8;color:#1f3323;border-radius:6px;padding:28px 26px 18px;display:flex;flex-direction:column;gap:18px;scroll-margin-top:12px}
+.hal h2{font-size:35px;margin:0}
+.hal h3{font-size:18px;margin:4px 0 0}
+.hal p{margin:0}
+.kaki{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#55634f}
+.kaki b{font-size:15px;color:#1f3323}.kaki a{padding:10px 0}
+.hal ol.gambar{gap:22px;counter-reset:n var(--mulai,0)}
+.hal ol.gambar>li{grid-template-columns:minmax(0,1fr);gap:12px}
+.hal .suruh{padding-left:48px;min-height:32px}
+.hal .suruh::before{width:36px;height:36px;font-size:18px;top:-5px}
+.hal .suruh b{font-size:18px;line-height:1.35}
+.hal .suruh p{margin-top:4px;line-height:1.5}
+.hal .layar{padding:14px 16px;gap:11px;font-size:14px;border-color:#cfc9ba}
+.hal .layar strong{font-size:16px}
+.hal .layar .ket2{font-size:14px}
+.hal .lembar{font-size:14px}
+.hal .lembar>i,.hal .lembar>b,.hal .lembar>span{padding:7px 4px}
+.hal .lembar>i{padding:2px}
+.hal .lembar em{padding-top:9px}
+.hal .tab{padding-top:10px;font-size:14px}
+.hal svg.lukis{max-width:344px;margin:auto}
+.hal .brs{padding-block:7px}
+.kotak{background:#eef1e2;border-radius:10px;padding:13px 16px;font-size:15px;line-height:1.5}
+.kotak b{display:block;margin-bottom:3px}
+.kotak p+p{margin-top:6px}
+.hal table{font-size:15px;line-height:1.45}
+.hal td,.hal th{padding:8px 14px 8px 0}
+.hal td:last-child{padding-right:0}
+.hal tbody tr:first-child td{border-top:0}.hal thead+tbody tr:first-child td{border-top:1px solid var(--garis)}
+.hal td:first-child{width:39%}
+.hal u[data-k]{text-decoration:none}
+.sempit td:first-child{width:30%}.tiga td:first-child{width:31%}.tiga td:nth-child(2){width:31%}
+.kolom td{padding-block:6px}.kolom td:first-child{width:52%}
+.kolom u[data-k]{display:inline-block;min-width:24px;margin-right:10px;text-align:center;font:600 13px/1.6 Arial,sans-serif;background:#e8eaed;color:#3c4043}
+.daftar{list-style:none;margin:0;padding:0;max-width:none}
+.daftar li{margin:0;border-top:1px solid var(--garis)}.daftar li:first-child{border-top:0}
+.daftar a{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:44px;padding:5px 0;text-decoration:none;font-weight:500;line-height:1.35}
+.daftar a b{flex:none;min-width:36px;text-align:center;background:#2f4323;color:#fff4de;border-radius:14px;padding:3px 9px;font-size:14px;line-height:1.4}
+.angka{margin:6px 0 0;padding-left:22px;max-width:none}.angka li{margin-bottom:4px}
+.namatab{display:inline-block;border:1px solid #c4c7cc;border-top:0;border-radius:0 0 8px 8px;background:#fff;color:#1a56c4;font:500 14px/1.2 Roboto,"Segoe UI",Arial,sans-serif;padding:8px 11px;white-space:nowrap}
+.tanda{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px 14px;align-items:center;line-height:1.45}
+.tanda>span{display:grid;place-items:center;min-height:36px;border:1px solid #cfd3d8;background:#fff;font:600 13px/1.2 Arial,sans-serif;color:#202124;text-align:center;padding:3px}
+.tanda p{font-size:15px}.tanda b{display:block}
+.tanda.arti{grid-template-columns:148px minmax(0,1fr);gap:7px 14px}.tanda.arti>span{font-weight:400;min-height:32px}
+.warna{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font:13px/1.25 Arial,sans-serif;text-align:center;color:#202124}
+.warna span{padding:7px 4px;display:grid;place-items:center}
+.lembar .judul{grid-column:2/5;justify-items:start;text-align:start;background:#ccd8f2;font-weight:700;padding-left:10px}
+.hal .kertas img{border-color:#8d979c}
+.kertas .petugas{left:5%;right:5%;top:52%;bottom:19.4%}.kertas .petugas::after{inset:0;border-radius:10px}
+.hal .kertas em{display:block;padding:9px 0 0;text-align:center}
+.soal{margin:0;padding:0;list-style:none;counter-reset:s;max-width:none;display:grid;gap:12px}
+.soal li{counter-increment:s;position:relative;padding-left:32px;line-height:1.45}
+.soal li::before{content:counter(s) ".";position:absolute;left:2px;font-weight:700}
+.soal summary{cursor:pointer;list-style:none;font-weight:500}.soal summary::-webkit-details-marker{display:none}
+.soal summary::after{content:"Lihat jawaban";display:block;width:max-content;font-size:14px;font-weight:600;color:#2d5f26;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.soal details[open] summary::after{content:"Tutup"}
+.soal details p{background:#eef1e2;border-radius:8px;padding:9px 12px;font-size:15px}
+.kunci{display:none}
+/* Sampul */
+.sampul{grid-column:1/-1;padding:0;gap:0;overflow:hidden;background:#fff4de}
+.sampul .atas{background:#2f4323;color:#fff4de;padding:34px 34px 38px;border-bottom:6px solid #e9c98b}
+.sampul .atas img{display:block;width:210px;height:auto;margin-bottom:34px}
+.sampul h1{font-size:clamp(44px,7vw,64px);line-height:1}
+.sampul .atas p{font-size:18px;font-weight:500;margin-top:14px}
+.sampul svg{display:block;width:100%;height:auto;min-height:0}
+.sampul text{font-family:Montserrat,"Segoe UI",Arial,sans-serif;fill:#1f3d2b}
+.sampul .b{font-size:25px;font-weight:700}.sampul .k{font-size:17px;font-weight:500}
+@media screen and (min-width:960px){.sampul{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.sampul .atas{border-bottom:0;border-right:6px solid #e9c98b;display:flex;flex-direction:column;justify-content:center;padding:44px}}
+@media screen and (max-width:560px){.hal{padding:24px 16px 14px}.hal .layar{padding:13px 11px}.hal .lembar{font-size:13px}.sampul{padding:0}.sampul .atas{padding:26px 20px 30px}.tanda.arti{grid-template-columns:128px minmax(0,1fr)}.hal .lukis text{font-size:15.5px}.sampul .b{font-size:29px}.sampul .k{font-size:21.5px}.buku{padding-inline:10px}.hal svg.lukis{width:calc(100% + 20px);margin-inline:-10px}}
+/* Cetak: satu halaman buku = satu halaman A5 */
+@page{size:148mm 210mm;margin:0}
+@media print{
+  body{background:#fff}
+  .buku{display:block;max-width:none;padding:0;margin:0}
+  .hal{width:148mm;height:210mm;border-radius:0;background:#fff;padding:10mm 11mm 7mm;gap:15px;break-after:page;break-inside:avoid;overflow:hidden;font-size:15px;line-height:1.5}
+  .hal:last-child{break-after:auto}
+  .hal h2{font-size:33px}.hal h3{font-size:16px}
+  .hal ol.gambar{gap:18px}
+  .hal .layar{padding:11px 15px;gap:9px}
+  .hal .lembar>i,.hal .lembar>b,.hal .lembar>span{padding:5.5px 4px}.hal .lembar>i{padding:2px}
+  .hal .suruh b{font-size:17px}.hal .suruh p,.kotak,.hal table,.tanda p{font-size:14px;line-height:1.45}
+  .hal td,.hal th{padding-block:6px}.kolom td{padding-block:5.5px}
+  .daftar a{min-height:0;padding:5px 0}
+  .kaki{padding-top:8px}
+  .sampul{padding:0;gap:0;background:#fff4de}
+  .sampul .atas{padding:13mm 12mm 11mm}
+  .sampul h1{font-size:56px}
+  .sampul svg{flex:1}
+  .soal{gap:7px}.soal li{font-size:15px}.soal summary::after{content:none}
+  .kunci{display:block;border-top:2px dashed #b9b39f;padding-top:10px;font-size:13px;line-height:1.45}
+  .kunci ol{margin:4px 0 0;padding-left:22px}
+  .hanya-layar{display:none}
+}
+</style></head><body>
+{{LUKISAN}}
+<main class="buku">
+
+<section class="hal sampul" id="sampul">
+<div class="atas"><img src="{{LOGO}}" width="564" height="106" alt="Kebon Tuwuh Villa by Ayodhya"><h1>Panduan front office</h1><p>Satu tamu, dari pesan sampai pulang.</p></div>
+<svg viewBox="0 0 559 533" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Jalan setapak dengan tiga perhentian. Tamu pesan: catat bookingnya. Tamu datang: check-in di Meja FO. Tamu pulang: check-out di Meja FO.">
+<defs><g id="daun"><path d="M0 0C34-38 38-104 0-156C-38-104-34-38 0 0Z"/><path d="M0 6V-128M0-30L17-50M0-30L-17-50M0-62L19-84M0-62L-19-84" fill="none" stroke="#fff4de" stroke-width="2.5" stroke-linecap="round" opacity=".55"/></g></defs>
+<g fill="#8fa45f"><use href="#daun" transform="translate(506 564) rotate(-22) scale(.78)"/><use href="#daun" transform="translate(572 60) rotate(-122) scale(.8)"/></g>
+<g fill="#5b7440"><use href="#daun" transform="translate(526 562) rotate(-8) scale(1.2)"/><use href="#daun" transform="translate(-16 292) rotate(64) scale(.72)"/></g>
+<g fill="#2f4323"><use href="#daun" transform="translate(556 556) rotate(12) scale(1.45)"/><use href="#daun" transform="translate(-12 318) rotate(30) scale(.66)"/></g>
+<path d="M92-20V92C92 190 440 150 440 252C440 350 128 316 128 418C128 492 214 480 232 570" fill="none" stroke="#e9c98b" stroke-width="30" stroke-linecap="round"/>
+<path d="M92-20V92C92 190 440 150 440 252C440 350 128 316 128 418C128 492 214 480 232 570" fill="none" stroke="#fff4de" stroke-width="3" stroke-dasharray="3 15" stroke-linecap="round"/>
+<g fill="#2f4323"><circle cx="92" cy="84" r="38"/><circle cx="440" cy="252" r="38"/><circle cx="128" cy="418" r="38"/></g>
+<g fill="none" stroke="#fff4de" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M76 70h32a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H92l-9 8v-8h-7a5 5 0 0 1-5-5V75a5 5 0 0 1 5-5ZM81 80h22M81 88h13"/>
+<circle cx="429" cy="242" r="10"/><path d="M436 249L456 269M449 262l6-6M443 256l5-5"/>
+<path d="M112 408h32a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4h-32a4 4 0 0 1-4-4v-20a4 4 0 0 1 4-4ZM121 408v-6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v6M118 416v12M138 416v12"/></g>
+<text x="148" y="80" class="b">Tamu pesan</text><text x="148" y="106" class="k">Catat bookingnya</text>
+<text x="386" y="248" class="b" text-anchor="end">Tamu datang</text><text x="386" y="274" class="k" text-anchor="end">Check-in di tab Meja FO</text>
+<text x="184" y="412" class="b">Tamu pulang</text><text x="184" y="438" class="k">Check-out di tab Meja FO</text>
+</svg></section>
+
+<section class="hal" id="daftar"><h2>Cari dari kejadiannya</h2>
+<ul class="daftar">
+<li><a href="#pagi">Baru mulai kerja <b>{{HAL:pagi}}</b></a></li>
+<li><a href="#kamar">Mencari unit kosong atau unit bentrok <b>{{HAL:kamar}}</b></a></li>
+<li><a href="#dp">Tamu pesan dan membayar DP dulu <b>{{HAL:dp}}</b></a></li>
+<li><a href="#ota">Tamu Booking.com atau OTA lain <b>{{HAL:ota}}</b></a></li>
+<li><a href="#freestay">Memakai hak freestay investor <b>{{HAL:freestay}}</b></a></li>
+<li><a href="#tanpa-dp">Tamu tanpa DP: datang langsung, marketing, KOL <b>{{HAL:tanpa-dp}}</b></a></li>
+<li><a href="#checkin">Tamu datang, mau check-in <b>{{HAL:checkin}}</b></a></li>
+<li><a href="#cetak">Mencetak form dan scan KTP <b>{{HAL:cetak}}</b></a></li>
+<li><a href="#checkout">Tamu pulang <b>{{HAL:checkout}}</b></a></li>
+<li><a href="#ubah">Tambah malam, batal, atau salah ketik <b>{{HAL:ubah}}</b></a></li>
+<li><a href="#cek">Muncul tulisan Cek <b>{{HAL:cek}}</b></a></li>
+<li><a href="#latihan">Latihan <b>{{HAL:latihan}}</b></a></li>
+</ul>
+<div class="kotak"><b>Coba dulu di komputer. Ini tidak mengubah data tamu.</b>
+<ol class="angka">
+<li>Di tab FO Hari Ini, lihat siapa yang datang dan siapa yang pulang.</li>
+<li>Di tab Status Kamar, cari unit yang kosong malam ini.</li>
+<li>Di tab Meja FO, pilih satu tamu dan baca sisa tagihannya. Setelah itu kosongkan lagi kotaknya.</li></ol></div>
+</section>
+
+<section class="hal" id="tab"><h2>Lima tab yang kamu pakai</h2>
+<p>Semuanya di file Reservasi. Tabnya ada di bagian bawah layar.</p>
+<table><tbody>
+<tr><td><span class="namatab">FO Hari Ini</span></td><td>Siapa yang datang dan pulang hari ini. Hanya dilihat.</td></tr>
+<tr><td><span class="namatab">Meja FO</span></td><td>Check-in dan check-out. Dipakai bergantian.</td></tr>
+<tr><td><span class="namatab">Permintaan Masuk</span></td><td>Mencatat booking baru. Kotak D1 untuk mencari form.</td></tr>
+<tr><td><span class="namatab">Reservasi</span></td><td>Semua booking. Kebanyakan terisi sendiri.</td></tr>
+<tr><td><span class="namatab">Status Kamar</span></td><td>Unit mana yang kosong. Hanya dilihat.</td></tr>
+</tbody></table>
+<h3>Tanda yang perlu dikenal</h3>
+<div class="tanda">
+<span style="background:#fff2cc"></span><p><b>Kotak kuning</b>Kamu yang isi.</p>
+<span><i style="width:20px;height:20px;border-radius:3px;background:#3c4043;color:#fff;font:700 14px/20px Arial,sans-serif">✓</i></span><p><b>Kotak centang</b>Centang satu kali, lalu tunggu.</p>
+<span style="background:#f7d1cc;color:#8a1c12">Cek: …</span><p><b>Tulisan Cek</b>Ada yang perlu dibetulkan. Artinya di halaman {{HAL:cek}}.</p>
+<span>KTV-2612-<br>027</span><p><b>ID Booking</b>Untuk mencari tamu, cukup ketik tiga angka terakhirnya.</p>
+</div>
+<p style="font-size:13px;color:#55634f">Nama dan angka di semua gambar hanya contoh.</p></section>
+
+<section class="hal" id="pagi"><h2>Setiap mulai kerja</h2>
+<ol class="gambar">
+<li><div class="suruh"><b>Buka tab FO Hari Ini, kosongkan kotak F2</b><p>Kalau F2 terisi, yang tampil tanggal lain, bukan hari ini.</p></div>
+<div class="layar" role="img" aria-label="Tab FO Hari Ini, baris 2. Kotak F2 harus kosong supaya yang tampil hari ini."><div class="lembar"><i></i><i>E</i><i>F</i><i>G</i>
+<i>2</i><span>Lihat tanggal lain:</span><span class="isian ring"></span><span style="font-size:13px">Kosongkan kotak F2 untuk kembali ke hari ini</span>
+<em style="grid-column:3">↑ harus kosong</em></div></div></li>
+<li><div class="suruh"><b>Lihat siapa yang pulang dan siapa yang datang</b><p>Setelah check-in atau check-out, tamunya pindah kelompok sendiri.</p></div>
+<div class="layar" role="img" aria-label="Kelompok Akan check-out dan Akan check-in di tab FO Hari Ini, dan arti warnanya. Merah berarti masih ada sisa tagihan."><div class="lembar"><i></i><i>B</i><i>C</i><i>D</i>
+<i>4</i><b class="abu">ID Booking</b><b class="abu">Nama Tamu</b><b class="abu">Unit</b>
+<i>5</i><span class="judul">1. AKAN CHECK-OUT</span>
+<i>6</i><span style="background:#f49999">KTV-2612-034</span><span style="background:#f49999">Tio Mahendra</span><span style="background:#f49999">B9</span>
+<i>8</i><span class="judul">2. AKAN CHECK-IN</span>
+<i>9</i><span class="datang">KTV-2612-027</span><span class="datang">Rina Wijaya</span><span class="datang">A3</span></div>
+<div class="warna"><span style="background:#e59138">Akan check-out</span><span style="background:#f49999">Masih ada sisa tagihan</span><span style="background:#fff2b2">Akan check-in</span><span style="background:#6bd872">Sudah check-in</span><span style="background:#cce5ff">Menginap lanjut</span><span style="background:#e0e0e0">Sudah check-out</span></div></div></li>
+</ol></section>
+
+<section class="hal" id="kamar"><h2>Unit kosong dan bentrok</h2>
+<ol class="gambar" style="--mulai:2">
+<li><div class="suruh"><b>Buka tab Status Kamar, cari tulisan BENTROK</b><p>Artinya dua booking di unit dan malam yang sama. Langsung betulkan: ganti Unit salah satunya di tab Reservasi, kolom <u data-k="Unit">K</u>.</p></div>
+<div class="layar" role="img" aria-label="Tab Status Kamar. Unit A2 kosong, A3 check-in hari ini, dan A5 bertuliskan BENTROK di tanggal 30."><div class="lembar"><i></i><i>A</i><i>C</i><i>AG</i>
+<i>5</i><b style="background:#d8e5d8;color:#202124">Unit</b><b style="background:#d8e5d8;color:#202124">Status hari ini</b><b style="background:#d83333">30</b>
+<i>7</i><span>A2</span><span>Kosong</span><span></span>
+<i>8</i><span>A3</span><span style="background:#bcd6f7">Check-in hari ini</span><span style="background:#bcd6f7">Rina</span>
+<i>10</i><span>A5</span><span style="background:#bae5b7">Terisi</span><span class="ring" style="background:#f49999">BENTROK</span></div></div></li>
+</ol>
+<h3>Arti kolom Status hari ini</h3>
+<div class="tanda arti">
+<span>Kosong</span><p>Bisa dipakai malam ini.</p>
+<span style="background:#bcd6f7">Check-in hari ini</span><p>Tamunya datang hari ini.</p>
+<span style="background:#bae5b7">Terisi</span><p>Tamunya masih menginap.</p>
+<span style="background:#d8d8d8">Check-out hari ini</span><p>Tamunya pulang hari ini.</p>
+<span style="background:#fff299">Check-out &amp; check-in</span><p>Tamu lama pulang, tamu baru datang.</p>
+<span style="background:#f49999">Belum check-in</span><p>Tanggal datangnya sudah lewat.</p>
+<span style="background:#595959;color:#fff">Maintenance</span><p>Unitnya belum bisa dipakai.</p>
+</div></section>
+
+<section class="hal" id="dp"><h2>Tamu yang membayar DP</h2>
+<p>Misalnya dari WhatsApp, Instagram, atau marketing. Semuanya di tab Permintaan Masuk.</p>
+<ol class="gambar">
+<li><div class="suruh"><b>Kirim link form ke tamu lewat WhatsApp</b><p>Setelah tamu mengisi, namanya muncul sendiri di baris baru.</p></div>
+{{GAMBAR:babak-link:0:1}}</li>
+<li>{{LANGKAH:babak-invoice:1}}</li>
+</ol></section>
+
+<section class="hal" id="dp2"><h2>Kirim invoice DP</h2>
+<ol class="gambar" style="--mulai:2">
+<li>{{LANGKAH:babak-invoice:2}}</li>
+<li>{{LANGKAH:babak-invoice:3}}</li>
+</ol>
+<div class="kotak"><b>Kirim PDF-nya ke tamu</b><p>Invoice tidak terkirim sendiri. Kirim lewat WhatsApp seperti biasa, lalu tunggu DP-nya masuk.</p></div>
+</section>
+
+<section class="hal" id="dp3"><h2>Setelah DP masuk</h2>
+<ol class="gambar" style="--mulai:4">
+<li>{{LANGKAH:babak-nota:1}}</li>
+<li>{{LANGKAH:babak-nota:2}}</li>
+</ol>
+<div class="kotak"><b>Setelah nota jadi</b>
+<p>Bookingnya masuk sendiri ke tab Reservasi. Blokir unitnya di GuestPedia supaya tidak terjual dua kali.</p>
+<p>Tamunya bukan dari WhatsApp? Ganti Sumber Booking di tab Reservasi, kolom <u data-k="Sumber Booking">F</u>.</p></div>
+</section>
+
+<section class="hal" id="ota"><h2>Tamu Booking.com dan OTA lain</h2>
+<p>Tidak pakai invoice, DP, dan nota.</p>
+<ol class="gambar">
+<li><div class="suruh"><b>Ketik data tamunya di baris kosong</b><p>Di tab Permintaan Masuk. Isi juga Check-out, Tipe Dipesan, dan Pax. Nomor WhatsApp boleh kosong.</p></div>
+<div class="layar" role="img" aria-label="Baris kosong di tab Permintaan Masuk diisi nama tamu dan tanggal check-in. Nomor WhatsApp boleh kosong."><div class="lembar"><i></i><i>B</i><i>D</i><i>E</i>
+<i>4</i><b>Nama Tamu</b><b>No. WhatsApp</b><b>Check-in</b>
+<i>8</i><span class="ring">Tio Mahendra</span><span></span><span class="ring">2026-12-29</span>
+<em style="grid-column:2">↑ ketik</em><em class="oto">boleh kosong</em><em>↑ ketik</em></div></div></li>
+<li>{{LANGKAH:babak-ota:1}}</li>
+</ol>
+<div class="kotak"><b>Tamunya sudah mengisi link form?</b><p>Barisnya sudah ada, jadi langsung ke langkah 2.</p></div>
+</section>
+
+<section class="hal" id="ota2"><h2>Catat booking OTA</h2>
+<ol class="gambar" style="--mulai:2">
+<li><div class="suruh"><b>Centang Catat OTA, tunggu sampai ID Booking terisi</b><p>Bookingnya masuk sendiri ke tab Reservasi. Yang sudah pernah diketik di sana tidak tercatat dua kali.</p></div>
+{{GAMBAR:babak-ota:2:1}}</li>
+<li><div class="suruh"><b>Sudah dibayar lewat OTA? Pilih metode OTA</b><p>Diisi di tab Meja FO saat tamunya check-in. Pelunasan sama dengan sisa tagihannya.</p></div>
+<div class="layar" role="img" aria-label="Tab Meja FO. Sisa tagihan 650.000. Pelunasan diisi 650000, Metode Pelunasan dipilih OTA."><div class="lembar" style="grid-template-columns:30px minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.1fr)"><i></i><i>A</i><i>B</i><i>C</i>
+<i>14</i><span>Sisa tagihan</span><span class="terisi">Rp 650.000</span><span></span>
+<i>20</i><span>Pelunasan</span><span class="isian ring">650000</span><span></span>
+<i>21</i><span>Metode Pelunasan</span><span class="isian ring">OTA ▾</span><span></span></div></div></li>
+</ol>
+<div class="kotak"><b>Tamunya membayar di villa?</b><p>Pilih metode yang dipakai tamu: Cash, Transfer, QRIS, atau Debit/Kredit.</p></div>
+</section>
+
+<section class="hal" id="freestay"><h2>Freestay investor</h2>
+<p>Datanya dari link form, atau kamu ketik seperti halaman {{HAL:ota}}.</p>
+<ol class="gambar">
+<li>{{LANGKAH:babak-freestay:1}}</li>
+<li>{{LANGKAH:babak-freestay:2}}</li>
+</ol>
+<div class="kotak"><b>Tetap pakai form reservasi</b><p>Haknya bisa dijual investor ke orang lain, jadi yang tanda tangan orang yang menginap. Blokir juga unitnya di GuestPedia.</p></div>
+</section>
+
+<section class="hal" id="tanpa-dp"><h2>Tamu tanpa DP</h2>
+<p>Untuk tamu yang datang langsung, dari marketing, atau KOL. Bookingnya diketik di tab Reservasi.</p>
+<ol class="gambar">
+<li><div class="suruh"><b>Ketik ID dari kotak B3 di kolom <u data-k="ID Booking">A</u>, baris kosong paling atas</b><p>Ketik sendiri, jangan ditempel, karena isi B3 itu rumus.</p></div>
+<div class="layar" role="img" aria-label="Tab Reservasi. ID booking berikutnya tertulis di kotak B3. Ketik ID itu di kolom A, di baris kosong paling atas."><div class="lembar"><i></i><i>A</i><i>B</i><i>C</i>
+<i>3</i><span class="datang">ID booking berikutnya:</span><span class="datang ring">KTV-2612-042</span><em style="place-self:center start;padding:0 0 0 12px">← lihat ini</em>
+<i>4</i><b>ID Booking</b><b>Tanggal Booking</b><b>Nama Tamu / Investor</b>
+<i>44</i><span class="ring">KTV-2612-042</span><span></span><span></span>
+<em style="grid-column:2">↑ ketik di sini</em></div>
+<div class="tab"><span>Permintaan Masuk</span><span class="ring">Reservasi</span><em>← buka tab ini</em></div></div></li>
+<li><div class="suruh"><b>Pilih Jenis Stay dan Sumber Booking di baris itu</b></div>
+<table class="tiga"><thead><tr><th>Tamunya</th><th>Jenis Stay (<u data-k="Jenis Stay">D</u>)</th><th>Sumber Booking (<u data-k="Sumber Booking">F</u>)</th></tr></thead><tbody>
+<tr><td>Datang langsung</td><td>Reguler Berbayar</td><td>OTS</td></tr>
+<tr><td>Dari marketing</td><td>Reguler Berbayar</td><td>Marketing. Isi juga Nama Marketing (<u data-k="Nama Marketing">G</u>)</td></tr>
+<tr><td>KOL</td><td>KOL / Endorse</td><td>Pilih asalnya</td></tr>
+</tbody></table></li>
+</ol></section>
+
+<section class="hal" id="tanpa-dp2"><h2>Lengkapi barisnya</h2>
+<ol class="gambar" style="--mulai:2">
+<li><div class="suruh"><b>Isi kolom ini di baris yang sama</b></div>
+<table class="kolom"><tbody>
+<tr><td><u data-k="Tanggal Booking">B</u>Tanggal Booking</td><td>Hari ini</td></tr>
+<tr><td><u data-k="Nama Tamu / Investor">C</u>Nama Tamu</td><td>Yang menginap</td></tr>
+<tr><td><u data-k="Tipe Dipesan">J</u>Tipe Dipesan</td><td>Pilih tipenya</td></tr>
+<tr><td><u data-k="Unit">K</u>Unit</td><td>Pilih yang kosong</td></tr>
+<tr><td><u data-k="Check-in">L</u>Check-in</td><td>Tanggal datang</td></tr>
+<tr><td><u data-k="Check-out">M</u>Check-out</td><td>Tanggal pulang</td></tr>
+<tr><td><u data-k="Pax">O</u>Pax</td><td>Jumlah tamu</td></tr>
+<tr><td><u data-k="Status Booking">P</u>Status Booking</td><td>Confirmed</td></tr>
+<tr><td><u data-k="Tarif Kamar / Malam">Q</u>Tarif Kamar / Malam</td><td>Angkanya saja. KOL: 0</td></tr>
+</tbody></table></li>
+<li><div class="suruh"><b>Tamunya datang? Lanjut ke halaman {{HAL:checkin}}</b><p>Namanya sudah ada di daftar tab Meja FO. Pembayarannya diisi di sana.</p></div></li>
+</ol>
+<div class="kotak"><b>Yang tidak diketik</b><p>Kolom <u data-k="ID Akun Hak Freestay">E</u>, <u data-k="Kelompok Kanal">H</u>, dan <u data-k="Malam">N</u> terisi sendiri.</p></div>
+<div class="kotak"><b>Blokir juga unitnya di GuestPedia</b><p>Supaya tidak terjual dua kali.</p></div>
+</section>
+
+<section class="hal" id="checkin"><h2>Tamu datang: check-in</h2>
+<ol class="gambar">
+<li><div class="suruh"><b>Buka tab Meja FO, lalu pilih tamunya</b><p>Ketik nama atau tiga angka ID-nya, lalu klik pilihannya.</p></div>
+{{GAMBAR:babak-meja:1:1}}</li>
+<li><div class="suruh"><b>Isi kotak kuning yang belum tercatat</b><p>Yang sudah ada di kolom Sudah tercatat dilewati saja.</p></div>
+{{GAMBAR:babak-meja:2:1}}</li>
+</ol></section>
+
+<section class="hal" id="checkin2"><h2>Centang, lalu buka formnya</h2>
+<ol class="gambar" style="--mulai:2">
+<li><div class="suruh"><b>Centang Check-in satu kali</b></div>
+{{GAMBAR:babak-meja:3:1}}</li>
+<li><div class="suruh"><b>Tunggu Buka form muncul, klik, lalu klik link-nya</b><p>Selama menunggu, jangan ganti tamu dulu.</p></div>
+{{GAMBAR:babak-meja:3:2}}</li>
+</ol>
+<div class="kotak"><b>Ada yang mau diubah di formnya?</b><p>Klik tulisannya, lalu ketik. Tersimpan sendiri, dan yang berubah hanya form tamu itu.</p></div>
+</section>
+
+<section class="hal" id="cetak"><h2>Cetak form bolak-balik</h2>
+<ol class="gambar">
+<li><div class="suruh"><b>Cetak halaman depan dulu</b><p>Tekan Ctrl + P, lalu pilih halaman ganjil.</p></div>
+{{GAMBAR:babak-form:1:1}}</li>
+<li><div class="suruh"><b>Masukkan lagi kertasnya lewat lubang belakang</b></div>
+{{GAMBAR:babak-form:1:2}}</li>
+<li><div class="suruh"><b>Baru cetak halaman belakang</b><p>Tekan Ctrl + P lagi, lalu pilih halaman genap.</p></div>
+{{GAMBAR:babak-form:1:3}}</li>
+</ol></section>
+
+<section class="hal" id="cetak2"><h2>Scan KTP saat check-in</h2>
+<p>Tamu tidak perlu mengirim foto KTP.</p>
+<ol class="gambar" style="--mulai:3">
+<li>{{LANGKAH:babak-form:2}}</li>
+</ol>
+<div class="kotak"><b>Pertama kali? Coba dulu dengan kertas bekas</b><p>Tulis KTP di satu ujung kertas dan taruh kartu apa saja di kaca. Masukkan kertasnya seperti di halaman {{HAL:cetak3}}: tulisannya menghadap kamu dan masuk duluan. Kartunya harus tercetak di dekat tulisan KTP. Kalau di ujung lain, masukkan form dari ujung yang satunya.</p></div>
+</section>
+
+<section class="hal" id="cetak3"><h2>Scan ke halaman belakang</h2>
+<ol class="gambar" style="--mulai:4">
+<li><div class="suruh"><b>Masukkan formnya lewat lubang belakang</b><p>Satu lembar saja. Dorong pelan sampai printernya menarik kertas dan lampu power berkedip tiga kali.</p></div>
+{{GAMBAR:babak-form:3:1}}</li>
+<li><div class="suruh"><b>Tekan Mono Copy satu kali</b></div>
+{{GAMBAR:babak-form:3:2}}</li>
+</ol></section>
+
+<section class="hal" id="cetak4"><h2>Tamu tinggal tanda tangan</h2>
+<ol class="gambar" style="--mulai:6">
+<li><div class="suruh"><b>Cek hasil scan KTP-nya, lalu minta tanda tangan</b><p>Bagian krem di halaman depan diisi FO.</p></div>
+<div class="layar" role="img" aria-label="Form yang sudah jadi. Halaman depan: bagian Jaminan dan Untuk Petugas diisi FO. Halaman belakang: hasil scan KTP di atas, tamu tanda tangan di kotak kanan bawah.">
+<div class="kertas"><figure><figcaption>Depan</figcaption><div><img src="{{FORM_DEPAN}}" width="310" height="439" alt=""><span class="ring petugas"></span></div><em>↑ diisi FO</em></figure>
+<figure><figcaption>Belakang</figcaption><div><img src="{{FORM_BELAKANG}}" width="310" height="439" alt=""><span class="ktp">KTP</span><span class="ring ttd"></span></div><em>↑ tanda tangan tamu</em></figure></div></div></li>
+</ol>
+<div class="kotak"><b>Simpan formnya di tempat yang aman</b><p>Salinan KTP hanya ada di kertas itu.</p></div>
+<div class="kotak"><b>Butuh formnya lagi?</b><p>Klik Buka form di tab FO Hari Ini. Tamunya tidak ada di sana? Ketik tiga angka ID-nya di tab Permintaan Masuk, kotak D1.</p></div>
+</section>
+
+<section class="hal" id="checkout"><h2>Tamu pulang: check-out</h2>
+<ol class="gambar">
+<li><div class="suruh"><b>Di tab Meja FO, pilih tamunya lagi, lalu centang Check-out</b><p>Sisa tagihannya harus sudah nol. Kalau belum, isi dulu Pelunasan dan metodenya di kotak kuning.</p></div>
+{{GAMBAR:babak-meja:4:1}}</li>
+<li><div class="suruh"><b>Kembalikan jaminan yang disebut di Keterangan</b><p>Tunggu sampai Keterangan berwarna hijau.</p></div></li>
+</ol>
+<div class="kotak"><b>Muncul merah: sisa tagihan masih Rp500.000</b><p>Tamunya belum lunas. Tagih dulu, isi Pelunasan dan Metode Pelunasan, lalu centang lagi Check-out.</p></div>
+</section>
+
+<section class="hal" id="ubah"><h2>Kalau ada perubahan</h2>
+<table class="sempit"><tbody>
+<tr><td>Tambah malam</td><td>Lihat dulu unitnya kosong di tab Status Kamar. Lalu ganti Check-out di tab Reservasi, kolom <u data-k="Check-out">M</u>.</td></tr>
+<tr><td>Pesan tambahan</td><td>Ketik harganya di tab Reservasi: Early CI / Late CO (<u data-k="Early CI / Late CO">V</u>), Pelampung / Dekorasi (<u data-k="Pelampung / Dekorasi">W</u>), Extra Bed (<u data-k="Extra Bed">X</u>), Breakfast (<u data-k="Breakfast">Y</u>), Add-on Lain (<u data-k="Add-on Lain">Z</u>).</td></tr>
+<tr><td>Membayar lagi</td><td>Kalau Pelunasan sudah terisi, catat di tab Pembayaran dengan ID Booking yang sama.</td></tr>
+<tr><td>Pindah unit</td><td>Ganti Unit di tab Reservasi, kolom <u data-k="Unit">K</u>. Kalau naik tipe, isi juga Upgrade Kamar (<u data-k="Upgrade Kamar">T</u>), Unit Awal (<u data-k="Unit Awal">BL</u>), Tipe Upgrade (<u data-k="Tipe Upgrade">BM</u>), dan Alasan Upgrade (<u data-k="Alasan Upgrade">BN</u>).</td></tr>
+<tr><td>Batal</td><td>Ganti Status Booking (<u data-k="Status Booking">P</u>) jadi Cancelled, barisnya jangan dihapus. Uang yang kembali dicatat di tab Pembayaran sebagai Refund, nominalnya minus.</td></tr>
+<tr><td>Tidak datang</td><td>Ganti Status Booking jadi No-show, barisnya jangan dihapus.</td></tr>
+<tr><td>Salah ketik</td><td>Betulkan langsung di tab Reservasi.</td></tr>
+<tr><td>Unit rusak</td><td>Catat di tab Maintenance Unit.</td></tr>
+<tr><td>Muncul #REF</td><td>Rumusnya tertimpa. Tekan Ctrl + Z saat itu juga.</td></tr>
+</tbody></table>
+<div class="kotak"><b>Formnya sudah telanjur dibuat?</b><p>Di tab Meja FO, pilih tamunya, lalu centang Buat Form. Yang dulu diketik sendiri di form lama tidak ikut.</p></div>
+</section>
+
+<section class="hal" id="cek"><h2>Cek di Permintaan Masuk</h2>
+<p>Alasannya tertulis di kolom Status dan centangnya lepas sendiri. Betulkan dulu, lalu centang lagi.</p>
+<table class="pesan"><tbody>
+<tr><td>isi dulu dengan benar</td><td>Isi kolom yang disebut. Harga diketik angkanya saja.</td></tr>
+<tr><td>… sudah terisi</td><td>Unitnya dipakai tamu lain di tanggal itu. Pilih unit lain.</td></tr>
+<tr><td>… sedang maintenance</td><td>Unitnya belum bisa dijual. Pilih unit lain.</td></tr>
+<tr><td>… juga ditawarkan di …</td><td>Invoice tetap jadi. Unitnya untuk tamu yang DP lebih dulu.</td></tr>
+<tr><td>… bertipe …, tamu memesan …</td><td>Pilih unit yang tipenya sama dengan pesanan tamu.</td></tr>
+<tr><td>kolom Nama OTA terisi</td><td>Untuk tamu OTA, yang dicentang Catat OTA.</td></tr>
+<tr><td>tamu ini sudah tercatat di Reservasi</td><td>Bookingnya sudah ada, tapi unitnya beda. Samakan unitnya.</td></tr>
+<tr><td>DP di bawah yang diminta</td><td>Bookingnya sudah tercatat. Kalau DP-nya salah ketik, betulkan di tab Reservasi.</td></tr>
+<tr><td>nota belum jadi</td><td>Centang lagi DP Diterima. Bookingnya tidak akan ganda.</td></tr>
+<tr><td>sisa hak … tinggal …</td><td>Hak freestay-nya tidak cukup. Kurangi malamnya, atau catat sebagai tamu yang membayar.</td></tr>
+</tbody></table>
+</section>
+
+<section class="hal" id="cek2"><h2>Cek di Meja FO</h2>
+<p>Alasannya tertulis di Keterangan, warnanya merah. Betulkan dulu, lalu centang lagi.</p>
+<table class="pesan"><tbody>
+<tr><td>… booking cocok</td><td>Beberapa tamu punya nama atau angka itu. Pilih dari daftar.</td></tr>
+<tr><td>tidak ada booking yang cocok</td><td>Cek lagi ID atau namanya.</td></tr>
+<tr><td>booking ini statusnya …</td><td>Check-in hanya untuk yang Confirmed, check-out hanya untuk yang Checked-in. Pastikan tamunya benar.</td></tr>
+<tr><td>booking ini baru check-in …</td><td>Tanggalnya belum tiba. Pastikan tamunya benar.</td></tr>
+<tr><td>sisa tagihan masih …</td><td>Isi Pelunasan dan metodenya dulu.</td></tr>
+<tr><td>Pelunasan booking ini sudah terisi …</td><td>Kosongkan kotak Pelunasan dan metodenya.</td></tr>
+<tr><td>tamunya baru saja diganti</td><td>Periksa isian di kotak kuning.</td></tr>
+<tr><td>form belum bisa dibuat</td><td>Check-in tetap tercatat. Tunggu sebentar, lalu centang Buat Form.</td></tr>
+<tr><td>sedang ada proses lain</td><td>Tunggu sebentar.</td></tr>
+</tbody></table>
+<div class="kotak"><b>Pesannya lain, atau muncul terus?</b><p>Foto layarnya, lalu tanya Manager.</p></div>
+</section>
+
+<section class="hal" id="latihan"><h2>Latihan</h2>
+<p>Jawab dulu tanpa melihat halaman lain.</p>
+<ol class="soal">
+{{SOAL}}
+</ol>
+<div class="kunci"><b>Jawaban</b><ol>{{KUNCI}}</ol></div>
+</section>
+</main></body></html>

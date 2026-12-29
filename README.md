@@ -28,7 +28,7 @@ Form tamu lain bisa dibuka dari tab FO Hari Ini, atau dicari dari ID booking dan
 | `form-pemesanan/rumus-meja.md` | Letak isian dan rumus di tab Meja FO |
 | `form-pemesanan/templat-form/` | Pembuat contoh kosong form reservasi, jadi file Word yang diunggah ke Google Drive |
 | `form-pemesanan/tes/` | Tes otomatis, jalan tanpa akun Google |
-| `form-pemesanan/panduan/` | Sumber halaman panduan pasang dan pakai yang bergambar |
+| `form-pemesanan/panduan/` | Sumber dua panduan bergambar: `templat.html` untuk memasang dan memakai, `fo.html` buku yang dipelajari front office |
 | `website/` | Website satu halaman, buka `index.html` |
 
 ## Memasang skrip
@@ -57,11 +57,14 @@ python3 form-pemesanan/tes/mutasi.py      # merusak skrip dengan sengaja, memast
 echo 'ID_SPREADSHEET' > form-pemesanan/id-sheet.txt
 echo 'ID_CONTOH_FORM' > form-pemesanan/id-templat.txt
 echo 'ID_PROYEK_SKRIP' > form-pemesanan/id-skrip.txt   # boleh dilewati
-python3 form-pemesanan/panduan/bangun.py  # membuat form-pemesanan/panduan.html, perlu Pillow
-node form-pemesanan/panduan/cek.js        # memeriksa halamannya, perlu Playwright
+python3 form-pemesanan/panduan/bangun.py  # membuat panduan.html dan panduan-fo.html di form-pemesanan/, perlu Pillow
+node form-pemesanan/panduan/cek.js        # memeriksa halaman panduan, perlu Playwright
+node form-pemesanan/panduan/cetak-fo.js   # memeriksa buku front office, lalu membuat panduan-fo.pdf ukuran A5
 
 python3 form-pemesanan/templat-form/buat.py   # membuat contoh kosong form reservasi, perlu python-docx dan Pillow
 ```
+
+Buku front office mengambil sebagian besar gambarnya dari `templat.html`. Kalau langkahnya berubah, ubah di sana, periksa kalimat di `fo.html`, lalu jalankan tiga perintah panduan di atas.
 
 ## Jangan disimpan di sini
 
