@@ -13,9 +13,9 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 
 Kalau harga tiap malamnya berbeda, tarifnya diketik lengkap, misalnya `=(700000+900000)/2`. Tab Pendapatan Harian memecahnya lagi per tanggal, jadi harga per kamar per malam sama dengan PMS, dan Rekap Bulanan mengikuti harga itu.
 
-Form tamu lain bisa dibuka dari tab FO Hari Ini, atau dicari dari ID booking dan nama tamu di kotak kuning paling atas tab Permintaan Masuk. Form juga bisa dibuat sebelum check-in atau dibuat ulang lewat centang **Buat Form**.
+Form tamu lain bisa dibuka dari tab FO Hari Ini, atau dicari dari ID booking dan nama tamu di kotak kuning paling atas tab Permintaan Masuk. Form juga bisa dibuat sebelum check-in atau dibuat ulang lewat centang **Buat Form**. Form yang dibuat lebih dulu dipakai lagi saat check-in, jadi suntingan front office tidak hilang. Kalau nama, unit, atau tanggalnya sudah berubah, **Check-in** menggantinya dengan form baru.
 
-**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Invoice, nota DP, form reservasi, dan Catat OTA untuk booking yang sudah diketik di tab Reservasi sudah berhasil dipakai di sana. Centang Buat Form di tab Meja FO dipakai sejak 29 Desember 2026, dan tab Pendapatan Harian sejak 30 Desember 2026. Yang belum dipastikan di Google sungguhan: Check-in, Check-out, dan Simpan saja di tab itu, Catat Freestay, Catat OTA untuk booking yang belum ada di tab Reservasi, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba. Meja FO punya satu kotak Cari tamu, jadi dipakai bergantian.
+**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Invoice, nota DP, form reservasi, dan Catat OTA untuk booking yang sudah diketik di tab Reservasi sudah berhasil dipakai di sana. Centang Buat Form di tab Meja FO dipakai sejak 29 Desember 2026, dan tab Pendapatan Harian sejak 30 Desember 2026. Yang belum dipastikan di Google sungguhan: Check-in, Check-out, dan Simpan saja di tab itu, penggantian form saat check-in, Catat Freestay, Catat OTA untuk booking yang belum ada di tab Reservasi, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba. Meja FO punya satu kotak Cari tamu, jadi dipakai bergantian.
 
 **KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 

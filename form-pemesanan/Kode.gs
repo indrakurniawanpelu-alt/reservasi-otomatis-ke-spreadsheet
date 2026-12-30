@@ -516,6 +516,11 @@ function isiForm_(k, p) {
   };
 }
 
+/** Kalau salah satunya berubah, form yang lama tidak boleh dipakai lagi. Disimpan di keterangan berkasnya, jadi tidak terpengaruh suntingan FO. */
+function pokokForm_(isi) {
+  return (isi.nama + ', unit ' + isi.unit + ', ' + isi.check_in + ' sampai ' + isi.check_out).replace(/\s+/g, ' ');
+}
+
 /** Dua baris tulisan di kotak Pembayaran. */
 function pembayaran_(status, kanal, total, dibayar, sisa) {
   if (status === 'BATAL') return ['BATAL', ''];
@@ -552,6 +557,7 @@ function isiTemplat_(templat, folder, judul, isi) {
     const dok = DocumentApp.openById(berkas.getId()), badan = dok.getBody();
     Object.keys(isi).forEach((n) => badan.replaceText('\\{\\{' + n + '\\}\\}', String(isi[n]).replace(/[\\$]/g, '').replace(/\s+/g, ' ')));
     dok.saveAndClose();
+    berkas.setDescription(pokokForm_(isi));
   } catch (err) {
     console.error(err.stack || err);
     berkas.setTrashed(true);   // jangan sampai form setengah jadi ikut tercetak
@@ -997,15 +1003,34 @@ function cariTamu_(ss, tulisan) {
 function formMeja_(id, buatLagi) {
   try {
     const k = konteks_(), adaDi = cariBaris_(k.sh, k.kol.id, id);
-    if (adaDi && !buatLagi && k.sh.getRange(adaDi, k.kol.formDoc).getValue() !== '') return { status: 'Form reservasi sudah dibuat sebelumnya' };
+    const selLama = adaDi && k.sh.getRange(adaDi, k.kol.formDoc), diganti = selLama && !buatLagi && selLama.getValue() !== '';
+    if (diganti && formMasihCocok_(k, adaDi, selLama)) return { status: 'Form reservasi sudah dibuat sebelumnya' };
+    if (diganti) selLama.clearContent();   // kalau yang baru gagal dibuat, form dengan data lama tidak bisa ikut tercetak
     const baris = adaDi || barisPermintaan_(k, 1);
     if (!adaDi) k.sh.getRange(baris, k.kol.id).setNumberFormat('@').setValue(id);
     k.sh.getRange(baris, k.kol.form).setValue(true);
     const no = nomorDiBaris_(k, baris, 'form');
-    return no ? kerjakan_(k, no, 'form') : { status: k.sh.getRange(baris, k.kol.status).getValue(), batal: true };
+    const hasil = no ? kerjakan_(k, no, 'form') : { status: k.sh.getRange(baris, k.kol.status).getValue(), batal: true };
+    return diganti && !hasil.batal ? { status: 'Form reservasi lama sudah diganti yang baru' } : hasil;
   } catch (err) {   // check-in-nya sudah tercatat, jadi tidak dibatalkan
     console.error(err.stack || err);
     return { status: 'Cek: ' + err.message, batal: true };
+  }
+}
+
+/** Form yang sudah ada dipakai terus selama nama, unit, dan tanggalnya masih sama, supaya yang sudah diedit FO tidak hilang. */
+function formMasihCocok_(k, baris, sel) {
+  try {
+    const berkas = DriveApp.getFileById(/\/d\/([\w-]+)/.exec(sel.getRichTextValue().getLinkUrl())[1]), asal = berkas.getDescription();
+    if (berkas.isTrashed()) return false;
+    const isi = isiForm_(k, permintaan_(k, k.sh.getRange(baris, k.kol.no).getValue()));
+    if (asal) return asal === pokokForm_(isi);
+    const rapi = (t) => ' ' + String(t).replace(/\s+/g, ' ').trim() + ' ';   // form dari skrip versi lama tidak punya keterangan, jadi tulisannya yang dicocokkan
+    const tulisan = rapi(DocumentApp.openById(berkas.getId()).getBody().getText());
+    return [isi.nama, isi.unit, isi.check_in, isi.check_out].every((t) => tulisan.includes(rapi(t)));
+  } catch (err) {   // link-nya hilang, berkasnya sudah dihapus, atau datanya tidak bisa dibaca
+    console.error(err.stack || err);
+    return false;
   }
 }
 

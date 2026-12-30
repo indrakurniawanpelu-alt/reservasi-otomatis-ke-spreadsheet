@@ -105,6 +105,7 @@ class Rentang {
     return this;
   }
   setRichTextValue(r) { this.l.tulis(this.b, this.k, r.teks); this.l.link.set(this.l.kunci(this.b, this.k), r.url); return this; }
+  getRichTextValue() { const teks = this.getValue(); return typeof teks === 'string' ? { getText: () => teks, getLinkUrl: () => this.l.link.get(this.l.kunci(this.b, this.k)) || null } : null; }   // null kalau isinya bukan teks
 }
 
 const OTA = ['Booking.com', 'Traveloka', 'Tiket.com', 'Agoda', 'Airbnb', 'Expedia', 'OTA Lainnya'];   // pilihan di kolom Nama OTA, semuanya masuk kelompok OTA di Reservasi
@@ -251,9 +252,10 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
   const docs = {};
   const isian = [...new Set([...fs.readFileSync(path.join(__dirname, '..', 'templat-form', 'buat.py'), 'utf8').matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))];
   class Dokumen {
-    constructor(id, nama, isi) { Object.assign(this, { id, nama, isi, dibuang: false }); docs[id] = this; }
+    constructor(id, nama, isi) { Object.assign(this, { id, nama, isi, keterangan: null, dibuang: false }); docs[id] = this; }
     getId() { return this.id; } getName() { return this.nama; } getUrl() { return `https://docs.google.com/document/d/${this.id}/edit`; }
     isTrashed() { return this.dibuang; } setTrashed(b) { this.dibuang = b; return this; }
+    getDescription() { return this.keterangan; } setDescription(t) { this.keterangan = t; return this; }
     makeCopy(nama, folder) { const b = new Dokumen('DOC' + Object.keys(docs).length, nama, this.isi); folder.berkas.push(b); return b; }
   }
   if (contohTerbuka) new Dokumen('ISI_ID_TEMPLAT', 'Contoh kosong', isian.map((n) => `${n}: {{${n}}}`).join('\n'));
@@ -279,7 +281,7 @@ function buat({ sekarang = '2026-12-26T09:00:00+07:00', kodeGs, formTerbuka = tr
         if (typeof pola !== 'string' || typeof ganti !== 'string') throw new Error('replaceText hanya menerima teks');
         if (/[\\$\n]/.test(ganti)) throw new Error('arti $, garis miring terbalik, dan ganti baris di teks pengganti tidak dijelaskan Google');
         isi = isi.replace(new RegExp(pola, 'g'), () => ganti); return badan;
-      } };
+      }, getText: () => isi };
       return { getBody: () => badan, saveAndClose: () => { docs[id].isi = isi; tertutup = true; } };   // tanpa ini perubahannya belum tersimpan
     } },
     DriveApp: { createFolder: (n) => { const f = { id: 'FOLDER' + (Object.keys(folders).length + 1), nama: n, berkas: [], pelihat: [], penyunting: [], undangan: 0,

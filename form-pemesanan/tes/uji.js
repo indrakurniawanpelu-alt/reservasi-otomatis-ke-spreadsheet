@@ -782,6 +782,56 @@ test('Meja FO, check-in dengan form yang sudah ada: tidak dibuat dua kali', () =
   const d = tamuMeja(); d.isiMeja({ 'Cari tamu': CARI, 'Buat Form': true }); assert.equal(d.meja('Keterangan'), 'Rina Wijaya, KTV-2612-001. Form reservasi siap, klik Buka form'); assert.equal(d.isi(5, 'Status Booking'), 'Confirmed');
   d.isiMeja({ 'Check-in': true }); assert.equal(formJadi(d).length, 1); assert.match(d.meja('Keterangan'), /^Check-in tercatat.*Form reservasi sudah dibuat sebelumnya, klik Buka form$/);
 });
+const adaForm = (o) => { const d = tamuMeja(o); d.isiMeja({ 'Cari tamu': CARI, 'Buat Form': true }); return d; };   // form sudah dibuat, tamunya belum check-in
+for (const [n, booking, harus] of [
+  ['tanggal check-out', { 'Check-out': tgl('2026-12-28') }, { check_out: 'Senin, 28 Desember 2026', malam: '2 malam' }],
+  ['tanggal check-in', { 'Check-in': tgl('2026-12-25') }, { check_in: 'Jumat, 25 Desember 2026', malam: '2 malam' }],
+  ['unit', { Unit: 'A2' }, { unit: 'A2' }],
+  ['nama tamu', { 'Nama Tamu / Investor': 'Sari Ningrum' }, { nama: 'Sari Ningrum' }],
+]) test('Meja FO, check-in setelah ' + n + ' diganti: form baru dibuat sendiri, yang lama tidak diubah', () => {
+  const d = adaForm(), lama = d.dokumenDi(5), isiLama = lama.isi; d.booking(5, booking); d.isiMeja({ 'Check-in': true }); const isi = d.bacaForm(5);
+  assert.deepEqual(Object.fromEntries(Object.keys(harus).map((x) => [x, isi[x]])), harus); assert.match(d.meja('Keterangan'), /^Check-in tercatat.*\. Form reservasi lama sudah diganti yang baru, klik Buka form$/);
+  assert.equal(d.isi(5, 'Status Booking'), 'Checked-in'); assert.equal(formJadi(d).length, 2); assert.equal(lama.isi, isiLama); assert.equal(teksStatus(d, 5), 'Form reservasi siap'); assert.equal(d.im(5, 'Buat Form'), true); assert.equal(d.im(6, 'ID Booking'), ''); bersih(d);
+});
+test('Meja FO, check-in setelah form diedit FO: form itu tetap dipakai walau nomor HP, pelunasan, dan jumlah tamunya baru diisi', () => {
+  const d = adaForm(), lama = d.dokumenDi(5); lama.isi = 'sudah diedit FO'; d.booking(5, { Pax: 4 }); d.isiMeja({ ...MASUK, 'Check-in': true });
+  assert.equal(d.dokumenDi(5), lama); assert.equal(lama.isi, 'sudah diedit FO'); assert.equal(formJadi(d).length, 1); assert.match(d.meja('Keterangan'), /Form reservasi sudah dibuat sebelumnya, klik Buka form$/);
+});
+test('Meja FO, check-in dengan form yang dibuat di Permintaan Masuk: dipakai lagi, atau diganti kalau tanggalnya berubah', () => {
+  const siapkan = () => { const d = sampaiDp({}, { 'Tanggal check-in': '2026-12-26', 'Tanggal check-out': '2026-12-28' }); d.centang(5, 'Buat Form'); return d; };
+  const d = siapkan(); d.isiMeja({ 'Cari tamu': 'KTV-2612-001', 'Check-in': true }); assert.equal(formJadi(d).length, 1);
+  const e = siapkan(); e.booking(5, { 'Check-out': tgl('2026-12-29') }); e.isiMeja({ 'Cari tamu': 'KTV-2612-001', 'Check-in': true }); assert.equal(formJadi(e).length, 2); assert.equal(e.bacaForm(5).malam, '3 malam');
+});
+test('Meja FO, check-in setelah nama tamu cuma dirapikan spasinya: form tetap dipakai', () => {
+  const d = adaForm({ 'Nama Tamu / Investor': 'Rina  Wijaya ' }); d.booking(5, { 'Nama Tamu / Investor': 'Rina Wijaya' }); d.isiMeja({ 'Check-in': true }); assert.equal(formJadi(d).length, 1);
+});
+test('Meja FO, check-in dengan form buatan skrip versi lama yang tulisannya masih cocok: tetap dipakai', () => {
+  const d = adaForm({ 'Nama Tamu / Investor': 'Rina  Wijaya ' }), lama = d.dokumenDi(5); lama.keterangan = null; lama.isi += '\nditambah FO'; d.isiMeja({ 'Check-in': true });
+  assert.equal(d.dokumenDi(5), lama); assert.equal(formJadi(d).length, 1); assert.match(d.meja('Keterangan'), /Form reservasi sudah dibuat sebelumnya, klik Buka form$/);
+});
+for (const [n, awal, booking] of [
+  ['tanggal check-out-nya', {}, { 'Check-out': tgl('2026-12-28') }],
+  ['tanggal check-in-nya', {}, { 'Check-in': tgl('2026-12-25') }],
+  ['unitnya', {}, { Unit: 'A2' }],
+  ['unitnya, dari A3a ke A3,', { Unit: 'A3a' }, { Unit: 'A3' }],
+  ['nama tamunya', {}, { 'Nama Tamu / Investor': 'Sari Ningrum' }],
+]) test('Meja FO, check-in dengan form buatan skrip versi lama, setelah ' + n + ' diganti: form baru dibuat', () => {
+  const d = adaForm(awal), lama = d.dokumenDi(5); lama.keterangan = null; d.booking(5, booking); d.isiMeja({ 'Check-in': true });
+  assert.notEqual(d.dokumenDi(5), lama); assert.equal(formJadi(d).length, 2); assert.match(d.meja('Keterangan'), /^Check-in tercatat.*sudah diganti yang baru, klik Buka form$/);
+});
+for (const [n, rusak] of [
+  ['ada di tempat sampah', (d, f) => { f.setTrashed(true); }],
+  ['sudah dihapus selamanya', (d, f) => { d.docs[f.id] = undefined; }],
+  ['link-nya hilang karena tertimpa tulisan', (d) => { d.isiPm(5, { 'Form Reservasi (Doc)': 'Buka form' }); }],
+]) test('Meja FO, check-in saat formnya ' + n + ': form baru dibuat', () => {
+  const d = adaForm(), lama = d.dokumenDi(5); rusak(d, lama); d.isiMeja({ 'Check-in': true });
+  assert.notEqual(d.dokumenDi(5), lama); assert.equal(d.bacaForm(5).kode, 'KTV-2612-001'); assert.match(d.meja('Keterangan'), /^Check-in tercatat.*sudah diganti yang baru, klik Buka form$/);
+});
+test('Meja FO, form pengganti gagal dibuat: form dengan data lama tidak bisa terbuka lagi, Buat Form menyusulkan yang baru', () => {
+  const d = adaForm(); d.booking(5, { 'Check-out': tgl('2026-12-28') }); d.dunia.gagalDoc = 1; d.isiMeja({ 'Check-in': true });
+  assert.equal(d.isi(5, 'Status Booking'), 'Checked-in'); assert.match(d.meja('Keterangan'), /^Cek: form belum bisa dibuat.*Check-in tercatat/); assert.equal(d.im(5, 'Form Reservasi (Doc)'), '');
+  d.isiMeja({ 'Buat Form': true }); assert.equal(d.bacaForm(5).malam, '2 malam'); assert.match(d.meja('Keterangan'), /Form reservasi siap, klik Buka form$/);
+});
 test('Meja FO, Buat Form: isian FO ikut tersimpan, dan boleh diulang', () => {
   const d = tamuMeja({ 'Status Booking': 'Checked-in' }); d.isiMeja({ 'Cari tamu': CARI, 'No. HP': '081234567890', 'Buat Form': true }); assert.equal(d.bacaForm(5).telepon, '081234567890'); assert.equal(d.isi(5, 'Status Booking'), 'Checked-in'); assert.equal(d.meja('No. HP'), '');
   d.isiMeja({ 'Buat Form': true }); assert.equal(formJadi(d).length, 2); assert.equal(d.im(6, 'ID Booking'), ''); assert.equal(d.meja('Buat Form'), false);
