@@ -13,7 +13,7 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 
 Form tamu lain bisa dibuka dari tab FO Hari Ini, atau dicari dari ID booking dan nama tamu di kotak kuning paling atas tab Permintaan Masuk. Form juga bisa dibuat sebelum check-in atau dibuat ulang lewat centang **Buat Form**.
 
-**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Invoice, nota DP, form reservasi, dan Catat OTA untuk booking yang sudah diketik di tab Reservasi sudah berhasil dipakai di sana. Yang belum dicoba di Google sungguhan: centang di tab Meja FO, Catat Freestay, Catat OTA untuk booking yang belum ada di tab Reservasi, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba. Meja FO punya satu kotak Cari tamu, jadi dipakai bergantian.
+**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Invoice, nota DP, form reservasi, dan Catat OTA untuk booking yang sudah diketik di tab Reservasi sudah berhasil dipakai di sana. Centang Buat Form di tab Meja FO dipakai sejak 29 Desember 2026. Yang belum dipastikan di Google sungguhan: Check-in, Check-out, dan Simpan saja di tab itu, Catat Freestay, Catat OTA untuk booking yang belum ada di tab Reservasi, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba. Meja FO punya satu kotak Cari tamu, jadi dipakai bergantian.
 
 **KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 

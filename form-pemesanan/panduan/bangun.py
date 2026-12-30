@@ -84,8 +84,9 @@ def gambar(m):
 
 SOAL = [
     ('Tamu WhatsApp mau pesan. Apa yang kamu kirim dulu?', 'Link form, di tab Permintaan Masuk kotak I3.'),
-    ('Ada booking baru dari Booking.com. Perlu invoice dan nota?', 'Tidak. Isi Unit, tarif, dan Nama OTA, lalu centang Catat OTA.'),
-    ('DP tamu baru masuk. Apa yang diisi sebelum mencentang DP Diterima?', 'DP Masuk, Metode DP, dan Tanggal DP.'),
+    ('Tamu Booking.com perlu invoice dan nota?', 'Tidak. Isi Unit, tarif, dan Nama OTA, lalu centang Catat OTA.'),
+    ('Tamu OTA menginap 2 malam, harganya 700.000 dan 900.000. Tarifnya diisi berapa?', '800000. Total 1.600.000 dibagi 2 malam.'),
+    ('Sebelum mencentang DP Diterima, apa yang diisi?', 'DP Masuk, Metode DP, dan Tanggal DP.'),
     ('Tamu dengan ID KTV-2612-027 mau pulang. Angka 027 diketik di mana?', 'Di tab Meja FO, kotak Cari tamu. Kotak D1 di Permintaan Masuk hanya untuk mencari form.'),
     ('Perlukah tamu mengirim foto KTP lewat WhatsApp?', 'Tidak. KTP di-scan di printer saat check-in.'),
     ('Kamu centang Check-out, lalu muncul “sisa tagihan masih Rp500.000”. Apa yang dilakukan?', 'Tagih, isi Pelunasan dan metodenya, centang lagi Check-out.'),

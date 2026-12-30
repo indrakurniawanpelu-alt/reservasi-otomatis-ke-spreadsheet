@@ -294,7 +294,7 @@ body{counter-reset:none}
 <tr><td><u data-k="Check-out">M</u>Check-out</td><td>Tanggal pulang</td></tr>
 <tr><td><u data-k="Pax">O</u>Pax</td><td>Jumlah tamu</td></tr>
 <tr><td><u data-k="Status Booking">P</u>Status Booking</td><td>Confirmed</td></tr>
-<tr><td><u data-k="Tarif Kamar / Malam">Q</u>Tarif Kamar / Malam</td><td>Angkanya saja. KOL: 0</td></tr>
+<tr><td><u data-k="Tarif Kamar / Malam">Q</u>Tarif Kamar / Malam</td><td>Untuk satu malam. KOL: 0</td></tr>
 </tbody></table></li>
 <li><div class="suruh"><b>Tamunya datang? Lanjut ke halaman {{HAL:checkin}}</b><p>Namanya sudah ada di daftar tab Meja FO. Pembayarannya diisi di sana.</p></div></li>
 </ol>
@@ -368,15 +368,15 @@ body{counter-reset:none}
 
 <section class="hal" id="ubah"><h2>Kalau ada perubahan</h2>
 <table class="sempit"><tbody>
-<tr><td>Tambah malam</td><td>Lihat dulu unitnya kosong di tab Status Kamar. Lalu ganti Check-out di tab Reservasi, kolom <u data-k="Check-out">M</u>.</td></tr>
+<tr><td>Tambah malam</td><td>Unitnya kosong di malam itu? Ganti Check-out (<u data-k="Check-out">M</u>) di tab Reservasi. Harganya beda? Tarif (<u data-k="Tarif Kamar / Malam">Q</u>) diisi total dibagi jumlah malam.</td></tr>
 <tr><td>Pesan tambahan</td><td>Ketik harganya di tab Reservasi: Early CI / Late CO (<u data-k="Early CI / Late CO">V</u>), Pelampung / Dekorasi (<u data-k="Pelampung / Dekorasi">W</u>), Extra Bed (<u data-k="Extra Bed">X</u>), Breakfast (<u data-k="Breakfast">Y</u>), Add-on Lain (<u data-k="Add-on Lain">Z</u>).</td></tr>
 <tr><td>Membayar lagi</td><td>Kalau Pelunasan sudah terisi, catat di tab Pembayaran dengan ID Booking yang sama.</td></tr>
 <tr><td>Pindah unit</td><td>Ganti Unit di tab Reservasi, kolom <u data-k="Unit">K</u>. Kalau naik tipe, isi juga Upgrade Kamar (<u data-k="Upgrade Kamar">T</u>), Unit Awal (<u data-k="Unit Awal">BL</u>), Tipe Upgrade (<u data-k="Tipe Upgrade">BM</u>), dan Alasan Upgrade (<u data-k="Alasan Upgrade">BN</u>).</td></tr>
 <tr><td>Batal</td><td>Ganti Status Booking (<u data-k="Status Booking">P</u>) jadi Cancelled, barisnya jangan dihapus. Uang yang kembali dicatat di tab Pembayaran sebagai Refund, nominalnya minus.</td></tr>
-<tr><td>Tidak datang</td><td>Ganti Status Booking jadi No-show, barisnya jangan dihapus.</td></tr>
+<tr><td>Tidak datang</td><td>Ganti statusnya jadi No-show, jangan dihapus.</td></tr>
 <tr><td>Salah ketik</td><td>Betulkan langsung di tab Reservasi.</td></tr>
 <tr><td>Unit rusak</td><td>Catat di tab Maintenance Unit.</td></tr>
-<tr><td>Muncul #REF</td><td>Rumusnya tertimpa. Tekan Ctrl + Z saat itu juga.</td></tr>
+<tr><td>Muncul #REF</td><td>Rumusnya tertimpa. Segera tekan Ctrl + Z.</td></tr>
 </tbody></table>
 <div class="kotak"><b>Formnya sudah telanjur dibuat?</b><p>Di tab Meja FO, pilih tamunya, lalu centang Buat Form. Yang dulu diketik sendiri di form lama tidak ikut.</p></div>
 </section>
