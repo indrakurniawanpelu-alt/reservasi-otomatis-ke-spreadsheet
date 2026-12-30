@@ -11,9 +11,11 @@ Form pemesanan untuk Kebon Tuwuh Villa. Tamu mengisi Google Form, booking tercat
 5. Front office mengklik **Buka form** di tab yang sama, lalu mencetaknya bolak-balik. KTP di-scan di printer langsung ke halaman belakangnya, lalu tamu tanda tangan.
 6. Saat tamu pulang, front office memilih tamunya lagi di Meja FO, lalu mencentang **Check-out**. Skrip menolak kalau masih ada sisa tagihan, dan mengingatkan jaminan yang harus dikembalikan.
 
+Kalau harga tiap malamnya berbeda, tarifnya diketik lengkap, misalnya `=(700000+900000)/2`. Tab Pendapatan Harian memecahnya lagi per tanggal, jadi harga per kamar per malam sama dengan PMS, dan Rekap Bulanan mengikuti harga itu.
+
 Form tamu lain bisa dibuka dari tab FO Hari Ini, atau dicari dari ID booking dan nama tamu di kotak kuning paling atas tab Permintaan Masuk. Form juga bisa dibuat sebelum check-in atau dibuat ulang lewat centang **Buat Form**.
 
-**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Invoice, nota DP, form reservasi, dan Catat OTA untuk booking yang sudah diketik di tab Reservasi sudah berhasil dipakai di sana. Centang Buat Form di tab Meja FO dipakai sejak 29 Desember 2026. Yang belum dipastikan di Google sungguhan: Check-in, Check-out, dan Simpan saja di tab itu, Catat Freestay, Catat OTA untuk booking yang belum ada di tab Reservasi, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba. Meja FO punya satu kotak Cari tamu, jadi dipakai bergantian.
+**Status:** dipakai di spreadsheet sehari-hari sejak 28 Desember 2026. Invoice, nota DP, form reservasi, dan Catat OTA untuk booking yang sudah diketik di tab Reservasi sudah berhasil dipakai di sana. Centang Buat Form di tab Meja FO dipakai sejak 29 Desember 2026, dan tab Pendapatan Harian sejak 30 Desember 2026. Yang belum dipastikan di Google sungguhan: Check-in, Check-out, dan Simpan saja di tab itu, Catat Freestay, Catat OTA untuk booking yang belum ada di tab Reservasi, dan mencentang dari aplikasi HP. Cetak di printernya juga belum dicoba. Meja FO punya satu kotak Cari tamu, jadi dipakai bergantian.
 
 **KTP** tidak diminta lewat form dan tidak disimpan di spreadsheet atau Drive. Salinannya hanya ada di kertas form.
 
@@ -26,6 +28,7 @@ Form tamu lain bisa dibuka dari tab FO Hari Ini, atau dicari dari ID booking dan
 | `form-pemesanan/Kode.gs` | Skrip Google Apps Script |
 | `form-pemesanan/rumus-cari.md` | Rumus untuk menemukan form reservasi: link di tab FO Hari Ini dan kotak Cari ID booking di tab Permintaan Masuk |
 | `form-pemesanan/rumus-meja.md` | Letak isian dan rumus di tab Meja FO |
+| `form-pemesanan/rumus-harian.md` | Rumus tab Pendapatan Harian: pendapatan kamar per tanggal dengan harga asli tiap malam |
 | `form-pemesanan/templat-form/` | Pembuat contoh kosong form reservasi, jadi file Word yang diunggah ke Google Drive |
 | `form-pemesanan/tes/` | Tes otomatis, jalan tanpa akun Google |
 | `form-pemesanan/panduan/` | Sumber dua panduan bergambar: `templat.html` untuk memasang dan memakai, `fo.html` buku yang dipelajari front office |
@@ -44,7 +47,7 @@ Nama tab dan judul kolom di spreadsheet harus sama dengan yang tertulis di bagia
 
 Untuk memperbarui skrip yang sudah terpasang, buka proyek yang sama, tempel kode yang baru, lalu jalankan `ktvPasang` sekali lagi. Form dan link-nya tetap sama, dan pertanyaan baru ditambahkan sendiri. Kalau kode barunya memakai kolom baru, tambahkan dulu kolomnya di spreadsheet. Catat OTA membutuhkan dua kolom di tab Permintaan Masuk: Nama OTA berisi daftar pilihan, dan Catat OTA berisi kotak centang. Meja FO membutuhkan satu tab dengan nama itu, yang isinya dicatat di `form-pemesanan/rumus-meja.md`. Tanpa tab itu, bagian lain tetap jalan.
 
-Untuk berpindah ke spreadsheet lain, misalnya dari salinan uji coba ke yang dipakai sehari-hari, salin tab Permintaan Masuk, Invoice DP, Nota DP, dan Meja FO ke sana dengan nama yang persis sama, lalu kosongkan baris tamunya. Tulis link form yang sudah dibagikan di sel I3, ganti ID spreadsheet di kode, lalu jalankan `ktvPasang` di proyek yang sama. Form dan link-nya tetap, dan jawaban lama tidak ditarik lagi. Kotak Cari ID booking ikut tersalin, tetapi angka gid di rumusnya perlu diganti. Kolom Form Reservasi di tab FO Hari Ini dipasang sendiri. Rumus keduanya ada di `form-pemesanan/rumus-cari.md`.
+Untuk berpindah ke spreadsheet lain, misalnya dari salinan uji coba ke yang dipakai sehari-hari, salin tab Permintaan Masuk, Invoice DP, Nota DP, dan Meja FO ke sana dengan nama yang persis sama, lalu kosongkan baris tamunya. Tulis link form yang sudah dibagikan di sel I3, ganti ID spreadsheet di kode, lalu jalankan `ktvPasang` di proyek yang sama. Form dan link-nya tetap, dan jawaban lama tidak ditarik lagi. Kotak Cari ID booking ikut tersalin, tetapi angka gid di rumusnya perlu diganti. Kolom Form Reservasi di tab FO Hari Ini dipasang sendiri. Rumus keduanya ada di `form-pemesanan/rumus-cari.md`. Tab Pendapatan Harian dipasang dengan rumus di `form-pemesanan/rumus-harian.md`.
 
 Untuk memindahkannya ke akun Google lain, jalankan `ktvLepas` dulu di proyek yang lama, lalu pasang dari awal di akun yang baru. Akun itu harus bisa mengedit spreadsheet-nya dan membuka contoh kosong form reservasi. Form dan link-nya baru, sedangkan data di spreadsheet tetap. `ktvPasang` menolak dijalankan selama skrip lama masih aktif, supaya satu centang tidak diproses dua kali.
 

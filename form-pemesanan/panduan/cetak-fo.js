@@ -31,7 +31,8 @@ const huruf = (n) => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)
     return [...l.querySelectorAll(':scope > b')].map((b, i) => h[i].textContent + ' ' + b.textContent);
   })));
   const FO = ['Form Reservasi', 'ID Booking', 'Nama Tamu', 'Unit'], KAMAR = ['Unit', 'Tipe', 'Status hari ini', ...Array.from({ length: 31 }, (x, i) => String(i + 1))];
-  const benar = new Set([HM, HR, FO, KAMAR].flatMap((tab) => tab.map((n, i) => huruf(i + 1) + ' ' + n)));
+  const HARIAN = ['Tanggal', 'Kamar Berbayar', 'Pendapatan Kamar', '', 'Tanggal', 'Kamar', 'Nama Tamu', 'Sumber', 'Harga Malam Itu', 'ID Booking', 'Catatan'];   // rumus-harian.md
+  const benar = new Set([HM, HR, FO, KAMAR, HARIAN].flatMap((tab) => tab.map((n, i) => huruf(i + 1) + ' ' + n)));
   lapor(kolom.length + ' huruf kolom di gambar cocok', kolom.length > 0 && kolom.every((k) => benar.has(k)), kolom.filter((k) => !benar.has(k)).join(', '));
   const [disebut, tanpaTanda] = bersih(await p.evaluate(() => {
     const semua = [...document.querySelectorAll('u[data-k]')].map((u) => [u.textContent, u.dataset.k]), salinan = document.querySelector('main').cloneNode(true);

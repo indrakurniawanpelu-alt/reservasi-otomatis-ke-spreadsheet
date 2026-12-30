@@ -93,7 +93,7 @@ body{counter-reset:none}
   .hal .lembar>i,.hal .lembar>b,.hal .lembar>span{padding:5.5px 4px}.hal .lembar>i{padding:2px}
   .hal .suruh b{font-size:17px}.hal .suruh p,.kotak,.hal table,.tanda p{font-size:14px;line-height:1.45}
   .hal td,.hal th{padding-block:6px}.kolom td{padding-block:5.5px}
-  .daftar a{min-height:0;padding:5px 0}
+  .daftar a{min-height:0;padding:4px 0}
   .kaki{padding-top:8px}
   .sampul{padding:0;gap:0;background:#fff4de}
   .sampul .atas{padding:13mm 12mm 11mm}
@@ -133,6 +133,7 @@ body{counter-reset:none}
 <li><a href="#kamar">Mencari unit kosong atau unit bentrok <b>{{HAL:kamar}}</b></a></li>
 <li><a href="#dp">Tamu pesan dan membayar DP dulu <b>{{HAL:dp}}</b></a></li>
 <li><a href="#ota">Tamu Booking.com atau OTA lain <b>{{HAL:ota}}</b></a></li>
+<li><a href="#harga">Harga tiap malam beda <b>{{HAL:harga}}</b></a></li>
 <li><a href="#freestay">Memakai hak freestay investor <b>{{HAL:freestay}}</b></a></li>
 <li><a href="#tanpa-dp">Tamu tanpa DP: datang langsung, marketing, KOL <b>{{HAL:tanpa-dp}}</b></a></li>
 <li><a href="#checkin">Tamu datang, mau check-in <b>{{HAL:checkin}}</b></a></li>
@@ -255,6 +256,23 @@ body{counter-reset:none}
 <div class="kotak"><b>Tamunya membayar di villa?</b><p>Pilih metode yang dipakai tamu: Cash, Transfer, QRIS, atau Debit/Kredit.</p></div>
 </section>
 
+<section class="hal" id="harga"><h2>Harga tiap malam beda</h2>
+<ol class="gambar">
+<li><div class="suruh"><b>Lihat harga tiap malamnya di GuestPedia</b><p>Contohnya 30 Desember 700.000 dan 31 Desember 900.000.</p></div></li>
+<li><div class="suruh"><b>Ketik semuanya di kotak tarif, tanpa titik</b><p>Urut dari malam pertama. Angka 2 itu jumlah malamnya. Untuk 3 malam: <span style="white-space:nowrap">=(700000+800000+900000)/3</span></p></div>
+<div class="layar" role="img" aria-label="Kolom Tarif Kamar per Malam diisi =(700000+900000)/2."><div class="lembar" style="grid-template-columns:30px minmax(0,.7fr) minmax(0,1.5fr)"><i></i><i>P</i><i>Q</i>
+<i>4</i><b>Unit</b><b>Tarif Kamar / Malam</b>
+<i>8</i><span>B9</span><span class="ring">=(700000+900000)/2</span>
+<em style="grid-column:3">↑ nanti tampil Rp 800.000, itu benar</em></div></div></li>
+<li><div class="suruh"><b>Cek di tab Pendapatan Harian</b><p>Setelah bookingnya tercatat, pilih bulannya di kotak B2. Harganya harus sama dengan GuestPedia.</p></div>
+<div class="layar" role="img" aria-label="Tab Pendapatan Harian. Tio Mahendra, 30 Desember Rp 700.000 dan 31 Desember Rp 900.000."><div class="lembar"><i></i><i>E</i><i>G</i><i>I</i>
+<i>4</i><b class="abu">Tanggal</b><b class="abu">Nama Tamu</b><b class="abu">Harga Malam Itu</b>
+<i>9</i><span>Rab, 30 Des 2026</span><span>Tio Mahendra</span><span class="ring">Rp 700.000</span>
+<i>12</i><span>Kam, 31 Des 2026</span><span>Tio Mahendra</span><span class="ring">Rp 900.000</span></div></div></li>
+</ol>
+<div class="kotak"><b>Muncul “Harga rata-rata, cek kotak tarifnya”?</b><p>Rumusnya salah ketik, atau jumlah malamnya berubah. Ketik lagi di tab Reservasi, kolom <u data-k="Tarif Kamar / Malam">Q</u>.</p></div>
+</section>
+
 <section class="hal" id="freestay"><h2>Freestay investor</h2>
 <p>Datanya dari link form, atau kamu ketik seperti halaman {{HAL:ota}}.</p>
 <ol class="gambar">
@@ -294,7 +312,7 @@ body{counter-reset:none}
 <tr><td><u data-k="Check-out">M</u>Check-out</td><td>Tanggal pulang</td></tr>
 <tr><td><u data-k="Pax">O</u>Pax</td><td>Jumlah tamu</td></tr>
 <tr><td><u data-k="Status Booking">P</u>Status Booking</td><td>Confirmed</td></tr>
-<tr><td><u data-k="Tarif Kamar / Malam">Q</u>Tarif Kamar / Malam</td><td>Untuk satu malam. KOL: 0</td></tr>
+<tr><td><u data-k="Tarif Kamar / Malam">Q</u>Tarif Kamar / Malam</td><td>Untuk satu malam. KOL: 0. Beda tiap malam? Halaman {{HAL:harga}}</td></tr>
 </tbody></table></li>
 <li><div class="suruh"><b>Tamunya datang? Lanjut ke halaman {{HAL:checkin}}</b><p>Namanya sudah ada di daftar tab Meja FO. Pembayarannya diisi di sana.</p></div></li>
 </ol>
@@ -368,7 +386,7 @@ body{counter-reset:none}
 
 <section class="hal" id="ubah"><h2>Kalau ada perubahan</h2>
 <table class="sempit"><tbody>
-<tr><td>Tambah malam</td><td>Unitnya kosong di malam itu? Ganti Check-out (<u data-k="Check-out">M</u>) di tab Reservasi. Harganya beda? Tarif (<u data-k="Tarif Kamar / Malam">Q</u>) diisi total dibagi jumlah malam.</td></tr>
+<tr><td>Tambah malam</td><td>Unitnya kosong di malam itu? Ganti Check-out (<u data-k="Check-out">M</u>) di tab Reservasi. Harganya beda? Ketik lagi Tarif (<u data-k="Tarif Kamar / Malam">Q</u>) seperti di halaman {{HAL:harga}}.</td></tr>
 <tr><td>Pesan tambahan</td><td>Ketik harganya di tab Reservasi: Early CI / Late CO (<u data-k="Early CI / Late CO">V</u>), Pelampung / Dekorasi (<u data-k="Pelampung / Dekorasi">W</u>), Extra Bed (<u data-k="Extra Bed">X</u>), Breakfast (<u data-k="Breakfast">Y</u>), Add-on Lain (<u data-k="Add-on Lain">Z</u>).</td></tr>
 <tr><td>Membayar lagi</td><td>Kalau Pelunasan sudah terisi, catat di tab Pembayaran dengan ID Booking yang sama.</td></tr>
 <tr><td>Pindah unit</td><td>Ganti Unit di tab Reservasi, kolom <u data-k="Unit">K</u>. Kalau naik tipe, isi juga Upgrade Kamar (<u data-k="Upgrade Kamar">T</u>), Unit Awal (<u data-k="Unit Awal">BL</u>), Tipe Upgrade (<u data-k="Tipe Upgrade">BM</u>), dan Alasan Upgrade (<u data-k="Alasan Upgrade">BN</u>).</td></tr>
